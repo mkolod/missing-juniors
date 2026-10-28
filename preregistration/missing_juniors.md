@@ -41,7 +41,8 @@ with bands and without a label; the calibrated overlapping-generations model of 
 goes to a separate, later Paper 4b preregistration (author decision 2026-10-28, Q1).
 
 **What is new relative to published work, stated plainly.** H1 is close to Tucker (2026, Census CES
-WP 26-27), who used the same public QWI, the same 22–24 band and Eloundou et al. exposure mapped to
+WP 26-27) and to Wu (2026, Research Square rs-11342200, posted 19 October 2026; H1 is framed as a
+replication of both (author decision 2026-10-28, prior-art audit)), who used the same public QWI, the same 22–24 band and Eloundou et al. exposure mapped to
 industries, and found a persistent fall in early-career hiring and employment in the most exposed
 industries. Those results were read while drafting (section 0.2). H1 is therefore a secondary, preregistered
 replication with a fixed design, a different exposure scale (human-rated, continuous), a longer
@@ -117,6 +118,17 @@ listed in full:
   and largely recovered by early 2025 from a smaller base; up to a quarter of the relative decline
   through 2025Q2 attributed to monetary-policy shocks; some trend shifts around the onset of COVID
   in the triple difference.
+- Wu (2026), Research Square preprint, public QWI (read 2026-10-28 from its Crossref abstract, after
+  the Q2 decision; listed (author decision 2026-10-28, prior-art audit)): stable new hires of 22–34 relative to 35–54 per sd of
+  industry exposure, post-2022, −0.0165 (stable hires) and −0.0081 (all hires) with equal industry
+  weights; the stable-hire log coefficient −0.01796 splits into +0.00310 (entry rate) and −0.02106
+  (employment base), and the base differential was trending down before the pandemic.
+- Read in the same audit (2026-10-28) (author decision 2026-10-28, prior-art audit): Lodefalk et al. (2026, Sweden; 22–25 in
+  exposed occupations −5.5% within employers by early 2025); Facius and Iacono (2026, Norway; no
+  robust displacement; backdated treatment dates give larger estimates); Hernæs and Kostøl (2026,
+  Norway; an imprecise zero); Palladino et al. (2026, Banque de France; hires of 21–29 in the top
+  exposure quintile about 28% below November 2022 against 8% in the bottom); Bhatta (2026; no shift
+  in software developers' CPS age composition). None changes a margin or a design choice.
 - Brynjolfsson, Chandar and Chen, "Canaries in the Coal Mine?" (August 2026 version): ages 22–25 in
   the top exposure quintiles; firm-adjusted regression estimates 13% (July 2025 data) and 16%
   (September 2025 data); a descriptive "kept-pace" shortfall of 19% (June 2026 data; 15% on that
@@ -502,7 +514,9 @@ window starting 2023Q3 (a half-year of diffusion). 9. Rate-sensitivity control (
 Teleworkability co-treatment (6.5) [Q10]. 11. Industry exposure from ACS 2019 staffing in place of
 OEWS [Q6]. 12. Without 2024 ACS (population controls). 13. H3 median gap; H3 hourly wage. 14.
 Unweighted H2 and H3. 15. All alternative exposure measures (section 5). 16. Leave-one-sector-out
-for H1 (is it all information and professional services?).
+for H1 (is it all information and professional services?). 17. H1 with QWI stable new hires
+(HirNs) in place of HirN. 18. Wu's split of the H1 log count into the hire rate (new hires per
+stable employment) and its employment base, each with the H1 equation (author decision 2026-10-28, prior-art audit).
 
 ## 10. Secondary and exploratory analyses
 
@@ -522,7 +536,10 @@ Secondary (fixed now; BH at 10% within each family; no confirmatory label):
 - **S6 levels:** junior and senior employment and hires separately, by exposure quintile, so a
   relative fall can be read as juniors down, seniors up, or both.
 
-Exploratory (own section, never relabelled): augmentation versus automation splits; NAICS 6-digit
+Exploratory (own section, never relabelled): a US timing test after Lodefalk et al. (2026), the
+QWI event study of the H1 contrast with 2022Q2–2022Q4 shown quarter by quarter (the Federal
+Reserve's first hike, March 2022, precedes ChatGPT by eight months), no label (author decision 2026-10-28, prior-art audit);
+augmentation versus automation splits; NAICS 6-digit
 QWI (new in 2026); the J2J subsector research release; occupational destinations of juniors who
 did not enter exposed work.
 
@@ -707,14 +724,26 @@ table is filled after the run whatever it shows).
 | Lambert and Schindler (2026), "The Broken Ladder: AI, Remote Work, and Early-Career Hiring", Warwick TWERP 1615 | Junior share of hires; AI effect attenuates sharply with teleworkability | Robustness 10; *agree* if our H1 and H2 shrink toward 0 with the co-treatment |
 | Iscenko and Curto Millet (2026), "Looking for the Ladder: Is AI Impacting Entry-Level Jobs?", EIG; Audoly, Guerin and Topa (2026), NY Fed Liberty Street Economics; Frank et al. (2026), "AI-exposed jobs deteriorated before ChatGPT", arXiv 2601.02554 | Exposed postings and unemployment risk turned before ChatGPT; junior and senior postings parallel | The pre-trend gate and the 2022 quarters in the event study speak to this; agreement would show as pre-period divergence |
 | Gimbel, Kinder, Kendall and Lee (2025), Yale Budget Lab, and the Budget Lab's AI labor-market tracker (updated September 2026) | CPS: no clear disruption in occupational mix | Not age-specific; agree if H2 is small |
+| Wu (2026), "Generative AI and Early-Career Hiring: Counts, Entry Rates, and the Employment Base", Research Square rs-11342200 (posted 19 Oct 2026; Crossref record) (author decision 2026-10-28, prior-art audit) | Public QWI; 22–34 against 35–54 per sd of industry exposure: −0.0081 (all hires), −0.0165 (stable hires); most of the stable-hire gradient in a pre-trending employment base | H1 replicates Tucker and Wu. *Agree* with Wu if H1 is of the order of −0.01 to −0.02 (inside ±Δ); *differ* if below −Δ; robustness 17–18 show whether a gap is in the hire rate or the base. Different band (22–34) |
+| Lodefalk, Löthman, Koch and Engberg (2026), "Same Storm, Different Boats: Generative AI and the Age Gradient in Hiring", Ratio WP 388 (16 Mar 2026) (author decision 2026-10-28, prior-art audit) | Sweden, registers and 4.6 million ads: postings track the Riksbank's first hike; within employers 22–25 in high-exposure occupations −5.5% by early 2025, over-50s +1.3% | H2 *agrees in sign* if negative; their top-quartile-vs-rest 5.5% is below our Δ scale. The exploratory US timing test follows their design |
+| Facius and Iacono (2026), CESifo WP 12752; Hernæs and Kostøl (2026), IZA DP 18767 (author decision 2026-10-28, prior-art audit) | Norway: no robust junior displacement in exposed occupations; backdated treatment dates give larger estimates (Facius–Iacono); an imprecise zero for the top quintile (Hernæs–Kostøl) | H2 *agrees* if inside ±Δ. Their backdating result is why the placebo date of section 8 is shown beside H2 |
+| Palladino, Bergeaud, Bertheau, Bunel and Degos (2026), Banque de France Bloc-notes Éco post 463 (8 Oct 2026) (author decision 2026-10-28, prior-art audit) | France: permanent hires of 21–29 in the top exposure quintile about 28% below November 2022 by March 2026 against 8% in the bottom; gap fades with age | H1 *agrees in sign* if negative; not comparable in level (band 21–29, own exposure index) |
+| Bhatta (2026), "Is There a Junior Penalty? …", SSRN 7469778; Pérez Padauy (2026), "The Wisdom Premium", SSRN 6862318 (author decision 2026-10-28, prior-art audit) | US software: postings −54% (58% of the fall before ChatGPT), no shift in developers' CPS age composition; Spain: over-50 share of hires in exposed occupations +5.05 pp by 2025 | S1 *agrees* with Bhatta if inside ±0.10; S6 *agrees* with Pérez Padauy if senior hires rise where exposure is high |
+| Rodgers and Kassens (2026), St. Louis Fed *On the Economy* (22 June 2026); Mask (2026), SSRN 7075479; Azar, Gine and Sanz-Espín (2026), SSRN 7364838; Downing (2026), SSRN 6959363 (author decision 2026-10-28, prior-art audit) | Business-cycle reading of young adults' slowdown (new-entrant graduates' employment rate −3.2 pp since April 2023); telework, not AI, predicts lower entry pay in the CPS; slower wage growth in exposed occupations (−0.086, full vs zero exposure); junior accountants cut where data integration was high | Context for section 6.5 (rate shock, telework co-treatment: *agree* with Mask if robustness 10 shrinks H2/H3 toward 0) and for H3 |
 
 *Agree*: their estimate (or sign, where their measure differs) lies inside our 90% interval;
 *differ*: outside; *not comparable*: measure, unit or period differs, with the reason.
 
-**Not verified, not cited:** Eckhardt and Goldschlag (EIG, 2025; title only, from a reference
-list); Johnston and Makridis, "AI, Output, and Employment" (SSRN 5375017; abstract seen only in
-search results); the Banque de France note on young people; Hyman, von Wachter et al. (California
-Policy Lab); Crane and Soto; Kim and Koning. The 9% initial loss in Oreopoulos et al. and the Kahn
+**Now verified** (author decision 2026-10-28, prior-art audit): Eckhardt and Goldschlag, "AI and Jobs: The Final Word (Until the
+Next One)", EIG, 10 Aug 2025 (CPS unemployment +0.30 pp in the most exposed AIOE quintile against
++0.94 pp in the least, 2022 to early 2025; unemployment of young workers rose regardless of
+exposure), context only; the Banque de France note is Palladino et al. (2026), in the table above.
+
+**Not verified, not cited:** Johnston and Makridis (SSRN 5375017; its Crossref title is "The Labor
+Market Effects of Generative AI: A Difference-in-Differences Analysis of AI Exposure"; abstract not
+seen); Hyman, von Wachter et al. (California Policy Lab; project page lists results as forthcoming);
+Crane and Soto; Kim and Koning; Kauhanen and Rouvinen (Finland) and Klein Teeselink (UK) findings,
+seen only in another paper's table. The 9% initial loss in Oreopoulos et al. and the Kahn
 magnitudes are in the articles' bodies and were not re-read. The "nearly 20% for young software
 developers" of Canaries is not used.
 
