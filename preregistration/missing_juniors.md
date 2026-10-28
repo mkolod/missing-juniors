@@ -1,10 +1,11 @@
 # Pre-registration: Paper 4, The Missing Juniors
 
-**Status: Draft, not approved, not frozen.** Drafted 2026-10-28 by Claude for the author's review.
-Items the author has not decided are numbered Q1, Q2, … (appendix A), each with a proposal and
-alternatives; text that depends on one is marked [Q#]. The proposals are written into the text so
-that it reads as a whole; none is a decision. Numbers that the layout check or the dry run must
-supply are marked [layout] or [dry run]. Nothing in this document was chosen after looking at
+**Status: Approved text, not yet frozen.** Drafted 2026-10-28 by Claude; the author decided all
+items Q1–Q17 on 2026-10-28 (appendix A): Q2 and Q3 against the proposal (H1 is a secondary,
+disclosed replication of Tucker 2026, so the confirmatory family is H2 and H3, Holm over two), the
+rest as proposed. Text that depends on an item is marked [Q#]. The freeze follows the layout check
+and the dry run (section 0.1). Numbers that the layout check or the dry run must supply are marked
+[layout] or [dry run]. Nothing in this document was chosen after looking at
 outcomes of this paper's data; section 0.2 lists everything that has been seen, including
 published results on the same public data (Tucker 2026), which bear on how blind H1 can be (Q2).
 
@@ -24,25 +25,28 @@ career ladder has thinned in the work most exposed to generative AI since Novemb
 that implies for the supply of experienced workers later. It uses public data only: hires by age
 band in the Census Quarterly Workforce Indicators (QWI), employment and earnings by age and
 occupation in the ACS 1-year public-use microdata, and, as secondary sources, job-to-job flows
-(J2J) and the monthly CPS. Three confirmatory estimands [Q3]: the change in hires of 22–24-year-olds
-relative to 35–54-year-olds, per sd of industry exposure (H1, QWI); the same contrast for
-employment by occupation (H2, ACS); and the change in the junior–senior earnings gap within
-occupations (H3, ACS). **H1, H2 and H3 form the confirmatory family (Holm over three).** On the
-rough numbers of section 12, H2 and H3 can reach their margins; H1's provisional MDE is about its
-margin, so H1 may well come out inconclusive under a true effect of size Δ. **The software group
-(S1) and the job-to-job ladder (S2) are secondary and have essentially no power at their margins**
+(J2J) and the monthly CPS. Two confirmatory estimands (author decision 2026-10-28, Q3): the change
+in employment of 22–25-year-olds relative to 35–54-year-olds per sd of occupation exposure (H2,
+ACS), and the change in the junior–senior earnings gap within occupations (H3, ACS). **H2 and H3
+form the confirmatory family (Holm over two).** On the rough numbers of section 12 both can reach
+their margins. **H1, the same contrast for hires by industry in the QWI, is a secondary, disclosed
+replication of Tucker (2026)** (author decision 2026-10-28, Q2), reported in full outside the
+confirmatory family; its provisional MDE is about its margin, so it may come out inconclusive under
+a true effect of size Δ. **The software group (S1) and the job-to-job ladder (S2) are secondary and
+have essentially no power at their margins**
 (one group of three occupations; about twenty sectors): an inconclusive result is their expected
 outcome even under a true effect of the size of their margins, and will be read as such, never as
 "no effect". The projection of future mid-career supply (M1) is an accounting exercise, reported
 with bands and without a label; the calibrated overlapping-generations model of the plan is
-proposed for a separate, later Paper 4b preregistration [Q1].
+goes to a separate, later Paper 4b preregistration (author decision 2026-10-28, Q1).
 
 **What is new relative to published work, stated plainly.** H1 is close to Tucker (2026, Census CES
 WP 26-27), who used the same public QWI, the same 22–24 band and Eloundou et al. exposure mapped to
 industries, and found a persistent fall in early-career hiring and employment in the most exposed
-industries. Those results were read while drafting (section 0.2). H1 is therefore a preregistered
+industries. Those results were read while drafting (section 0.2). H1 is therefore a secondary, preregistered
 replication with a fixed design, a different exposure scale (human-rated, continuous), a longer
-window and corrected repeated looks, not a new finding if it agrees [Q2]. The parts not in the
+window and corrected repeated looks, not a new finding if it agrees, and outside the confirmatory
+family (author decision 2026-10-28, Q2). The parts not in the
 published work are: H2 and H3 in one fixed design on public occupation data; the junior–senior
 earnings gap as a direct test of seniority-biased change; the job-to-job ladder (S2); and the
 pipeline projection (M1). None of the estimates identifies the effect of AI alone: the 2022–23 rate
@@ -140,7 +144,8 @@ listed in full:
 **Disclosure.** The margins Δ for H1 and H2 (section 2) are derived from the smallest firm-adjusted
 Canaries vintage (13%), chosen knowing all the numbers above. The direction and size of Tucker's
 QWI result are known for 2023Q1–2025Q2, which is most of H1's post window; H1 cannot be blind to
-it (Q2). Nothing is known about H2's or H3's outcome on our definitions, and no ACS or QWI value
+it. For that reason the author made H1 a secondary, disclosed replication (Q2, 2026-10-28): Tucker's
+results were read while drafting this document, before any Paper 4 data were opened. Nothing is known about H2's or H3's outcome on our definitions, and no ACS or QWI value
 has been opened.
 
 **Structure read for this draft (2026-10-28, single-core, no values).**
@@ -191,7 +196,7 @@ then (section 15, RP rule 6), so the later test is not designed after the fact.
 ### 1.2 Scope of this document [Q1]
 
 In: H1–H3, the secondary analyses S1–S6, the economic magnitudes and the accounting projection M1.
-Out, proposed for a later Paper 4b preregistration written before any Paper 4 result is used in
+Out, for a later Paper 4b preregistration (Q1, decided 2026-10-28) written before any Paper 4 result is used in
 it: the calibrated overlapping-generations model of the plan (learning under AI, the Garicano–Rayo
 viability condition, the policy counterfactuals: training subsidies, a tax on automation profits
 with training support, apprenticeship support, guardrails). Paper 4b would supply Paper 7b's
@@ -247,8 +252,12 @@ All tests are two-sided. No direction is presumed: fewer juniors where exposure 
 no difference are equally reportable; so is a junior–senior pay gap that widened, narrowed or held
 (HANDOFF decision 1).
 
-**Confirmatory: H1, H2, H3 [Q3]. Secondary: S1 (software), S2 (ladder), S3–S6.** **No-power
-statement for S1 and S2, stated before any result:** S1 compares one group of three occupations (and
+**Confirmatory: H2, H3 (author decision 2026-10-28, Q3). Secondary: H1 (disclosed replication of
+Tucker 2026, Q2), S1 (software), S2 (ladder), S3–S6.** **Secondary hypotheses family:** H1, S1 and S2
+form one secondary family (Benjamini–Hochberg at 10%), as Paper 2's H3/H4 and Paper 8's H2 are
+secondary families. H1's provisional MDE is about its margin (section 12), so its inconclusive label
+would be unsurprising under a true effect of size Δ. **No-power statement for S1 and S2, stated
+before any result:** S1 compares one group of three occupations (and
 two industries) with placebo groups and S2 has about twenty sector clusters; on the rough numbers of
 section 12 their MDEs are several times their margins, so an inconclusive label is expected even if
 the true change equals Δ. Their estimates, intervals and placebo distributions are reported in full;
@@ -256,14 +265,14 @@ their labels are secondary labels.
 
 | | Estimand | Null | Δ (source) [Q4] | Data | How it can fail |
 |---|---|---|---|---|---|
-| H1 junior hires | β<sub>1</sub>: change in log new hires of ages 22–24 relative to 35–54, per sd of industry exposure, post vs pre | β<sub>1</sub> = 0 | 0.045 log points per sd (prior literature: the smallest firm-adjusted Canaries estimate, 13% for the top exposure quintile against the bottom, divided by 2.8, the distance in sd between the means of the top and bottom quintiles of a normal variable; Hosseini Maasoum–Lichtinger's 8–9% at adopters is of the same order) | QWI, state × NAICS 4-digit × quarter | The 90% interval lies inside ±0.045: junior hiring did not tilt against exposed industries by an economically relevant amount; or the interval lies above +0.045: exposed industries hired relatively more juniors |
+| H1 junior hires (secondary; replication of Tucker 2026) | β<sub>1</sub>: change in log new hires of ages 22–24 relative to 35–54, per sd of industry exposure, post vs pre | β<sub>1</sub> = 0 | 0.045 log points per sd (prior literature: the smallest firm-adjusted Canaries estimate, 13% for the top exposure quintile against the bottom, divided by 2.8, the distance in sd between the means of the top and bottom quintiles of a normal variable; Hosseini Maasoum–Lichtinger's 8–9% at adopters is of the same order) | QWI, state × NAICS 4-digit × quarter | The 90% interval lies inside ±0.045: junior hiring did not tilt against exposed industries by an economically relevant amount; or the interval lies above +0.045: exposed industries hired relatively more juniors |
 | H2 junior employment | β<sub>2</sub>: change in log employment of ages 22–25 relative to 35–54, per sd of occupation exposure | β<sub>2</sub> = 0 | 0.045 (same source and scale as H1, so H1 and H2 are comparable; about 200,000 junior jobs on the rough 2019 scale of section 11 [layout]) | ACS 1-year PUMS, OCC2010 × year | As H1 |
 | H3 junior–senior pay gap | β<sub>3</sub>: change in log annual earnings of full-time, full-year workers aged 22–25 relative to 35–54 in the same occupation, per sd of exposure | β<sub>3</sub> = 0 | 0.03 (design benchmark: the 3% real pay change the author fixed for Paper 2's H4b; also above the 2% bound Humlum–Vestergaard place on average earnings effects) | ACS 1-year PUMS | The interval lies inside ±0.03: no seniority-biased change in pay of practical size; or above +0.03: juniors gained relative to seniors where exposure is high |
 | S1 software (secondary) | β<sub>S1</sub>: the H1 and H2 contrasts for the software group against placebo groups | 0 | 0.10 (design benchmark: a tenth more or fewer junior jobs relative to seniors; about twice the per-sd margin, since the group sits at the 72nd–97th percentiles of exposure) | ACS; QWI 5415, 5112/513210 | Interval inside ±0.10 |
 | S2 ladder (secondary) | β<sub>S2</sub>: change in log job-to-job hires of ages 25–34 relative to 35–54, per sd of sector exposure | 0 | 0.045 (as H1) | J2J, state × NAICS sector | Interval inside ±0.045 |
 
 **Decision rule for each H (labels as a column, never the headline; ES rule 8).** α = 0.05,
-Holm-adjusted over the confirmatory family H1, H2, H3 (section 7). S1 and S2 get the same three
+Holm-adjusted over the confirmatory family H2, H3 (section 7). H1, S1 and S2 get the same three
 labels as a secondary family, with Benjamini–Hochberg q-values at 10% in place of Holm, as for the
 other secondary families of the program:
 - *Detected:* adjusted p < 0.05 (secondary: q < 0.10); reported with its sign, whichever it is.
@@ -272,15 +281,16 @@ other secondary families of the program:
 - *Inconclusive:* neither; reported as such, never as "no effect".
 
 Every result leads with the point estimate, its 90% and 95% intervals, the raw and adjusted
-p-values (Holm for H1–H3, BH for S1–S2), Δ with its source, the interval's position relative to 0
+p-values (Holm for H2–H3, BH for H1, S1 and S2), Δ with its source, the interval's position relative to 0
 and ±Δ, and the MDE and power at Δ from the dry run; then its size in jobs and pay (section 11).
 
 **How the paper's central claim can fail.** The missing-juniors story needs juniors to lose ground
-where exposure is high (H1 or H2 negative beyond Δ) and, if AI substitutes for junior work and
-complements senior work, the pay gap to move against juniors too (H3 negative). It fails if H1 and
-H2 are *no difference of practical size* or positive: in public data the entry rung has not thinned
-where exposure is high, and the pipeline enters Paper 7 without a junior shock. It is weakened if H1
-or H2 is negative but H3 is not: fewer juniors without a relative pay loss fits a demand shift that
+where exposure is high (H2 negative beyond Δ) and, if AI substitutes for junior work and complements
+senior work, the pay gap to move against juniors too (H3 negative). It fails if H2 is *no
+difference of practical size* or positive: in public occupation data the entry rung has not thinned
+where exposure is high, and the pipeline enters Paper 7 without a junior shock; H1 is then read
+beside it as the replication of the published hires result, agreeing or not. It is weakened if H2
+is negative but H3 is not: fewer juniors without a relative pay loss fits a demand shift that
 falls on hiring alone (or a cyclical freeze), not seniority-biased substitution. Each of these
 outcomes is reported with the same prominence as its opposite.
 
@@ -458,10 +468,11 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   occupations (H2, H3), 999 draws, reported beside the cluster-robust one.
 - **S2:** about 20 sector clusters: wild cluster restricted bootstrap with Webb weights (ES "Few
   clusters").
-- **Confirmatory family:** H1, H2, H3. **Holm** over the three raw p-values (different data and
-  estimators, so Romano–Wolf's joint resampling is not available; Holm is valid under any
-  dependence; H1 and H2 are positively dependent, so Holm is conservative here).
-- **Secondary families,** each Benjamini–Hochberg at 10%: S1–S2 (with the no-power statement);
+- **Confirmatory family:** H2, H3 (Q3). **Holm** over the two raw p-values (different estimators
+  and samples, so Romano–Wolf's joint resampling is not available; Holm is valid under any
+  dependence).
+- **Secondary families,** each Benjamini–Hochberg at 10%: H1, S1, S2 (the secondary hypotheses
+  family; H1 the disclosed replication, S1–S2 with the no-power statement);
   S3; S4 heterogeneity; S5 by group; the exposure-measure comparison.
 - **Repeated looks:** section 15.
 
@@ -517,7 +528,7 @@ did not enter exposed work.
 
 ## 11. Economic magnitudes and who loses
 
-Every confirmatory estimate is translated into jobs, hires and pay at 2019 levels, relative to the
+Every estimate of H1–H3 is translated into jobs, hires and pay at 2019 levels, relative to the
 counterfactual in which occupations (industries) above the employment-weighted mean exposure moved
 like the mean:
 
@@ -565,17 +576,17 @@ assumptions stated here, not from data**, and are replaced at the dry run.
 
 | | Δ | Provisional MDE | Assumptions |
 |---|---|---|---|
-| H1 | 0.045 | about 0.04–0.06 (Holm worst case about 0.05–0.07) | about 300 industries, effective about 150 after size weighting; residual sd of the pre–post change in the log junior–senior hires gap 0.10 across industries; sd of E<sub>i</sub> 0.4–0.6 in occupation-sd units |
-| H2 | 0.045 | about 0.03 (Holm worst case about 0.035) | about 470 occupations, effective about 150; residual sd 0.13 (ACS sampling noise with about 100 sample juniors per occupation-year in the median occupation, plus true shocks of sd 0.10) |
+| H1 (secondary) | 0.045 | about 0.04–0.06 | about 300 industries, effective about 150 after size weighting; residual sd of the pre–post change in the log junior–senior hires gap 0.10 across industries; sd of E<sub>i</sub> 0.4–0.6 in occupation-sd units |
+| H2 | 0.045 | about 0.03 (Holm worst case about 0.034) | about 470 occupations, effective about 150; residual sd 0.13 (ACS sampling noise with about 100 sample juniors per occupation-year in the median occupation, plus true shocks of sd 0.10) |
 | H3 | 0.03 | about 0.015 | as H2, residual sd 0.06 |
 | S1 (secondary) | 0.10 | about 0.3–0.5 | one group; placebo-group dispersion 0.10–0.20 (a guess) |
 | S2 (secondary) | 0.045 | about 0.10–0.15 | about 20 sectors; sector exposure sd about 0.3 |
 
-**Stated in advance.** H2 and H3 can reach their margins on these assumptions; H1 is at its margin
+**Stated in advance.** H2 and H3, the confirmatory family, can reach their margins on these assumptions; H1 is at its margin
 and may be inconclusive under a true effect of size Δ, because industry exposure averages over
-occupations and has a smaller sd. S1 and S2 almost certainly cannot reach theirs. If the dry run
-finds H1's MDE above 1.5 Δ, that is reported in this section before the freeze and the author
-decides whether H1 stays confirmatory (Q3); the margin does not move.
+occupations and has a smaller sd. S1 and S2 almost certainly cannot reach theirs. H1 is secondary (Q2), so its dry-run MDE is
+reported here before the freeze as it comes out and changes nothing in the families; the margin
+does not move.
 
 ## 13. Dry run, simulation checks and tests (before the freeze)
 
@@ -627,8 +638,9 @@ Python writes tidy files; R draws with `R/figures/theme_ailabor.R`; light and da
 2. **Junior employment and pay event studies (H2, H3):** yearly, same style.
 3. **Level effects by exposure quintile:** junior and senior series separately (S6), so the reader
    sees which moved.
-4. **All estimates** (coefficient plot): H1–H3 in a panel headed confirmatory, S1–S2 in a panel
-   headed secondary with the no-power statement in the caption; estimate, nested 90/95% intervals,
+4. **All estimates** (coefficient plot): H2–H3 in a panel headed confirmatory; H1 (labelled
+   "replication of Tucker 2026"), S1 and S2 in a panel headed secondary, with the no-power statement
+   for S1–S2 in the caption; estimate, nested 90/95% intervals,
    ±Δ shaded with `ail_margin()`, label as a text column.
 5. **Robustness and exposure measures:** H1–H3 under each check of section 9 and each measure of
    section 5 (a dot-interval ladder).
@@ -644,18 +656,16 @@ descriptive; a conclusion changes only if both agree.
 
 | Hypothesis | Trigger (inferred dates) | What is new | Planned looks L | α per look |
 |---|---|---|---|---|
-| H1, S2 | QWI and J2J release with data through 2026Q4 (about December 2027), then through 2027Q4 (about December 2028) | The four quarters after the frozen window's end (and any quarter of 2025 not in it) against the frozen pre window | 2 | 0.025 (Holm over H1–H3 inside) |
-| H2, H3, S1 | ACS 1-year PUMS 2026 (about late 2027), then 2027 (about late 2028); 2025 joins the first look if it is released after the freeze | New post years against the frozen pre window | 2 | 0.025 (Holm inside) |
+| H1, S2 | QWI and J2J release with data through 2026Q4 (about December 2027), then through 2027Q4 (about December 2028) | The four quarters after the frozen window's end (and any quarter of 2025 not in it) against the frozen pre window | 2 | 0.025 (BH over H1, S1, S2 inside) |
+| H2, H3, S1 | ACS 1-year PUMS 2026 (about late 2027), then 2027 (about late 2028); 2025 joins the first look if it is released after the freeze | New post years against the frozen pre window | 2 | 0.025 (Holm over H2, H3 inside; S1 in the BH family) |
 | The plan's later prediction (senior shortages and premia in occupations that lost juniors) | ACS 1-year 2033–2035, when the 2023–2025 juniors are 31–37 | Senior employment and pay by occupation against β<sub>2</sub> as measured now | Fixed in a short preregistration before the 2033 data arrive (RP rule 6) | — |
 | S3 | CPS monthly | Months | descriptive, no label | — |
 
 QWI is released quarterly; the looks are annual on purpose, so each look adds four quarters. Other
 releases are not looks. **Expected tightening**, as formulas now and numbers at the dry run: a look
 on four new quarters alone has a larger SE than the frozen estimate (by about √(n<sub>post</sub> /
-4) for H1), so it can confirm a large effect but not firm up a small one. **Note for the author:**
-docs/revisit_policy.md §3 says "QWI annual refresh about each December"; QWI is quarterly (section
-3.1); the annual looks above are a choice, and the wording there can be corrected when this item is
-decided [Q17].
+4) for H1), so it can confirm a large effect but not firm up a small one. QWI is released quarterly
+(section 3.1); docs/revisit_policy.md §3 now says so (corrected 2026-10-28 with Q17).
 
 ## 16. Prior art and where we expect to agree or differ
 
@@ -728,24 +738,24 @@ The calibrated OLG model and policy counterfactuals (Paper 4b) [Q1]; promotion r
 source) [Q15]; firm-level adoption; causal effects on displaced workers (Paper 3); new titles and
 tasks (Paper 2); learning under AI (taken from the experiments, not estimated).
 
-## Appendix A. Open author items (Q1–Q17)
+## Appendix A. Author items (Q1–Q17), all decided 2026-10-28
 
-| # | Item | Proposal | Alternatives | Why it matters |
-|---|---|---|---|---|
-| Q1 | Scope | Empirical baseline (H1–H3, S1–S6, M1) here; calibrated OLG model and policy counterfactuals in a later Paper 4b preregistration | (a) Model in this document now; (b) drop the model and keep the paper empirical | The model needs promotion and learning parameters with no public source; fixing it now would be premature |
-| Q2 | H1 after Tucker (2026) | Keep H1 confirmatory, labelled a preregistered replication of a published QWI result, disclosed in §0.2 | (a) Make H1 secondary and confirm on H2–H3 only; (b) drop H1 | Tucker's results on the same source are known for most of H1's window, so H1 cannot be blind |
-| Q3 | Confirmatory family | H1, H2, H3 with Holm over three; H1 reconsidered if its dry-run MDE exceeds 1.5Δ | (a) H3 secondary (family H1–H2); (b) H2 alone confirmatory | H1 is at its margin on rough numbers; H3 is the paper's own angle |
-| Q4 | Margins Δ | H1, H2 0.045 log per sd (Canaries 13% ÷ 2.8); H3 0.03; S1 0.10; S2 0.045 | H1, H2 0.03 (Hosseini Maasoum–Lichtinger 8% ÷ 2.8) or 0.07 (Canaries 19% ÷ 2.8); H3 0.02 (Humlum–Vestergaard bound) or 0.05 | Sets "no difference of practical size" and the economic yardstick |
-| Q5 | Age bands | Juniors 22–24 (QWI), 22–25 (ACS, CPS); seniors 35–54; 22–29 always reported to match Papers 2 and 7 | (a) 22–29 primary in the ACS; (b) seniors 25–54 or 35–44 | Program papers use 22–29; the literature uses 22–25 |
-| Q6 | Industry exposure bridge | OEWS May 2019 national 4-digit staffing shares | (a) ACS 2019 OCC × NAICS (as Tucker); (b) ACS 2015–2019 pooled | Shares fix which industries count as exposed |
-| Q7 | QWI cell and outcome | State × NAICS 4-digit × quarter; HirN primary, HirA robustness | (a) NAICS 6-digit (new 2026, more suppression); (b) national sums only; (c) HirA primary | Cell size, suppression and recall swings |
-| Q8 | Windows | Pre 2015–2019; post 2023 to the pinned release; 2020–2022 excluded; ACS 2025 in only if released before the freeze | (a) Include 2022Q1–Q3 in pre; (b) post from 2023Q3 | ChatGPT, COVID and rate shocks fall in 2020–22 |
-| Q9 | Rate sensitivity | Robustness, in the main table | (a) Primary control; (b) omit | Young hiring is rate-sensitive; Tucker attributes up to a quarter to monetary shocks |
-| Q10 | Remote-work co-treatment | Robustness with Dingel–Neiman (GPL-3.0), in the main table | (a) Primary control; (b) omit | Lambert–Schindler find the AI effect attenuates with it |
-| Q11 | CPS monthly (S3) | IPUMS CPS with the existing key | (a) Census public-use basic monthly files (no login, more cleaning); (b) omit S3 | Timing and entry flows; comparability with Atkinson–Yamco and Massenkoff–McCrory |
-| Q12 | J2J ladder (S2) | Secondary, sector level, with the no-power statement | (a) Use the J2J subsector research release; (b) omit | Only sector detail is in the regular J2J release |
-| Q13 | Pipeline projection M1 | Accounting projection here, bands, no label | (a) Move to Paper 4b; (b) omit | Gives Paper 7 a senior-supply path before 4b |
-| Q14 | Exposure measure | Eloundou human beta primary (program rule); GPT-4 beta alongside | GPT-4 beta primary for comparability with Canaries and Tucker | Program consistency against comparability |
-| Q15 | Promotions and résumé data | Not used; no free source | Licensed Revelio or Lightcast via WRDS or a coauthor, as a later extension | The plan names résumé promotion rates |
-| Q16 | ACS 2024 population controls | Rely on occupation × year effects; robustness without 2024 | Drop 2024 from the primary window | The 2024 controls rose by about 5 million people |
-| Q17 | Planned looks; revisit_policy wording | L = 2 for H1 and S2 (QWI through 2026Q4, 2027Q4) and for H2, H3 and S1 (ACS 2026, 2027), α 0.025; correct RP §3's "annual refresh" to "quarterly; annual looks" | (a) L = 3 (to 2028 data); (b) L = 1 | Fixes the Bonferroni α now |
+| # | Item | Decision | Proposal in the draft | Alternatives | Why it matters |
+|---|---|---|---|---|---|
+| Q1 | Scope | **Decided 2026-10-28: as proposed.** | Empirical baseline (H1–H3, S1–S6, M1) here; calibrated OLG model and policy counterfactuals in a later Paper 4b preregistration | (a) Model in this document now; (b) drop the model and keep the paper empirical | The model needs promotion and learning parameters with no public source; fixing it now would be premature |
+| Q2 | H1 after Tucker (2026) | **Decided 2026-10-28: alternative (a), not the proposal.** H1 is a secondary, disclosed replication of Tucker (2026), reported in full outside the confirmatory family, in the secondary family with S1 and S2 (BH at 10%); §0.2 discloses that Tucker's results were read while drafting | Keep H1 confirmatory, labelled a preregistered replication of a published QWI result, disclosed in §0.2 | (a) Make H1 secondary and confirm on H2–H3 only; (b) drop H1 | Tucker's results on the same source are known for most of H1's window, so H1 cannot be blind |
+| Q3 | Confirmatory family | **Decided 2026-10-28: not the proposal.** Confirmatory family H2 and H3, Holm over two; the 1.5Δ rule for H1 dropped (H1 is secondary, its MDE reported as it comes out) | H1, H2, H3 with Holm over three; H1 reconsidered if its dry-run MDE exceeds 1.5Δ | (a) H3 secondary (family H1–H2); (b) H2 alone confirmatory | H1 is at its margin on rough numbers; H3 is the paper's own angle |
+| Q4 | Margins Δ | **Decided 2026-10-28: as proposed.** | H1, H2 0.045 log per sd (Canaries 13% ÷ 2.8); H3 0.03; S1 0.10; S2 0.045 | H1, H2 0.03 (Hosseini Maasoum–Lichtinger 8% ÷ 2.8) or 0.07 (Canaries 19% ÷ 2.8); H3 0.02 (Humlum–Vestergaard bound) or 0.05 | Sets "no difference of practical size" and the economic yardstick |
+| Q5 | Age bands | **Decided 2026-10-28: as proposed.** | Juniors 22–24 (QWI), 22–25 (ACS, CPS); seniors 35–54; 22–29 always reported to match Papers 2 and 7 | (a) 22–29 primary in the ACS; (b) seniors 25–54 or 35–44 | Program papers use 22–29; the literature uses 22–25 |
+| Q6 | Industry exposure bridge | **Decided 2026-10-28: as proposed** (OEWS May 2019 primary; ACS 2019 bridge as robustness 11) | OEWS May 2019 national 4-digit staffing shares | (a) ACS 2019 OCC × NAICS (as Tucker); (b) ACS 2015–2019 pooled | Shares fix which industries count as exposed |
+| Q7 | QWI cell and outcome | **Decided 2026-10-28: as proposed.** | State × NAICS 4-digit × quarter; HirN primary, HirA robustness | (a) NAICS 6-digit (new 2026, more suppression); (b) national sums only; (c) HirA primary | Cell size, suppression and recall swings |
+| Q8 | Windows | **Decided 2026-10-28: as proposed.** | Pre 2015–2019; post 2023 to the pinned release; 2020–2022 excluded; ACS 2025 in only if released before the freeze | (a) Include 2022Q1–Q3 in pre; (b) post from 2023Q3 | ChatGPT, COVID and rate shocks fall in 2020–22 |
+| Q9 | Rate sensitivity | **Decided 2026-10-28: as proposed.** | Robustness, in the main table | (a) Primary control; (b) omit | Young hiring is rate-sensitive; Tucker attributes up to a quarter to monetary shocks |
+| Q10 | Remote-work co-treatment | **Decided 2026-10-28: as proposed.** | Robustness with Dingel–Neiman (GPL-3.0), in the main table | (a) Primary control; (b) omit | Lambert–Schindler find the AI effect attenuates with it |
+| Q11 | CPS monthly (S3) | **Decided 2026-10-28: as proposed.** | IPUMS CPS with the existing key | (a) Census public-use basic monthly files (no login, more cleaning); (b) omit S3 | Timing and entry flows; comparability with Atkinson–Yamco and Massenkoff–McCrory |
+| Q12 | J2J ladder (S2) | **Decided 2026-10-28: as proposed.** | Secondary, sector level, with the no-power statement | (a) Use the J2J subsector research release; (b) omit | Only sector detail is in the regular J2J release |
+| Q13 | Pipeline projection M1 | **Decided 2026-10-28: as proposed.** | Accounting projection here, bands, no label | (a) Move to Paper 4b; (b) omit | Gives Paper 7 a senior-supply path before 4b |
+| Q14 | Exposure measure | **Decided 2026-10-28: as proposed.** | Eloundou human beta primary (program rule); GPT-4 beta alongside | GPT-4 beta primary for comparability with Canaries and Tucker | Program consistency against comparability |
+| Q15 | Promotions and résumé data | **Decided 2026-10-28: as proposed.** | Not used; no free source | Licensed Revelio or Lightcast via WRDS or a coauthor, as a later extension | The plan names résumé promotion rates |
+| Q16 | ACS 2024 population controls | **Decided 2026-10-28: as proposed.** | Rely on occupation × year effects; robustness without 2024 | Drop 2024 from the primary window | The 2024 controls rose by about 5 million people |
+| Q17 | Planned looks; revisit_policy wording | **Decided 2026-10-28: as proposed.** docs/revisit_policy.md §3 corrected | L = 2 for H1 and S2 (QWI through 2026Q4, 2027Q4) and for H2, H3 and S1 (ACS 2026, 2027), α 0.025; correct RP §3's "annual refresh" to "quarterly; annual looks" | (a) L = 3 (to 2028 data); (b) L = 1 | Fixes the Bonferroni α now |
