@@ -741,9 +741,20 @@ exposure), context only; the Banque de France note is Palladino et al. (2026), i
 
 **Not verified, not cited:** Johnston and Makridis (SSRN 5375017; its Crossref title is "The Labor
 Market Effects of Generative AI: A Difference-in-Differences Analysis of AI Exposure"; abstract not
-seen); Hyman, von Wachter et al. (California Policy Lab; project page lists results as forthcoming);
-Crane and Soto; Kim and Koning; Kauhanen and Rouvinen (Finland) and Klein Teeselink (UK) findings,
-seen only in another paper's table. The 9% initial loss in Oreopoulos et al. and the Kahn
+seen); Klein Teeselink (UK) findings, seen only in another paper's table.
+
+**Now verified (author decision 2026-10-28, follow-up search;
+docs/research_notes/prior_art_followup_search.md §§2, 9):** Hyman, von Wachter, Herrera, Moghadam,
+Morris, Motghare & Segal, "Tracking AI-Related Job Loss Using Unemployment Insurance Claims Data in
+California", California Policy Lab, June 2026 (report and technical appendix read; the appendix
+states its DiD is fully saturated with no standard errors, so it is descriptive; the separate
+re-employment study is still "Results Forthcoming"); Crane & Soto, "AI and Coder Employment:
+Compiling the Evidence", FEDS 2026-018, 20 Mar 2026, doi 10.17016/feds.2026.018 (coder employment
+trend −3.222 (0.635) annualised log points against an industry counterfactual); Kim & Koning,
+"AI-Native Firms", SSRN 6905079 (2026; Crossref abstract: AI-native startups 25% smaller, entry-level
+and manager shares each about 15% lower); Kauhanen & Rouvinen, "AI Has Not Impacted the Youth Labor
+Market in Finland", ETLA Working Papers 135, 27 Jan 2026 ("no systematic displacement effects";
+coefficients in figures only). Verified, not yet cited in this design. The 9% initial loss in Oreopoulos et al. and the Kahn
 magnitudes are in the articles' bodies and were not re-read. The "nearly 20% for young software
 developers" of Canaries is not used.
 
