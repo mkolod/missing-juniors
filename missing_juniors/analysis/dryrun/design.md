@@ -1,5 +1,14 @@
 # Paper 4 dry run: design note (build and timing only)
 
+**Author decisions 2026-10-29 on PR #98 (before the freeze and before any dry-run replication):**
+(1) the QWI event-study reference is the four quarters of 2019; (2) the Rambachan–Roth bound
+treats the excluded years as unobserved periods, so it scales with elapsed time; (3) the H1 AKM
+SE uses the 22 major occupation groups as shocks, with 1/HHI beside it; (4) the pass bands stay
+as written and a band counts as missed only beyond 2 Monte Carlo SE; (5) all six implementation
+readings below are accepted. They are applied in the code and in
+preregistration/p4_missing_juniors.md (sections 6.1, 6.5, 7, 8, 11, 13), and logged in
+docs/decisions.md.
+
 Written and committed 2026-10-29 **before any dry-run replication is run**. Implements section 13
 of preregistration/p4_missing_juniors.md (approved text, not yet frozen). **Nothing in this PR is
 the dry run:** the code is built and tested, and a few replications were run to measure time and
@@ -31,8 +40,8 @@ sd 0.10"), plus ACS sampling. H3: occupation x age x year wage shocks sd 0.03, p
 noise sd 0.5. S2: sector x age x year sd 0.05. None of these is estimated from data; like Paper 6,
 **the MDEs rest on these assumed variances** and are re-measured on the real layout.
 
-**Reading of "overdispersion φ ∈ {1, 3}".** Counts are gamma-Poisson with variance φ × mean
-(φ = 1 is Poisson). If the author meant NB2 (variance μ + μ²/φ), say so before the run.
+**Reading of "overdispersion φ ∈ {1, 3}" (accepted 2026-10-29).** Counts are gamma-Poisson with
+variance φ × mean (φ = 1 is Poisson).
 
 ## 2. Estimators (all on simulated data; tests in section 5)
 
@@ -43,14 +52,16 @@ Code: `src/ailabor/analysis/p4_estimators.py`, `p4_dryrun.py`, `src/ailabor/buil
   (H1) or occupation (H2); 90/95% intervals from pyfixest's reference distribution.
 - **H3 (person WLS, CR3):** `NestedFEWLS`. Occupation x age and occupation x year are nested in the
   occupation clusters, so they are partialled out and the leave-one-occupation-out estimates
-  follow exactly from the partialled data; CV3 equals pyfixest's CRV3 (test) and, times
-  G/(G − 1), clubSandwich CR3 (cross-check). Age x year x education, sex, race/Hispanic origin
+  follow exactly from the partialled data; the CR3 equals pyfixest's CRV3 (test; scaling
+  G/(G − 1)(N − 1)/(N − k − 1) on the jackknife sum, accepted 2026-10-29), and the jackknife sum
+  equals R fixest refitted once per occupation (cross-check; clubSandwich's CR3 is singular with
+  cluster-nested effects). Age x year x education, sex, race/Hispanic origin
   and state enter as dummies. Weighted by PWGTP; the unweighted estimate is computed in the same
   replication (robustness 14).
 - **SDR replicate SEs (section 7):** H2 refits PPML on each of 80 replicate counts; H3 uses exact
   replicate operators (β<sub>r</sub> = c<sub>r</sub>′y for a fixed person file, built once per layout and cached).
 - **Randomisation inference (section 7, 999 draws):** permutation of exposure across industries
-  (H1) or occupations (H2, H3). **Implementation choice (for the author):** the statistic is the
+  (H1) or occupations (H2, H3). **Implementation choice (accepted 2026-10-29):** the statistic is the
   one-step score estimate b(E) = Σ<sub>u</sub> E<sub>u</sub> s<sub>u</sub> / Σ<sub>u</sub> E<sub>u</sub>² h<sub>u</sub> from one restricted fit
   (β = 0); s_u is the exact score of unit u, h_u its within-unit information. Any statistic
   gives an exact test under the sharp null; this one needs one restricted fit instead of 999
@@ -65,29 +76,36 @@ Code: `src/ailabor/analysis/p4_estimators.py`, `p4_dryrun.py`, `src/ailabor/buil
 - **S2:** restricted wild **score** bootstrap (Kline-Santos 2012) with Webb six-point weights over
   the about 20 sector clusters, 999 draws. **Implementation choice:** section 7 names the "wild
   cluster restricted bootstrap"; for PPML there is no WCR in pyfixest or fwildclusterboot, and
-  the score bootstrap is its PPML analogue.
+  the score bootstrap is its PPML analogue (accepted 2026-10-29).
 - **Event studies and the gate (section 8):** event dummies, joint Wald test F(k, G - 1) with the
   cluster-robust vcov, Rambachan-Roth relative magnitudes (R HonestDiD, M̄ 0.5, 1, 2; target =
   average post coefficient), gate = descriptive if Wald p < 0.05 and the M̄ = 1 interval
-  contains 0. **Finding for the author (needs a decision):** with cell x age x calendar-quarter
+  contains 0. The excluded years (ACS 2020–2022: 3; QWI 2020Q1–2022Q4: 12) enter the bound as
+  unobserved post periods (coefficient 0, variance 10⁴ times the largest estimated one,
+  uncorrelated, weight 0 in the target), so the bound scales with elapsed time (decision 2;
+  `R/p4_honestdid.R`, test `tests/estimators/test_p4_rm_gap.py`: a planted linear trend through
+  the gap is covered at M̄ = 1 in at least 90% of 30 draws with the gap and in at most 50% without).
+  **Finding (decided 2026-10-29: all of 2019 is the reference):** with cell x age x calendar-quarter
   effects, the QWI event study is not identified with one reference quarter (2019Q4): the dummies
   of each calendar quarter sum to a term those effects absorb, so three dummies are collinear and
   pyfixest silently drops three post-period quarters (test
   `test_event_study_needs_a_reference_year`). The code uses all four quarters of 2019 as the
-  reference set. The ACS yearly event studies are unaffected (reference 2019).
+  reference set (approved). The ACS yearly event studies are unaffected (reference 2019).
 - **Generated regressor (robustness 9, check 4):** step 1 per industry: OLS of the national
   junior-senior log hires gap on the 2-year yield and calendar-quarter dummies, 2005Q1-2019Q4
-  (**reading for the author:** no trend term); step 2: H1 with ρ̂ × Post × J added; pairs
+  (no trend term; accepted 2026-10-29); step 2: H1 with ρ̂ × Post × J added; pairs
   bootstrap over industries refitting both steps (duplicated industries become new units).
   Occupation analogue for H2 = 2019 industry mix x ρ̂.
 - **Shift-share diagnostics (section 6.1):** 1/HHI of shock weights; AKM SE (Python, checked
-  against R ShiftShareSE). **Finding for the author:** AKM needs more units than shocks (full
-  column rank of the share matrix); H1 has about 300 industries and 476 occupation shocks, so the
-  AKM SE is not identified as specified. Options: shocks at major-group level (22), or report
-  1/HHI only.
+  against R ShiftShareSE). AKM needs more units than shocks (full column rank of the share
+  matrix); H1 has about 300 industries and 476 occupation shocks, so the occupation-level AKM is
+  not identified. **Decision 3:** `akm_major_groups` uses the 22 major groups as shocks on the
+  linear form of H1 (`h1_industry_change`: industry-level pre-to-post change in the log
+  junior–senior gap of national hires on E<sub>i</sub>), with the effective number of group shocks
+  (1/HHI) beside it; tested for coverage on simulated data and against ShiftShareSE.
 - **Magnitudes and M1 (section 11):** missing jobs, hires and wage bill with intervals from the
-  coefficient's interval; lifetime PV (**reading:** loss in year t = L(10 − t)/9 for t = 1, …, 10,
-  discounted to year 1 at 3%); M1 with π from 2010 and 2019 and the band crossing β's interval
+  coefficient's interval; lifetime PV (loss in year t = L(10 − t)/9 for t = 1, …, 10, discounted
+  to year 1 at 3%; accepted 2026-10-29); M1 with π from 2010 and 2019 and the band crossing β's interval
   with π's SDR uncertainty.
 - **Labels and multiplicity:** Holm (H2, H3), BH (secondary families), section 2 labels.
 
@@ -99,7 +117,7 @@ the main checkout (not committed). The random stream of a job is
 its own stream. Scenarios: null (0), plus (+Δ), minus (−Δ), plus2 (+2Δ), minus2
 (−2Δ). Δ: H1 0.045, H2 0.045, H3 0.03, S1 0.10, S2 0.045 (section 2).
 
-| Check (section 13) | Part | Scenarios | Reps per cell | Seeds | Pass criteria (numeric) |
+| Check (section 13) | Part | Scenarios | Reps per cell | Seeds | Pass criteria (numeric; every band read with the 2-MCSE rule of decision 4) |
 |---|---|---|---|---|---|
 | 1. H1 PPML | `h1` | 5 × φ ∈ {1, 3} = 10 cells | 200 | 4101 (φ = 1), 4103 (φ = 3) | in every cell: abs(bias) ≤ 2.576 × MCSE of the mean; 95% coverage in [0.93, 0.97]; randomisation-test rejection at 5% in [0.04, 0.06] in both null cells. MDE (80% power, 5% two-sided) = 2.80 × mean CR1 SE at β = 0 (also with the MC sd); power at Δ = rejection rate over the ±Δ cells |
 | 2. H2 PPML | `h2` | 5 | 500 | 4201 | as check 1 (one null cell); SDR SE computed in every replication and its ratio to the cluster SE reported (ES: the cluster SE should be at least the SDR SE) |
@@ -125,12 +143,13 @@ procedure, the chance of landing inside a band by Monte Carlo error alone is:
 | 95% coverage in [0.93, 0.97] | 0.86 | 0.97 |
 | size in [0.04, 0.06] | 0.58 | 0.74 |
 
-So with 10 H1 cells at 200 replications, a perfect estimator passes all ten coverage bands with
-probability about 0.22, and both null-cell size bands with about 0.34. **Question for the author:**
-keep the section 13 bands and replications as written (and read failures with their Monte Carlo
-standard errors, as Paper 6 did), or raise the replications of the null cells (the randomisation
-test costs nothing extra: a null-cell H1 replication is about 6.5 s). Nothing in this note changes
-the bands.
+So with 10 H1 cells at 200 replications, a perfect estimator lands inside all ten coverage bands
+with probability about 0.22, and inside both null-cell size bands with about 0.34. **Decision 4
+(2026-10-29, fixed before the run):** the bands and replications stay as written; a band counts
+as missed only if the estimated rate lies more than 2 Monte Carlo SE outside it, the MCSE taken
+at the nominal rate, √(π₀(1 − π₀)/R) (`p4_dryrun.in_band`): at 200 replications the coverage
+band becomes [0.899, 1.001] and the size band [0.009, 0.091]; at 500, [0.910, 0.989] and
+[0.020, 0.080]. The strict reading (inside the band as written) is reported beside it.
 
 ## 4. Planned analyses: code and tests
 
@@ -142,7 +161,7 @@ the bands.
 | H3 WLS with CR3, weighted and unweighted (6.3, 7, rob. 14) | `est.NestedFEWLS`, `est.h3_design`, `h3_rep` | `test_p4_wage_gap`; crosscheck `test_h3_cv3_against_clubsandwich` |
 | SDR replicate SEs (7) | `est.sdr_se`, `est.sdr_factors`, `operator_rows`, `h2_rep` | `test_sdr`, `test_sdr_operator_matches_refit` |
 | Randomisation p-values, 999 draws (7) | `est.onestep_units`, `est.ri_permutation`, `est.ri_invert`, `est.ppml_restricted` | `test_p4_randinf`, `test_restricted_fit_solves_fe_equations`, `test_score_is_exact_at_the_estimate`, `test_onestep_close_to_estimate` |
-| Pre-trend Wald, Rambachan-Roth, gate (8) | `est.wald_pre`, `est.rm_intervals` + `R/p4_honestdid.R`, `est.pretrend_gate` | `test_pretrend_gate`; crosscheck `test_honestdid_script_nests` |
+| Pre-trend Wald, Rambachan-Roth with the gap as unobserved periods, gate (8) | `est.wald_pre`, `est.rm_intervals` + `R/p4_honestdid.R`, `est.pretrend_gate` | `test_pretrend_gate`, `test_p4_rm_gap`; crosscheck `test_honestdid_script_nests` |
 | Holm, BH, labels (2, 7) | `est.holm`, `est.bh`, `est.decide` | `test_holm_and_bh_match_statsmodels`, `test_decide_labels` |
 | S1 software group (6.4) | `est.ri_group`, `h2_rep(s1_fit)`, `h1_rep` (QWI) | `test_s1_group_test_size`, `test_s1_onestep_matches_refit` |
 | S2 ladder, wild bootstrap (7) | `est.score_wild_bootstrap`, `s2_rep` | `test_s2_wild_score_size`, `test_s2_wild_score_power`, `test_webb_weights` |
@@ -154,7 +173,7 @@ the bands.
 | National sums (rob. 3) | `est.national_fe` | used in `test_p4_generated_rate` |
 | Balanced panel (rob. 2), QWI bands, flags, NAICS bridge | `p4_samples.qwi_cells`, `naics_bridge`, `never_suppressed` | `tests/unit/test_p4_qwi_cells.py` |
 | ACS samples, WKW/WKWN, ADJINC, OCC2010 (3.2, rob. 6) | `p4_samples.acs_*`, `map_occ2010`, `potential_experience`, `cell_counts` | `tests/unit/test_p4_acs_sample.py` |
-| Industry exposure, 1/HHI, AKM (3.2, 6.1) | `est.industry_exposure`, `shock_effective_n`, `akm_se` | `tests/unit/test_p4_industry_exposure.py`, `test_p4_shiftshare.py`; crosscheck `test_akm_against_shiftsharese` |
+| Industry exposure, 1/HHI, AKM with major-group shocks (3.2, 6.1) | `est.industry_exposure`, `shock_effective_n`, `akm_se`, `group_shares`, `h1_industry_change`, `akm_major_groups` | `tests/unit/test_p4_industry_exposure.py`, `test_p4_shiftshare.py`; crosschecks `test_akm_against_shiftsharese`, `test_akm_major_groups_against_shiftsharese` |
 | Magnitudes, lifetime PV, M1 and its band (11) | `est.missing_jobs`, `wage_bill`, `magnitude_interval`, `lifetime_pv`, `pipeline_m1`, `m1_band` | `test_p4_magnitudes` (check 6) |
 | Dry-run summary, MDE, power, check 3 | `p4_dryrun.mc_summary`, `pass_checks`, `rm_chunk` (command `rm`, chunked over cores), `rm_summary`, `summarize` | `test_mc_summary_and_pass_checks` |
 | Section 15 expected tightening | `p4_dryrun.looks` | timed only |
@@ -173,9 +192,8 @@ need loaders, not new estimators.
 3. **S4 and S5** subgroup runs (firm age and size, sex, region; education, race, nativity): same
    estimators on subsets plus BH; the subset loaders do not exist yet.
 4. The overall employment rate of 22-25s shown beside H2 (section 11): descriptive, not coded.
-5. AKM SEs for H1 as specified (not identified with more shocks than industries; see section 2).
-6. The section 14 figures (presentation; R scripts not written).
-7. Check 7 (shape check) and the real-layout re-run of checks 1-5 (need the layout check).
+5. The section 14 figures (presentation; R scripts not written).
+6. Check 7 (shape check) and the real-layout re-run of checks 1-5 (need the layout check).
 
 ## 5. Tests run in this PR
 
@@ -196,19 +214,21 @@ planted values), never a dry-run cell.
 |---|---|---|---|---|---|
 | `h1` (fit 3.7 s + restricted fit and both RI tests 3.3 s) | 7.0 | - | 1.7 GB | 10 × 200 | 3.9 |
 | `h1es` (event study, 27 coefficients) | 19.2 | - | 3.4 GB | 2 × 200 | 2.1 |
-| Rambachan-Roth, H1 (R HonestDiD, 16 pre + 11 post, 3 M̄) | 83 | - | small (R) | 400 | 9.2 |
+| Rambachan-Roth, H1 (R HonestDiD, 16 pre + 12 unobserved + 11 post, 3 M̄) | 203 (83 before decision 2) | - | small (R) | 400 | 22.6 |
 | `h2` (with 80 SDR refits, 2.4 s) | 2.64 | - | 1.2 GB | 5 × 500 | 1.8 |
-| `h2es` + Rambachan-Roth (8 s) | 0.18 + 8 | - | 1.2 GB | 2 × 500 | 2.3 |
+| `h2es` + Rambachan-Roth (14.4 s with the gap) | 0.18 + 14.4 | - | 1.2 GB | 2 × 500 | 4.0 |
 | `h3` (CR3, SDR, unweighted, RIF, RI) | 1.96 | 56 s per job; 38 min once (`prepare`, SDR cache) | 11.2 GB (14.2 GB in `prepare`) | 5 × 500 | 2.1 |
-| `h3es` + Rambachan-Roth (8 s) | 0.90 + 8 | 62 s per job | 12.2 GB | 2 × 500 | 2.5 |
+| `h3es` + Rambachan-Roth (14.4 s, as H2) | 0.90 + 14.4 | 62 s per job | 12.2 GB | 2 × 500 | 4.3 |
 | `s1` | 0.17 | - | 1.2 GB | 5 × 500 | 0.1 |
 | `s2` | 0.42 | - | 1.2 GB | 5 × 500 | 0.3 |
 | `rate` (B = 199) | 16.0 | - | 1.0 GB | 2 × 200 | 1.8 |
 | `looks` | about 20 | about 75 s | 16.8 GB | 40 | 0.2 |
 
-**Projection for the full dry run: about 26 core-hours; about 4.8 hours wall on 6 cores** (fast
-cores; +10% for imbalance), provided the H1 Rambachan-Roth batch (9.2 core-hours, the largest
-single item) is split into at least 6 chunks; unsplit it alone takes 9.2 h. Slow Cortex-A725
+**Projection for the full dry run (re-timed 2026-10-29 after decision 2): about 43 core-hours;
+about 7.9 hours wall on 6 cores** (fast cores; +10% for imbalance), provided the H1
+Rambachan-Roth batch (22.6 core-hours, the largest single item) is split into at least 6 chunks
+(about 3.8 h each); unsplit it alone takes 22.6 h. Before decision 2 the projection was 26
+core-hours and 4.8 h. Slow Cortex-A725
 cores were not measured (core 17 only was allowed) and will be slower. **Peak memory:** H1, H2,
 S1, S2 and check 4 need under 3.5 GB per worker; the H3 parts 11-12 GB, `looks` 17 GB and
 `prepare` 14 GB. Rule for the scheduled run: `prepare` first, alone; then at most two of
@@ -224,9 +244,16 @@ as Paper 6 did for conformal sets); for H2 with a planted linear pre-trend of Δ
 no effect, the M̄ = 1 interval was [0.046, 0.375] and excluded the truth (0). This is the
 expected consequence of the excluded years 2020-2022: HonestDiD treats the event-study
 coefficients as consecutive, so the step from 2019 to 2023 (four years of trend) is compared with
-one-year pre-period steps. Check 3's criterion is kept as written; **question for the author:**
-whether the relative-magnitudes bound should count the gap years (for example by scaling the
-first post step), decided before the run.
+one-year pre-period steps. **Decided 2026-10-29:** the gap years now enter as unobserved periods
+(section 2); the simulated test shows the planted linear trend covered at M̄ = 1. Re-timed: the
+three inserted (ACS) or twelve (QWI) periods change the per-replication HonestDiD time as shown in
+`timing.json` (`rm_*_gap`). In the same re-timing replication the H2 M̄ = 1 interval with the
+gap was [−0.26, 0.47] and covered the truth. **Open observation:** the H1 intervals were ±0.637 at
+every M̄, before and after the change, which looks like the edge of HonestDiD's default grid; the
+dry run's summary should count such edge hits (the reported interval is then a lower bound on
+the true width), as Paper 6 did for its conformal sets. Done: `R/p4_honestdid.R` now passes
+HonestDiD's default grid (±20 sd of the target) explicitly and marks intervals that reach it
+(`edge`); `rm_summary` reports the share of edge hits per M̄. No setting changed.
 
 ## 7. Compute rules for the scheduled run
 

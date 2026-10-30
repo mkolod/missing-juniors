@@ -139,3 +139,15 @@ def test_mc_summary_and_pass_checks():
     assert chk["bias_ok"]
     assert chk["mde"] == pytest.approx((1.96 + 0.8416) * 0.01, rel=1e-3)
     assert chk["power_at_delta"] == pytest.approx(stats.norm.sf(1.96 - 4.5), abs=0.02)
+
+
+def test_band_rule_two_mcse():
+    """Author decision 2026-10-29: a band is missed only beyond 2 MCSE (at the nominal rate)."""
+    from ailabor.analysis import p4_dryrun as dr
+    m200 = 2 * np.sqrt(0.95 * 0.05 / 200)          # 0.0308
+    assert dr.in_band(0.92, 0.93, 0.97, 0.95, 200)
+    assert not dr.in_band(0.93 - m200 - 0.001, 0.93, 0.97, 0.95, 200)
+    assert dr.in_band(0.075, 0.04, 0.06, 0.05, 200)       # 0.06 + 0.0308 = 0.0908
+    assert not dr.in_band(0.095, 0.04, 0.06, 0.05, 200)
+    assert dr.in_band(0.01, 0.04, 0.06, 0.05, 200)         # lower edge 0.04 - 0.0308 = 0.0092
+    assert not dr.in_band(0.0, 0.04, 0.06, 0.05, 200)

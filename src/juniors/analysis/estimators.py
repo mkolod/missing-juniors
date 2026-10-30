@@ -701,10 +701,13 @@ def bin_columns(df: pd.DataFrame, bins: np.ndarray, unit_col: str, jpost: str = 
     return cols
 
 
-def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None) -> pd.DataFrame:
+def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None,
+                 n_gap: int | None = None) -> pd.DataFrame:
     """Rambachan-Roth relative-magnitudes 95% intervals for the average post-period effect
     (section 8), by R HonestDiD (R/p4_honestdid.R), for every row of `es` (columns rep, n_pre,
-    b0.., V0.., as p4_dryrun writes them)."""
+    b0.., V0.., as p4_dryrun writes them). `n_gap` unobserved periods (the excluded years) sit
+    between the reference and the first observed post period, so the bound scales with elapsed
+    time (author decision 2026-10-29); default: the frame's n_gap column, else 0."""
     import subprocess
     import tempfile
     from pathlib import Path
@@ -714,6 +717,53 @@ def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None) -> pd.Dat
         out = Path(out_csv) if out_csv else Path(tmp) / "rm.csv"
         es.to_parquet(inp)
         subprocess.run(["Rscript", str(root / "R" / "p4_honestdid.R"), str(inp), str(out),
-                        str(int(es.n_pre.iloc[0])), ",".join(str(m) for m in mbar)],
+                        str(int(es.n_pre.iloc[0])), ",".join(str(m) for m in mbar),
+                        str(int(n_gap if n_gap is not None else
+                                es.n_gap.iloc[0] if "n_gap" in es else 0))],
                        cwd=root, check=True, capture_output=True)
         return pd.read_csv(out)
+
+
+# ============================================================================ AKM for H1 by groups
+
+
+def group_shares(shares: np.ndarray, group: np.ndarray, n_groups: int | None = None) -> np.ndarray:
+    """Industry x major-group staffing shares: s_ig = sum over occupations o in g of s_io."""
+    G = n_groups or int(group.max()) + 1
+    out = np.zeros((shares.shape[0], G))
+    for g in range(G):
+        out[:, g] = shares[:, group == g].sum(axis=1)
+    return out
+
+
+def h1_industry_change(cells: pd.DataFrame, y: np.ndarray, pre: list[int], post: list[int]
+                       ) -> pd.DataFrame:
+    """The linear form of H1 used for the shift-share diagnostic: per industry, the pre-to-post
+    change in the log junior-senior gap of national hires,
+    [ln H_J,post - ln H_S,post] - [ln H_J,pre - ln H_S,pre] (window sums over states and
+    quarters; suppressed cells skipped), with the industry's exposure E."""
+    d = cells.assign(y=y)
+    d = d[d.y.notna() & d.t.isin(pre + post)]
+    d["win"] = np.where(d.t.isin(post), "post", "pre")
+    s = d.groupby(["unit", "win", "age"]).y.sum().unstack(["win", "age"])
+    chg = (np.log(s[("post", 1)]) - np.log(s[("post", 0)])
+           - np.log(s[("pre", 1)]) + np.log(s[("pre", 0)]))
+    E = d.groupby("unit").E.first()
+    return pd.DataFrame({"unit": chg.index, "dgap": chg.to_numpy(), "E": E.loc[chg.index].to_numpy()})
+
+
+def akm_major_groups(y: np.ndarray, x: np.ndarray, shares: np.ndarray, group: np.ndarray,
+                     controls: np.ndarray | None = None, w: np.ndarray | None = None,
+                     unit_w: np.ndarray | None = None) -> dict:
+    """AKM standard error for H1 with the 22 major occupation groups as the shocks (author
+    decision 2026-10-29, before the freeze: the 476 occupation shocks exceed the about 300
+    industries, so the occupation-level AKM is not identified). The industry regressor x is
+    projected on the industry x group shares (AKM's Xhat), so within-group variation in
+    occupation exposure is treated as part of the residual design. Reported with the effective
+    number of shocks 1/HHI of the group weights."""
+    SG = group_shares(shares, group)
+    SG = SG[:, SG.sum(axis=0) > 0]
+    r = akm_se(y, x, controls, SG, w)
+    r["eff_n_shocks"] = shock_effective_n(SG, np.ones(len(y)) if unit_w is None else unit_w)
+    r["n_shocks"] = SG.shape[1]
+    return r

@@ -126,6 +126,26 @@ def test_akm_against_shiftsharese(tmp_path):
 
 
 @needs_r
+def test_akm_major_groups_against_shiftsharese(tmp_path):
+    """The H1 AKM with major-group shocks (author decision 2026-10-29) against reg_ss with the
+    industry x group share matrix and the occupation-built regressor."""
+    rng = np.random.default_rng(5)
+    n, J, G = 150, 60, 12
+    grp = np.repeat(np.arange(G), J // G)
+    S = rng.dirichlet(np.full(J, 0.1), n)
+    SG = est.group_shares(S, grp)
+    x = S @ (rng.normal(size=G)[grp] + 0.3 * rng.normal(size=J))
+    y = 0.3 * x + SG @ rng.normal(size=G) * 0.4 + rng.normal(size=n) * 0.2
+    pd.DataFrame({"y": y, "x": x}).to_parquet(tmp_path / "d.parquet")
+    pd.DataFrame(SG, columns=[f"g{j}" for j in range(G)]).to_parquet(tmp_path / "W.parquet")
+    r = _r(R_AKM, tmp_path, tmp_path / "d.parquet", tmp_path / "W.parquet",
+           tmp_path / "out.json")
+    p = est.akm_major_groups(y, x, S, grp)
+    assert p["beta"] == pytest.approx(r["b"], rel=1e-8)
+    assert p["se_akm"] == pytest.approx(r["se_akm"], rel=1e-6)
+
+
+@needs_r
 def test_honestdid_script_nests():
     """R/p4_honestdid.R on a planted event study: intervals widen with M-bar and the M-bar = 2
     interval contains the M-bar = 0.5 one."""

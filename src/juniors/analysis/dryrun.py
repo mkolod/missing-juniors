@@ -58,6 +58,9 @@ B_WILD = 999
 H1_FE = ["fe_siaq", "fe_sat", "fe_sit"]
 H2_FE = ["fe_oa", "fe_ay", "fe_oy"]
 MIN_IDLE_AFTER, MIN_MEM_GB = 3, 40.0
+# Excluded periods between the reference and the first post period, unobserved in the
+# relative-magnitudes bound (author decision 2026-10-29): QWI 2020Q1-2022Q4, ACS 2020-2022.
+N_GAP_QWI, N_GAP_ACS = 12, 3
 
 
 # ============================================================================ compute guard
@@ -202,7 +205,7 @@ def h1_rep(S: H1Setup, beta: float, phi: float, rng: np.random.Generator, es: bo
             cols, cols].to_numpy()
         r["wald_pre_p"] = est.wald_pre(b[:len(pre)], V[:len(pre), :len(pre)], m["df_t"])
         r["sec_es"] = time.time() - t0
-        e = {"b": b, "V": V, "n_pre": len(pre)}
+        e = {"b": b, "V": V, "n_pre": len(pre), "n_gap": N_GAP_QWI}
     return r, e
 
 
@@ -301,7 +304,7 @@ def h2_rep(S: ACSSetup, beta: float, rng: np.random.Generator, sdr: bool = True,
         V = pd.DataFrame(me["vcov"], index=me["coef"].index, columns=me["coef"].index).loc[
             cols, cols].to_numpy()
         r["wald_pre_p"] = est.wald_pre(b[:len(pre)], V[:len(pre), :len(pre)], me["df_t"])
-        e = {"b": b, "V": V, "n_pre": len(pre)}
+        e = {"b": b, "V": V, "n_pre": len(pre), "n_gap": N_GAP_ACS}
     return r, e
 
 
@@ -343,7 +346,7 @@ def h3_rep(S: ACSSetup, beta: float, rng: np.random.Generator, es: bool = False,
         pre = [c for c in S.h3_es_cols if int(c[3:]) < sim.ACS_REF]
         b, V = fe["coef"][:k], fe["vcov"][:k, :k]
         r["wald_pre_p"] = est.wald_pre(b[:len(pre)], V[:len(pre), :len(pre)], fe["df_t"])
-        e = {"b": b, "V": V, "n_pre": len(pre)}
+        e = {"b": b, "V": V, "n_pre": len(pre), "n_gap": N_GAP_ACS}
     return r, e
 
 
@@ -536,7 +539,8 @@ def _save(rows: list[dict], es: list[dict], path: Path) -> None:
         V = np.array([e["V"].ravel() for e in es])
         cols = {f"b{i}": b[:, i] for i in range(b.shape[1])}
         cols.update({f"V{i}": V[:, i] for i in range(V.shape[1])})
-        pd.DataFrame({"rep": np.arange(len(es)), "n_pre": [e["n_pre"] for e in es], **cols}
+        pd.DataFrame({"rep": np.arange(len(es)), "n_pre": [e["n_pre"] for e in es],
+                      "n_gap": [e["n_gap"] for e in es], **cols}
                      ).to_parquet(path.with_suffix(".es.parquet"))
 
 
@@ -570,16 +574,30 @@ def mc_summary(d: pd.DataFrame, delta: float, p_col: str = "p", ri_col: str | No
     return out
 
 
+def in_band(rate: float, lo: float, hi: float, nominal: float, R: int, k: float = 2.0) -> bool:
+    """Author decision 2026-10-29 (before the run, as Paper 6): a band counts as missed only if
+    the estimated rate lies more than k = 2 Monte Carlo SE outside it, the MCSE taken at the
+    nominal rate, sqrt(nominal (1 - nominal) / R) (so a rate of 0 or 1 still has a margin)."""
+    m = k * np.sqrt(nominal * (1 - nominal) / R)
+    return bool(lo - m <= rate <= hi + m)
+
+
 def pass_checks(cells: dict, delta: float) -> dict:
     """Section 13 pass criteria (design.md): |bias| <= 2.576 MCSE in every cell; 95% coverage
-    in [0.93, 0.97] in every cell; randomisation-test size in [0.04, 0.06] in the null cell(s).
+    in [0.93, 0.97] in every cell; randomisation-test size in [0.04, 0.06] in the null cell(s);
+    each band missed only if more than 2 MCSE outside it (in_band). Also the strict reading
+    (inside the band as written), reported beside it.
     MDE at 80% power, 5% two-sided = (z_.975 + z_.80) x mean SE at beta = 0 (and with the
     Monte Carlo sd); power at Delta = mean rejection rate over the +-Delta cells."""
     res = {"bias_ok": all(abs(c["bias"]) <= 2.576 * c["mcse_bias"] for c in cells.values()),
-           "cover_ok": all(0.93 <= c["cover95"] <= 0.97 for c in cells.values())}
+           "cover_ok": all(in_band(c["cover95"], 0.93, 0.97, 0.95, c["R"])
+                           for c in cells.values()),
+           "cover_strict": all(0.93 <= c["cover95"] <= 0.97 for c in cells.values())}
     nulls = [c for c in cells.values() if c["true"] == 0]
     if nulls and "reject_ri" in nulls[0]:
-        res["ri_size_ok"] = all(0.04 <= c["reject_ri"] <= 0.06 for c in nulls)
+        res["ri_size_ok"] = all(in_band(c["reject_ri"], 0.04, 0.06, 0.05, c["R"])
+                                for c in nulls)
+        res["ri_size_strict"] = all(0.04 <= c["reject_ri"] <= 0.06 for c in nulls)
     if nulls:
         res["mde"] = (Z975 + Z80) * float(np.mean([c["mean_se"] for c in nulls]))
         res["mde_mcsd"] = (Z975 + Z80) * float(np.mean([c["sd_beta"] for c in nulls]))
@@ -598,7 +616,9 @@ def rm_summary(rm: pd.DataFrame, mc: pd.DataFrame, truth: float = 0.0) -> pd.Dat
     for mb, g in rm.groupby("Mbar"):
         cov = ((g.lb <= truth) & (truth <= g.ub)).mean()
         out.append({"Mbar": mb, "cover": float(cov), "n": len(g),
-                    "share_na": float(g.lb.isna().mean())})
+                    "share_na": float(g.lb.isna().mean()),
+                    "share_grid_edge": float(g.edge.fillna(False).astype(bool).mean())
+                    if "edge" in g else float("nan")})
     res = pd.DataFrame(out)
     m1 = rm[np.isclose(rm.Mbar, 1.0)].set_index("rep")
     gate = [est.pretrend_gate(p, m1.lb.get(r, np.nan), m1.ub.get(r, np.nan))
