@@ -1,0 +1,769 @@
+"""Paper 4 estimators (preregistration/p4_missing_juniors.md, sections 6-13).
+
+Every function is validated on simulated data with known parameters in tests/estimators/test_p4_*
+and, where R has the reference implementation, cross-checked in tests/crosscheck/test_p4_fixest.py
+(fixest, clubSandwich, ShiftShareSE). This module depends on no other paper's module.
+
+Contents
+  ppml                      PPML with high-dimensional fixed effects and CR1 (pyfixest), H1/H2/S2
+  ppml_restricted           Poisson ML of the fixed effects alone (restricted fits for RI, S2)
+  partial_out               weighted within-transformation (pyfixest demean)
+  NestedFEWLS               H3: person-level WLS, fixed effects nested in the occupation clusters
+                            partialled out, CV3 (CR3) by the exact leave-one-cluster-out formula,
+                            linear operators for fast replications, SDR replicate coefficients
+  onestep_units / ri_*      randomisation inference by permuting exposure over units (one-step
+                            score statistic; exact under the sharp null), test inversion, S1 groups
+  score_wild_bootstrap      S2: restricted wild score bootstrap (Kline-Santos) with Webb weights
+  wald_pre                  joint pre-trend Wald test; pretrend_gate (section 8)
+  rate_sensitivity, two_step_bootstrap   robustness 9 (section 6.5): generated regressor
+  holm, bh, decide          section 7 multiplicity and the section 2 labels
+  sdr_se                    ACS successive-difference replicate standard errors
+  rif_quantile              RIF of an unconditional quantile (robustness 13, median gap)
+  weighted_quantile_bins    employment-weighted exposure quintiles (binned level effects, S6)
+  industry_exposure, shock_effective_n, akm_se    section 3.2, 6.1 shift-share diagnostics
+  missing_jobs, wage_bill, lifetime_pv, pipeline_m1, m1_band      section 11 and M1
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+Z95, Z90 = stats.norm.ppf(0.975), stats.norm.ppf(0.95)
+
+# ============================================================================ PPML
+
+
+def ppml(df: pd.DataFrame, y: str, x: list[str], fe: list[str], cluster: str,
+         offset: str | None = None, weights: str | None = None, fixef_tol: float = 1e-8) -> dict:
+    """PPML with absorbed fixed effects and CR1 standard errors by `cluster` (section 7). Rows
+    with missing y are dropped (suppressed QWI cells); pyfixest drops singletons and separated
+    observations. Returns the first regressor's estimate with 90/95% intervals (pyfixest's own
+    reference distribution) and the full coefficient vector and vcov."""
+    import pyfixest as pf
+    d = df[df[y].notna()]
+    fml = f"{y} ~ {' + '.join(x)} | {' + '.join(fe)}"
+    m = pf.fepois(fml, data=d, vcov={"CRV1": cluster}, offset=offset, weights=weights,
+                  fixef_tol=fixef_tol, iwls_tol=1e-9)
+    b, se = m.coef(), m.se()
+    ci95, ci90 = m.confint(alpha=0.05), m.confint(alpha=0.10)
+    k = x[0]
+    return {"beta": float(b[k]), "se": float(se[k]), "p": float(m.pvalue()[k]),
+            "lo95": float(ci95.loc[k].iloc[0]), "hi95": float(ci95.loc[k].iloc[1]),
+            "lo90": float(ci90.loc[k].iloc[0]), "hi90": float(ci90.loc[k].iloc[1]),
+            "n_obs": int(m._N), "n_dropped": int(len(d) - m._N), "coef": b, "vcov": m._vcov,
+            "df_t": int(m._df_t) if m._df_t is not None else None, "model": m}
+
+
+def ppml_restricted(df: pd.DataFrame, y: str, fe: list[str], offset: str | None = None,
+                    fixef_tol: float = 1e-8) -> tuple[np.ndarray, np.ndarray]:
+    """Restricted fit (beta = 0, or the offset b0 x for test inversion): Poisson ML of the fixed
+    effects alone (pyfixest `y ~ 1 | fe`). Returns the positions (in df) of the observations kept
+    after pyfixest drops missing outcomes, singletons and separated observations, and their fitted
+    means mu0."""
+    import pyfixest as pf
+    d = df.assign(_pos=np.arange(len(df)))
+    d = d[d[y].notna()]
+    m = pf.fepois(f"{y} ~ 1 | {' + '.join(fe)}", data=d, offset=offset, fixef_tol=fixef_tol,
+                  iwls_tol=1e-10)
+    pos = m._data["_pos"].to_numpy()
+    return pos, np.asarray(m._Y_hat_response, float).ravel()
+
+
+def partial_out(X: np.ndarray, codes: list[np.ndarray], w: np.ndarray,
+                tol: float = 1e-10, strict: bool = True, maxiter: int = 100_000):
+    """Weighted within-transformation of the columns of X on the fixed effects `codes`
+    (with strict=False, returns (result, converged))."""
+    from pyfixest.estimation import demean
+    X = np.ascontiguousarray(X.reshape(len(w), -1), float)
+    fl = np.column_stack(codes).astype(np.uint64)
+    Xd, ok = demean(X, fl, np.ascontiguousarray(w, float), tol=tol, maxiter=maxiter)
+    if not strict:
+        return Xd, bool(ok)
+    if not ok:
+        raise RuntimeError("demeaning did not converge")
+    return Xd
+
+
+# ============================================================================ one-step RI
+
+
+def onestep_units(y: np.ndarray, mu0: np.ndarray, D: np.ndarray, unit: np.ndarray,
+                  codes_within: list[np.ndarray], w: np.ndarray | None = None,
+                  linear: bool = False, G: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Per-unit score and information pieces for a regressor x = E_unit * D (D = J x Post) at the
+    restricted fit (beta = 0). Score s_u = sum over unit u of D (y - mu0) [x weights]; information
+    h_u = sum over unit u of v D_tilde^2, with D_tilde the within-unit projection residual of D on
+    the fixed effects nested in the unit (codes_within) under weights v (mu0 for PPML, w for WLS).
+    The score is exact (x - x_tilde lies in the fixed-effect span, which the restricted residuals
+    are orthogonal to); h ignores the cross-unit fixed effects, so b = sum E s / sum E^2 h is a
+    one-step approximation of the estimate. Any statistic gives an exact randomisation test."""
+    G = G or int(unit.max()) + 1
+    if linear:
+        r = (y - mu0) * w            # mu0 = restricted fitted values; w = regression weights
+        v = w
+    else:
+        r = y - mu0
+        v = mu0
+    s = np.bincount(unit, weights=D * r, minlength=G)
+    Dt = partial_out(D, codes_within, v)[:, 0]
+    h = np.bincount(unit, weights=v * Dt * Dt, minlength=G)
+    return s, h
+
+
+def ri_permutation(E: np.ndarray, s: np.ndarray, h: np.ndarray, B: int,
+                   rng: np.random.Generator) -> dict:
+    """Randomisation p-value permuting exposure E across units (section 7, 999 draws), with the
+    one-step statistic b(E) = sum E s / sum E^2 h. p = (1 + #{|b*| >= |b|}) / (B + 1)."""
+    b0 = float(E @ s / (E * E @ h))
+    P = np.argsort(rng.random((B, len(E))), axis=1)
+    Ep = E[P]
+    bp = (Ep @ s) / ((Ep * Ep) @ h)
+    return {"b_onestep": b0, "p_ri": float((1 + np.sum(np.abs(bp) >= abs(b0) - 1e-15)) / (B + 1))}
+
+
+def ri_group(s: np.ndarray, h: np.ndarray, group: np.ndarray, pool: np.ndarray, B: int,
+             rng: np.random.Generator) -> dict:
+    """S1: one-step group estimate b_G = sum_G s / sum_G h for the software group against B
+    placebo groups of the same size drawn without replacement from `pool` (section 6.4)."""
+    k = len(group)
+    bG = float(s[group].sum() / h[group].sum())
+    idx = np.argsort(rng.random((B, len(pool))), axis=1)[:, :k]
+    g = pool[idx]
+    bp = s[g].sum(axis=1) / h[g].sum(axis=1)
+    return {"b_group": bG, "p_ri": float((1 + np.sum(np.abs(bp) >= abs(bG) - 1e-15)) / (B + 1)),
+            "placebo": bp}
+
+
+def ri_invert(E: np.ndarray, s_of_b0, h: np.ndarray, grid: np.ndarray, B: int, seed: int,
+              level: float = 0.95) -> dict:
+    """Confidence set by inverting the randomisation test: b0 is kept if the test of the sharp
+    null beta = b0 (the outcome adjusted for b0 x, the restricted fit redone) has p > 1 - level.
+    `s_of_b0(b0)` returns the per-unit scores at b0; the same permutations are used at every b0.
+    The statistic at b0 is the one-step increment, so the observed one is near 0 when b0 is near
+    the estimate."""
+    keep = []
+    for b0 in grid:
+        r = ri_permutation(E, s_of_b0(b0), h, B, np.random.default_rng(seed))
+        keep.append(r["p_ri"] > 1 - level)
+    keep = np.array(keep)
+    if not keep.any():
+        return {"lo": np.nan, "hi": np.nan, "edge": True}
+    lo, hi = grid[keep].min(), grid[keep].max()
+    return {"lo": float(lo), "hi": float(hi), "edge": bool(keep[0] or keep[-1])}
+
+
+# ============================================================================ S2 wild bootstrap
+
+WEBB = np.array([-np.sqrt(1.5), -1.0, -np.sqrt(0.5), np.sqrt(0.5), 1.0, np.sqrt(1.5)])
+
+
+def score_wild_bootstrap(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray, B: int,
+                         rng: np.random.Generator, weights: str = "webb") -> dict:
+    """Restricted wild score bootstrap (Kline and Santos 2012) for H0: beta = 0 in a PPML model:
+    cluster score contributions S_g = sum_g x_tilde (y - mu0) at the restricted fit, with x_tilde
+    the regressor partialled on all fixed effects under weights mu0; t = sum S_g / sqrt(sum S_g^2);
+    t* = sum w_g S_g / sqrt(sum w_g^2 S_g^2) with Webb six-point (or Rademacher) weights."""
+    G = int(cluster.max()) + 1
+    S = np.bincount(cluster, weights=x_tilde * r, minlength=G)
+    t = S.sum() / np.sqrt(np.sum(S * S))
+    pts = WEBB if weights == "webb" else np.array([-1.0, 1.0])
+    W = pts[rng.integers(0, len(pts), (B, G))]
+    ts = (W @ S) / np.sqrt((W * W) @ (S * S))
+    return {"t_score": float(t), "p_wild": float(np.mean(np.abs(ts) >= abs(t) - 1e-15)),
+            "G": G}
+
+
+# ============================================================================ H3 WLS with CV3
+
+
+class NestedFEWLS:
+    """Person-level WLS of y on regressors Z (the first m columns are of interest), with fixed
+    effects nested in the clusters partialled out (section 6.3: occupation x age and occupation x
+    year are nested in the occupation clusters; age x year x education and the covariates enter
+    as explicit dummies in Z). Because every absorbed effect is nested in a cluster, the
+    leave-one-cluster-out estimates follow exactly from the partialled data:
+        beta_(-g) = (A - A_g)^{-1} (b - b_g),  A_g = Zt_g' W_g Zt_g,  b_g = Zt_g' W_g y_g,
+    and the jackknife sum J = sum_g (beta_(-g) - beta)(beta_(-g) - beta)'. The default scaling
+    (ssc="pyfixest") reproduces pyfixest's CRV3 (test): G/(G - 1) (N - 1)/(N - k - 1) J, with k
+    the explicit regressors (effects nested in the clusters are not counted), the convention of the
+    program's other CR3 results (Paper 3); "mnw" gives (G - 1)/G J (MacKinnon-Nielsen-Webb CV3)
+    and "jackknife" gives J (clubSandwich CR3 for OLS).
+    The design is fixed, so beta, every beta_(-g) and the restricted residuals are linear in y;
+    `fit` costs O(N k) per outcome. Collinear columns of Z after partialling are dropped (pivoted
+    Cholesky), never the first m."""
+
+    def __init__(self, Z: np.ndarray, names: list[str], m: int, nested: list[np.ndarray],
+                 cluster: np.ndarray, w: np.ndarray | None = None, tol: float = 1e-9,
+                 cv3: bool = True):
+        n = Z.shape[0]
+        if np.any(np.diff(cluster) < 0):
+            raise ValueError("sort the rows by cluster first (no copies of the design are made)")
+        self.w = np.ones(n) if w is None else np.asarray(w, float)
+        self.nested = nested
+        self.cluster = cluster
+        Zt = partial_out(Z, nested, self.w)
+        keep = _independent_columns(Zt, self.w, m, tol)
+        self.names = [names[j] for j in keep]
+        self.dropped = [names[j] for j in range(Z.shape[1]) if j not in set(keep)]
+        if len(keep) < Zt.shape[1]:
+            Zt = np.ascontiguousarray(Zt[:, keep])
+        self.m = m
+        # Only W Zt is kept (memory): fitted values are (W Zt) g / w.
+        WZ = Zt * self.w[:, None]
+        self.WZ = WZ
+        A = _chunked_gram(Zt, WZ)
+        self.Ainv = np.linalg.inv(A)
+        k = WZ.shape[1]
+        self.WZr = WZ[:, m:]
+        Ar = A[m:, m:]
+        self.Arinv = np.linalg.inv(Ar) if k > m else np.zeros((0, 0))
+        if not cv3:          # point estimates only (SDR replicate operators)
+            return
+        bounds = np.flatnonzero(np.diff(cluster)) + 1
+        self.starts = np.concatenate([[0], bounds])
+        self.ends = np.concatenate([bounds, [n]])
+        self.G = len(self.starts)
+        self.Ag_inv = np.empty((self.G, k, k))
+        for g, (a, b) in enumerate(zip(self.starts, self.ends, strict=True)):
+            Ag = Zt[a:b].T @ WZ[a:b]
+            self.Ag_inv[g] = np.linalg.pinv(A - Ag)
+        self.gid = np.repeat(np.arange(self.G), self.ends - self.starts)
+        del Zt
+
+    def _bg(self, y: np.ndarray) -> np.ndarray:
+        """Per-cluster Zt_g' W_g y_g (G x k), from the cluster slices (rows sorted by cluster)."""
+        return np.stack([self.WZ[a:b].T @ y[a:b] for a, b in zip(self.starts, self.ends,
+                                                                  strict=True)])
+
+    def fit(self, y: np.ndarray, vcov: bool = True, ssc: str = "pyfixest") -> dict:
+        if not vcov or not hasattr(self, "starts"):
+            beta = self.Ainv @ (self.WZ.T @ y)
+            return {"coef": beta, "names": self.names}
+        bg = self._bg(y)
+        b = bg.sum(axis=0)
+        beta = self.Ainv @ b
+        out = {"coef": beta, "names": self.names, "G": self.G, "df_t": self.G - 1}
+        loo = np.einsum("gij,gj->gi", self.Ag_inv, b[None, :] - bg)
+        d = loo - beta[None, :]
+        J = d.T @ d
+        n, k = self.WZ.shape
+        fac = {"pyfixest": self.G / (self.G - 1) * (n - 1) / (n - k - 1),
+               "mnw": (self.G - 1) / self.G, "jackknife": 1.0}[ssc]
+        out["vcov"] = fac * J
+        out["loo"] = loo
+        return out
+
+    def tidy(self, fit: dict, j: int = 0) -> dict:
+        b = float(fit["coef"][j])
+        se = float(np.sqrt(fit["vcov"][j, j]))
+        tq = stats.t(fit["df_t"])
+        return {"beta": b, "se": se, "p": float(2 * tq.sf(abs(b / se))),
+                "lo95": b - tq.ppf(0.975) * se, "hi95": b + tq.ppf(0.975) * se,
+                "lo90": b - tq.ppf(0.95) * se, "hi90": b + tq.ppf(0.95) * se}
+
+    def restricted_fitted(self, y: np.ndarray) -> np.ndarray:
+        """Fitted values (on the partialled scale) of the model without the first m columns;
+        y - fitted is orthogonal (in W) to every absorbed and explicit nuisance term, so
+        y_partialled - this = the restricted residual."""
+        if self.WZr.shape[1] == 0:
+            return np.zeros_like(y)
+        g = self.Arinv @ (self.WZr.T @ y)
+        return (self.WZr @ g) / self.w
+
+    def restricted_residual(self, y: np.ndarray) -> np.ndarray:
+        yt = partial_out(y, self.nested, self.w)[:, 0]
+        return yt - self.restricted_fitted(yt)
+
+    def operator_rows(self, j: int = 0) -> np.ndarray:
+        """The N-vector c with beta_j = c' y for this design (used for SDR replicates)."""
+        return self.WZ @ self.Ainv[j]
+
+
+def _chunked_gram(X: np.ndarray, WX: np.ndarray, chunk: int = 200_000) -> np.ndarray:
+    G = np.zeros((X.shape[1], X.shape[1]))
+    for a in range(0, X.shape[0], chunk):
+        G += X[a:a + chunk].T @ WX[a:a + chunk]
+    return G
+
+
+def _independent_columns(X: np.ndarray, w: np.ndarray, m: int, tol: float) -> list[int]:
+    """Greedy pivoted Cholesky on the weighted Gram matrix: keep the first m columns, then each
+    further column whose residual variance (relative to its own) exceeds tol."""
+    G = np.zeros((X.shape[1], X.shape[1]))
+    for a in range(0, X.shape[0], 200_000):
+        G += X[a:a + 200_000].T @ (X[a:a + 200_000] * w[a:a + 200_000, None])
+    k = G.shape[0]
+    keep: list[int] = []
+    for j in range(k):
+        if G[j, j] <= 0:
+            continue
+        if keep:
+            S = G[np.ix_(keep, keep)]
+            c = G[keep, j]
+            res = G[j, j] - c @ np.linalg.solve(S, c)
+        else:
+            res = G[j, j]
+        if j < m or res / G[j, j] > tol:
+            keep.append(j)
+    return keep
+
+
+def h3_design(pers: pd.DataFrame, x_cols: list[str], weighted: bool = True) -> tuple:
+    """Z for section 6.3: the regressors of interest, age x year x education dummies, sex, race
+    and Hispanic origin (simulated as one 4-category race variable), and state dummies; nested
+    fixed effects occupation x age and occupation x year; clusters = occupation. The person file
+    must be sorted by occupation (sim.acs_outcome sorts it)."""
+    n = len(pers)
+    blocks = [("ayk", pd.factorize(pers.age.astype(str) + "_" + pers.year.astype(str) + "_"
+                                   + pers.educ.astype(str), sort=True), False)]
+    for v, pre in (("sex", "sex"), ("race", "race"), ("state", "st")):
+        blocks.append((pre, pd.factorize(pers[v], sort=True), True))
+    width = len(x_cols) + sum(len(u) - drop for _, (_, u), drop in blocks)
+    Z = np.zeros((n, width))                  # filled in place: no dummy DataFrame copy
+    Z[:, :len(x_cols)] = pers[x_cols].to_numpy(float)
+    names = list(x_cols)
+    j = len(x_cols)
+    rows = np.arange(n)
+    for pre, (codes, uniq), drop in blocks:
+        for lev in range(int(drop), len(uniq)):
+            names.append(f"{pre}_{uniq[lev]}")
+        sel = codes >= int(drop)
+        Z[rows[sel], j + codes[sel] - int(drop)] = 1.0
+        j += len(uniq) - int(drop)
+    ny = int(pers.year.max()) + 1
+    nested = [(pers.occ * 2 + pers.age).to_numpy(), (pers.occ * ny + pers.year).to_numpy()]
+    return Z, names, nested, pers.occ.to_numpy(), (pers.w.to_numpy() if weighted else None)
+
+
+# ============================================================================ event study
+
+
+def event_columns(df: pd.DataFrame, time_col: str, ref, exposure: str = "E",
+                  junior: str = "age", prefix: str = "es_") -> list[str]:
+    """Adds exposure x junior x 1[time = k] for every k not in the reference set `ref` (a value
+    or a list); returns the names. With cell x age x calendar-quarter effects (H1), the dummies of
+    each calendar quarter sum to a term those effects absorb, so the QWI event study needs one
+    reference quarter per calendar quarter: all of 2019 (design note, question to the author)."""
+    refs = set(ref) if isinstance(ref, (list, tuple, set)) else {ref}
+    cols = []
+    for k in sorted(df[time_col].unique()):
+        if k in refs:
+            continue
+        c = f"{prefix}{k}"
+        df[c] = (df[exposure] * df[junior] * (df[time_col] == k)).astype(float)
+        cols.append(c)
+    return cols
+
+
+def wald_pre(b: np.ndarray, V: np.ndarray, df2: int | None = None) -> float:
+    """Joint Wald test that the pre-period event-study coefficients are zero: F(k, df2) with
+    df2 = G - 1 for cluster-robust V, chi2(k) / k if df2 is None. Pseudo-inverse if V is
+    singular."""
+    k = len(b)
+    W = float(b @ np.linalg.pinv(V) @ b)
+    if df2 is None:
+        return float(stats.chi2.sf(W, k))
+    return float(stats.f.sf(W / k, k, df2))
+
+
+def pretrend_gate(wald_p: float, rm_lb: float, rm_ub: float) -> str:
+    """Section 8: if the joint pre-trend test has raw p < 0.05 and the M-bar = 1 Rambachan-Roth
+    interval includes zero, the hypothesis is worded descriptive, otherwise causal. Wording only;
+    the numbers are the same in both branches."""
+    if wald_p < 0.05 and rm_lb <= 0.0 <= rm_ub:
+        return "descriptive"
+    return "causal"
+
+
+# ============================================================================ generated regressor
+
+
+def rate_sensitivity(cells: pd.DataFrame, y: np.ndarray, window: list[int]) -> np.ndarray:
+    """Step 1 of robustness 9 (section 6.5): for each industry, OLS of the national junior-senior
+    log hires gap g_{i,t} = ln H_{i,J,t} - ln H_{i,S,t} on the 2-year yield with calendar-quarter
+    dummies, over `window` (2005Q1-2019Q4). Returns rho_hat by industry (log points per pp).
+    The specification (no trend; quarter dummies because QWI is unadjusted) is this module's
+    reading of section 6.5 and is listed in the design note for the author."""
+    d = cells.assign(y=y)
+    d = d[d.t.isin(window)]
+    g = d.pivot_table(index=["unit", "t"], columns="age", values="y", aggfunc="sum")
+    g = np.log(g[1]) - np.log(g[0])
+    meta = d[d.age == 1].set_index(["unit", "t"])[["y2", "q"]]
+    gd = pd.DataFrame({"g": g}).join(meta).reset_index()
+    rho = np.full(int(cells.unit.max()) + 1, np.nan)
+    for u, s in gd.groupby("unit"):
+        s = s[np.isfinite(s.g)]
+        X = np.column_stack([s.y2, *(s.q == k for k in range(4))]).astype(float)
+        coef = np.linalg.lstsq(X, s.g.to_numpy(), rcond=None)[0]
+        rho[u] = coef[0]
+    return rho
+
+
+def two_step_fit(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
+                 est_window: list[int], fe: list[str], cluster: str = "unit") -> dict:
+    """Both steps on one sample: rho_hat from step 1, then H1 with rho_hat x Post x J added."""
+    rho = rate_sensitivity(cells, y, rate_window)
+    d = cells[cells.t.isin(est_window)].copy()
+    d["y"] = y[cells.t.isin(est_window).to_numpy()]
+    d["rho_x"] = rho[d.unit.to_numpy()] * d.jpost
+    r = ppml(d, "y", ["x", "rho_x"], fe, cluster)
+    r["rho_hat"] = rho
+    return r
+
+
+def two_step_bootstrap(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
+                       est_window: list[int], fe_builder, B: int,
+                       rng: np.random.Generator) -> dict:
+    """Pairs cluster bootstrap of the two-step estimator (ES 'Generated regressors'): industries
+    are resampled with replacement and both steps are refitted on each resample, so the step-1
+    estimation error travels with its industry. `fe_builder(d)` adds fixed-effect codes for the
+    relabelled industries (a duplicated industry is a new unit). Returns the bootstrap draws of
+    beta_1 and the normal-approximation and percentile 95% and 90% intervals."""
+    c0 = fe_builder(cells.copy())
+    full = two_step_fit(c0, y, rate_window, est_window, fe_cols_of(c0))
+    units = np.sort(cells.unit.unique())
+    by_unit = {u: np.flatnonzero(cells.unit.to_numpy() == u) for u in units}
+    draws = []
+    for _ in range(B):
+        pick = rng.choice(units, len(units), replace=True)
+        idx = np.concatenate([by_unit[u] for u in pick])
+        newu = np.repeat(np.arange(len(pick)), [len(by_unit[u]) for u in pick])
+        d = cells.iloc[idx].reset_index(drop=True)
+        d["unit"] = newu
+        d = fe_builder(d)
+        try:
+            r = two_step_fit(d, y[idx], rate_window, est_window, fe_cols_of(d))
+            draws.append(r["beta"])
+        except Exception:  # noqa: BLE001 - any failed resample fit is recorded as missing (B_ok)
+            draws.append(np.nan)
+    draws = np.array(draws)
+    ok = draws[np.isfinite(draws)]
+    se = float(np.std(ok, ddof=1))
+    b = full["beta"]
+    return {"beta": b, "se_crv1": full["se"], "se_boot": se, "B_ok": len(ok),
+            "lo95": b - Z95 * se, "hi95": b + Z95 * se, "lo90": b - Z90 * se, "hi90": b + Z90 * se,
+            "lo95_pct": float(2 * b - np.quantile(ok, 0.975)),
+            "hi95_pct": float(2 * b - np.quantile(ok, 0.025)), "draws": draws}
+
+
+def fe_cols_of(d: pd.DataFrame) -> list[str]:
+    return [c for c in d.columns if c.startswith("fe_")]
+
+
+def national_fe(d: pd.DataFrame) -> pd.DataFrame:
+    """Fixed effects of the national-sums H1 equation (robustness 3): industry x age x calendar
+    quarter, age x quarter, industry x quarter."""
+    T = np.sort(d.t.unique())
+    tix = np.searchsorted(T, d.t.to_numpy())
+    u, a, q = d.unit.to_numpy(), d.age.to_numpy(), d.q.to_numpy()
+    d["fe_iaq"] = (u * 2 + a) * 4 + q
+    d["fe_at"] = a * len(T) + tix
+    d["fe_it"] = u * len(T) + tix
+    return d
+
+
+# ============================================================================ multiplicity, labels
+
+
+def holm(p: list[float]) -> np.ndarray:
+    """Holm step-down adjusted p-values (section 7: H2, H3)."""
+    p = np.asarray(p, float)
+    o = np.argsort(p)
+    m = len(p)
+    adj = np.maximum.accumulate((m - np.arange(m)) * p[o])
+    out = np.empty(m)
+    out[o] = np.minimum(adj, 1.0)
+    return out
+
+
+def bh(p: list[float]) -> np.ndarray:
+    """Benjamini-Hochberg q-values (secondary families at 10%)."""
+    p = np.asarray(p, float)
+    m = len(p)
+    o = np.argsort(p)
+    q = p[o] * m / np.arange(1, m + 1)
+    q = np.minimum.accumulate(q[::-1])[::-1]
+    out = np.empty(m)
+    out[o] = np.minimum(q, 1.0)
+    return out
+
+
+def decide(lo90: float, hi90: float, p_adj: float, delta: float, alpha: float = 0.05) -> str:
+    """Section 2 labels: detected if the adjusted p (or q) is below alpha (0.05 for H2-H3 with
+    Holm; 0.10 for the BH families); 'no difference of practical size' if the 90% interval lies
+    inside (-delta, +delta); otherwise inconclusive. Detected takes precedence."""
+    if p_adj < alpha:
+        return "detected"
+    if -delta < lo90 and hi90 < delta:
+        return "no difference of practical size"
+    return "inconclusive"
+
+
+# ============================================================================ survey pieces
+
+
+def sdr_se(theta: float, theta_r: np.ndarray) -> float:
+    """ACS successive-difference replicate SE: sqrt(4/R sum_r (theta_r - theta)^2), R = 80."""
+    theta_r = np.asarray(theta_r, float)
+    return float(np.sqrt(4.0 / len(theta_r) * np.sum((theta_r - theta) ** 2)))
+
+
+def sdr_factors(n: int, R: int, rng: np.random.Generator) -> np.ndarray:
+    """Simulated ACS replicate factors f = 1 + 2^(-3/2) (a + b), a, b Rademacher: values 0.293,
+    1 and 1.707, E(f - 1)^2 = 1/4 (n x R)."""
+    a = rng.integers(0, 2, (n, R), dtype=np.int8) * 2 - 1
+    b = rng.integers(0, 2, (n, R), dtype=np.int8) * 2 - 1
+    return 1.0 + (a + b) * 2.0 ** -1.5
+
+
+def weighted_quantile(y: np.ndarray, w: np.ndarray, tau: float) -> float:
+    o = np.argsort(y)
+    cw = np.cumsum(w[o]) / w.sum()
+    return float(y[o][np.searchsorted(cw, tau)])
+
+
+def rif_quantile(y: np.ndarray, w: np.ndarray, tau: float = 0.5) -> np.ndarray:
+    """Recentred influence function of the weighted unconditional tau-quantile (Firpo, Fortin
+    and Lemieux 2009): q + (tau - 1[y <= q]) / f(q), with a Gaussian kernel density at q and
+    Silverman's bandwidth. Regressing it on the H3 design gives the median-gap robustness."""
+    q = weighted_quantile(y, w, tau)
+    ws = w / w.sum()
+    mu = ws @ y
+    sd = np.sqrt(ws @ (y - mu) ** 2)
+    iqr = weighted_quantile(y, w, 0.75) - weighted_quantile(y, w, 0.25)
+    n_eff = w.sum() ** 2 / np.sum(w * w)
+    h = 0.9 * min(sd, iqr / 1.34) * n_eff ** -0.2
+    f = float(ws @ stats.norm.pdf((y - q) / h) / h)
+    return q + (tau - (y <= q)) / f
+
+
+def weighted_quantile_bins(e: np.ndarray, w: np.ndarray, k: int = 5) -> np.ndarray:
+    """Employment-weighted exposure quantile bins 0..k-1 (section 5; binned level effects)."""
+    o = np.argsort(e, kind="stable")
+    cw = np.cumsum(w[o]) / w.sum()
+    b = np.minimum((cw * k - 1e-12).astype(int), k - 1)
+    out = np.empty(len(e), int)
+    out[o] = np.maximum(b, 0)
+    return out
+
+
+# ============================================================================ shift-share
+
+
+def industry_exposure(shares: np.ndarray, e_occ: np.ndarray) -> np.ndarray:
+    """E_i = sum_o s_io e_o (section 3.2), shares = industry x occupation staffing shares."""
+    return shares @ e_occ
+
+
+def shock_effective_n(shares: np.ndarray, unit_w: np.ndarray) -> float:
+    """Shock-level effective sample size 1 / sum_o s_o^2, s_o = sum_i w_i s_io / sum_i w_i
+    (Borusyak-Hull-Jaravel; ES 'Shift-share exposure')."""
+    s = unit_w @ shares / unit_w.sum()
+    s = s / s.sum()
+    return float(1.0 / np.sum(s * s))
+
+
+def akm_se(y: np.ndarray, x: np.ndarray, controls: np.ndarray | None, shares: np.ndarray,
+           w: np.ndarray | None = None) -> dict:
+    """Adao-Kolesar-Morales (2019) standard error for the coefficient on a shift-share regressor
+    x = shares @ shocks in a linear regression of y on x and controls (weights w): with x_tilde
+    and the residual e from the full regression, Xhat = (S'S)^{-1} S' x_tilde,
+    V = sum_o Xhat_o^2 (sum_i s_io w_i e_i)^2 / (sum_i w_i x_tilde_i^2)^2. Needs the share matrix
+    S (units x shocks) to have full column rank: more units than shocks, which the H1 industry x
+    occupation layout does not have (design note, question). Also returns the AKM0 version
+    (residuals under the null)."""
+    n = len(y)
+    w = np.ones(n) if w is None else w
+    C = np.ones((n, 1)) if controls is None else np.column_stack([np.ones(n), controls])
+    sw = np.sqrt(w)
+    def resid(v, M):
+        return v - M @ np.linalg.lstsq(M * sw[:, None], v * sw, rcond=None)[0]
+    xt = resid(x, C)
+    X = np.column_stack([x, C])
+    coef = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
+    e = y - X @ coef
+    if np.linalg.matrix_rank(shares) < shares.shape[1]:
+        raise ValueError("share matrix has rank below the number of shocks: AKM not identified")
+    Xhat = np.linalg.lstsq(shares, xt, rcond=None)[0]
+    den = np.sum(w * xt * xt)
+    R = shares.T @ (w * e)
+    V = np.sum(Xhat ** 2 * R ** 2) / den ** 2
+    e0 = resid(y, C)
+    R0 = shares.T @ (w * e0)
+    V0 = np.sum(Xhat ** 2 * R0 ** 2) / den ** 2
+    return {"beta": float(coef[0]), "se_akm": float(np.sqrt(V)), "se_akm0_null": float(np.sqrt(V0))}
+
+
+# ============================================================================ magnitudes, M1
+
+
+def missing_jobs(beta: float, e: np.ndarray, N_junior_2019: np.ndarray) -> float:
+    """Section 11: sum over units with e > 0 of (1 - exp(beta e)) N_J,2019 (positive = missing,
+    negative = additional). The same formula gives missing hires per year with industry exposure
+    and 2019 junior hires."""
+    pos = e > 0
+    return float(np.sum((1.0 - np.exp(beta * e[pos])) * N_junior_2019[pos]))
+
+
+def wage_bill(beta: float, e: np.ndarray, N_junior_2019: np.ndarray,
+              mean_earn_2019: np.ndarray) -> float:
+    """Missing jobs times the 2019 mean annual earnings of juniors in those occupations."""
+    pos = e > 0
+    return float(np.sum((1.0 - np.exp(beta * e[pos])) * N_junior_2019[pos] * mean_earn_2019[pos]))
+
+
+def magnitude_interval(fn, lo: float, hi: float) -> tuple[float, float]:
+    """Interval for a magnitude monotone in beta: the magnitudes at the coefficient's interval
+    endpoints, ordered."""
+    a, b = fn(lo), fn(hi)
+    return (min(a, b), max(a, b))
+
+
+def lifetime_pv(loss0: float, annual_earnings: float, years: int = 10, rate: float = 0.03) -> float:
+    """Section 11 illustration: present value of lost earnings when the initial loss `loss0`
+    (0.05 or 0.09) fades linearly to zero by year 10: loss in year t = loss0 (years - t)/(years - 1)
+    for t = 1..years (year 1 = loss0, year 10 = 0), discounted to year 1 at `rate`. The exact fade
+    convention is this module's reading; listed in the design note."""
+    t = np.arange(1, years + 1)
+    loss = loss0 * (years - t) / (years - 1)
+    return float(np.sum(loss * annual_earnings / (1 + rate) ** (t - 1)))
+
+
+def pipeline_m1(beta: float, e: np.ndarray, N_junior_y: np.ndarray, N_3134_2019: np.ndarray,
+                N_2225_2010: np.ndarray, group: np.ndarray | None = None) -> dict:
+    """M1: Delta S_{o,y+9} = pi_o Delta J_{o,y}, pi_o = N_{o,31-34,2019} / N_{o,22-25,2010},
+    Delta J_{o,y} = (exp(beta e_o) - 1) N_{o,J,y} for occupations with e_o > 0 (the section 11
+    counterfactual; negative = fewer next-stage workers). Totals by major group if given."""
+    pi = np.divide(N_3134_2019, N_2225_2010, out=np.full(len(e), np.nan),
+                   where=N_2225_2010 > 0)
+    dJ = np.where(e > 0, (np.exp(beta * e) - 1.0) * N_junior_y, 0.0)
+    dS = np.where(e > 0, np.nan_to_num(pi) * dJ, 0.0)
+    out = {"pi": pi, "dJ": dJ, "dS": dS, "total": float(dS.sum())}
+    if group is not None:
+        out["by_group"] = pd.Series(dS).groupby(group).sum()
+    return out
+
+
+def m1_band(beta_lo: float, beta_hi: float, e: np.ndarray, N_junior_y: np.ndarray,
+            N_3134_2019: np.ndarray, N_2225_2010: np.ndarray, N_3134_rep: np.ndarray,
+            N_2225_rep: np.ndarray, z: float, group: np.ndarray | None = None) -> pd.DataFrame:
+    """Band for M1 (section 11): beta's interval crossed with pi's sampling uncertainty. For each
+    endpoint b of beta's interval, the total Delta S (by group) has an SDR standard error from the
+    80 replicate pi's (N_*_rep: occupations x 80); the band is
+    [min_b (Delta S(b) - z se(b)), max_b (Delta S(b) + z se(b))]. Junior counts N_J,y are held at
+    their estimate (their sampling error is inside beta's interval)."""
+    grp = np.zeros(len(e), int) if group is None else np.asarray(group)
+    rows = []
+    for b in (beta_lo, beta_hi):
+        main = pipeline_m1(b, e, N_junior_y, N_3134_2019, N_2225_2010, grp)["by_group"]
+        reps = np.column_stack([
+            pipeline_m1(b, e, N_junior_y, N_3134_rep[:, r], N_2225_rep[:, r], grp)["by_group"]
+            for r in range(N_3134_rep.shape[1])])
+        se = np.sqrt(4.0 / reps.shape[1] * np.sum((reps - main.to_numpy()[:, None]) ** 2, axis=1))
+        rows.append(pd.DataFrame({"group": main.index, "beta": b, "dS": main.to_numpy(), "se": se}))
+    d = pd.concat(rows)
+    d["lo"], d["hi"] = d.dS - z * d.se, d.dS + z * d.se
+    return d.groupby("group").agg(lo=("lo", "min"), hi=("hi", "max")).reset_index()
+
+
+# ============================================================================ robustness helpers
+
+
+def occupation_rate_sensitivity(mix: np.ndarray, rho_ind: np.ndarray) -> np.ndarray:
+    """Section 6.5, the occupation analogue for H2: rho_o = sum_i m_oi rho_i with m_oi the 2019
+    industry mix of occupation o (rows sum to 1)."""
+    return mix @ rho_ind
+
+
+def leave_one_out(df: pd.DataFrame, group_col: str, fit) -> pd.DataFrame:
+    """Robustness 16: `fit(subframe)` -> dict with 'beta' and 'se' on the sample without each
+    group (sector) in turn."""
+    rows = []
+    for g in sorted(df[group_col].unique()):
+        r = fit(df[df[group_col] != g])
+        rows.append({"left_out": g, "beta": r["beta"], "se": r["se"]})
+    return pd.DataFrame(rows)
+
+
+def bin_columns(df: pd.DataFrame, bins: np.ndarray, unit_col: str, jpost: str = "jpost",
+                ref: int = 0, prefix: str = "bin") -> list[str]:
+    """Binned level effects (section 5; ES 'Continuous intensity'): bin_k x Post x J for every
+    exposure bin but the reference; bins indexed by unit (bins[unit])."""
+    b = bins[df[unit_col].to_numpy()]
+    cols = []
+    for k in range(int(bins.max()) + 1):
+        if k == ref:
+            continue
+        c = f"{prefix}{k}"
+        df[c] = (b == k) * df[jpost].to_numpy()
+        cols.append(c)
+    return cols
+
+
+def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None,
+                 n_gap: int | None = None) -> pd.DataFrame:
+    """Rambachan-Roth relative-magnitudes 95% intervals for the average post-period effect
+    (section 8), by R HonestDiD (R/p4_honestdid.R), for every row of `es` (columns rep, n_pre,
+    b0.., V0.., as p4_dryrun writes them). `n_gap` unobserved periods (the excluded years) sit
+    between the reference and the first observed post period, so the bound scales with elapsed
+    time (author decision 2026-10-29); default: the frame's n_gap column, else 0."""
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[3]
+    with tempfile.TemporaryDirectory() as tmp:
+        inp = Path(tmp) / "es.parquet"
+        out = Path(out_csv) if out_csv else Path(tmp) / "rm.csv"
+        es.to_parquet(inp)
+        subprocess.run(["Rscript", str(root / "R" / "p4_honestdid.R"), str(inp), str(out),
+                        str(int(es.n_pre.iloc[0])), ",".join(str(m) for m in mbar),
+                        str(int(n_gap if n_gap is not None else
+                                es.n_gap.iloc[0] if "n_gap" in es else 0))],
+                       cwd=root, check=True, capture_output=True)
+        return pd.read_csv(out)
+
+
+# ============================================================================ AKM for H1 by groups
+
+
+def group_shares(shares: np.ndarray, group: np.ndarray, n_groups: int | None = None) -> np.ndarray:
+    """Industry x major-group staffing shares: s_ig = sum over occupations o in g of s_io."""
+    G = n_groups or int(group.max()) + 1
+    out = np.zeros((shares.shape[0], G))
+    for g in range(G):
+        out[:, g] = shares[:, group == g].sum(axis=1)
+    return out
+
+
+def h1_industry_change(cells: pd.DataFrame, y: np.ndarray, pre: list[int], post: list[int]
+                       ) -> pd.DataFrame:
+    """The linear form of H1 used for the shift-share diagnostic: per industry, the pre-to-post
+    change in the log junior-senior gap of national hires,
+    [ln H_J,post - ln H_S,post] - [ln H_J,pre - ln H_S,pre] (window sums over states and
+    quarters; suppressed cells skipped), with the industry's exposure E."""
+    d = cells.assign(y=y)
+    d = d[d.y.notna() & d.t.isin(pre + post)]
+    d["win"] = np.where(d.t.isin(post), "post", "pre")
+    s = d.groupby(["unit", "win", "age"]).y.sum().unstack(["win", "age"])
+    chg = (np.log(s[("post", 1)]) - np.log(s[("post", 0)])
+           - np.log(s[("pre", 1)]) + np.log(s[("pre", 0)]))
+    E = d.groupby("unit").E.first()
+    return pd.DataFrame({"unit": chg.index, "dgap": chg.to_numpy(), "E": E.loc[chg.index].to_numpy()})
+
+
+def akm_major_groups(y: np.ndarray, x: np.ndarray, shares: np.ndarray, group: np.ndarray,
+                     controls: np.ndarray | None = None, w: np.ndarray | None = None,
+                     unit_w: np.ndarray | None = None) -> dict:
+    """AKM standard error for H1 with the 22 major occupation groups as the shocks (author
+    decision 2026-10-29, before the freeze: the 476 occupation shocks exceed the about 300
+    industries, so the occupation-level AKM is not identified). The industry regressor x is
+    projected on the industry x group shares (AKM's Xhat), so within-group variation in
+    occupation exposure is treated as part of the residual design. Reported with the effective
+    number of shocks 1/HHI of the group weights."""
+    SG = group_shares(shares, group)
+    SG = SG[:, SG.sum(axis=0) > 0]
+    r = akm_se(y, x, controls, SG, w)
+    r["eff_n_shocks"] = shock_effective_n(SG, np.ones(len(y)) if unit_w is None else unit_w)
+    r["n_shocks"] = SG.shape[1]
+    return r

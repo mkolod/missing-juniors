@@ -399,8 +399,9 @@ including the general fall in young hiring; δ<sub>s,i,t</sub> absorb every indu
 both ages in each state and quarter, including the rate shock's effect on total hiring. β<sub>1</sub>
 is identified only from the junior–senior gap moving differently with industry exposure.
 
-**Event study.** The same equation with Post replaced by year-quarter dummies (reference 2019Q4;
-2020Q1–2022Q4 excluded), for the pre-trend and the timing figure.
+**Event study.** The same equation with Post replaced by year-quarter dummies (reference: the four
+quarters of 2019, because the cell × age × calendar-quarter effects absorb the sum of each calendar
+quarter's dummies, so a single reference quarter leaves three dummies unidentified (found in the dry-run build) (author decision 2026-10-29, before the freeze); 2020Q1–2022Q4 excluded), for the pre-trend and the timing figure.
 
 **Identifying assumption.** Absent generative AI, the junior–senior gap in new hires would have
 moved the same way after 2022 in industries of different exposure (a parallel-trends assumption on
@@ -412,7 +413,11 @@ the binned level effects are shown for that reason.
 shares nor the occupation scores are as good as randomly assigned; identification rests on the
 triple-difference assumption above, not on shift-share exogeneity. The shock-level effective sample
 size (1/HHI of the occupation weights in E) and Adão–Kolesár–Morales standard errors (R ShiftShareSE)
-are reported as diagnostics (ES "Shift-share exposure").
+are reported as diagnostics (ES "Shift-share exposure"). The AKM SE is computed for the linear form
+of H1 (the industry-level pre-to-post change in the log junior–senior gap of national hires on
+E<sub>i</sub>) with the 22 major occupation groups as the shocks, since 476 occupation shocks exceed
+the about 300 industries and leave AKM unidentified; the effective number of group shocks (1/HHI)
+is reported beside it (author decision 2026-10-29, before the freeze).
 
 ### 6.2 H2: junior employment (ACS)
 
@@ -453,7 +458,8 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
 - **Interest rates.** Young hiring is the most rate-sensitive margin, and exposed industries
   (information, finance, professional services) are rate-sensitive. Robustness [Q9]: each industry's
   pre-period sensitivity of the junior–senior hires gap to the 2-year Treasury yield, estimated on
-  2005Q1–2019Q4 QWI (pre-period only), interacted with Post, added to H1 (and the occupation analogue
+  2005Q1–2019Q4 QWI (pre-period only; per industry, OLS of the national junior–senior log hires gap
+  on the yield with calendar-quarter dummies and no trend (author decision 2026-10-29, before the freeze)), interacted with Post, added to H1 (and the occupation analogue
   for H2 via 2019 industry mix); bootstrapped as a generated regressor. Tucker attributes up to a
   quarter of the decline to monetary shocks.
 - **Remote work.** Lambert and Schindler find the AI coefficient attenuates when teleworkability
@@ -474,12 +480,15 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
 
 - **Clusters:** NAICS 4-digit industry for H1 (treatment level; about 300 clusters [layout]); OCC2010
   occupation for H2 and H3 (about 470). CR1 for PPML (CR3 is not available for `fepois`), CR3 for
-  OLS (H3); R references fixest and clubSandwich. ACS replicate-weight (SDR, 80 replicates) SEs are
+  OLS (H3) with pyfixest's CRV3 scaling; R reference fixest (CR1, and the leave-one-occupation-out
+  refits for CR3, since clubSandwich's CR3 is singular with effects nested in the clusters) (author decision 2026-10-29, before the freeze). ACS replicate-weight (SDR, 80 replicates) SEs are
   computed for H2 and H3 and the cluster-robust SE is checked to be at least as large (ES).
 - **Design-based check:** a randomisation p-value permuting exposure across industries (H1) and
-  occupations (H2, H3), 999 draws, reported beside the cluster-robust one.
+  occupations (H2, H3), 999 draws, reported beside the cluster-robust one. The statistic is the
+  one-step score estimate from one restricted fit (β = 0), exact under the sharp null; the S1
+  placebo-group test uses the same statistic (author decision 2026-10-29, before the freeze).
 - **S2:** about 20 sector clusters: wild cluster restricted bootstrap with Webb weights (ES "Few
-  clusters").
+  clusters"), in its PPML form, the restricted wild score bootstrap (Kline–Santos 2012) (author decision 2026-10-29, before the freeze).
 - **Confirmatory family:** H2, H3 (Q3). **Holm** over the two raw p-values (different estimators
   and samples, so Romano–Wolf's joint resampling is not available; Holm is valid under any
   dependence).
@@ -490,9 +499,11 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
 
 ## 8. Pre-trends, placebos and pretests
 
-- **Pre-trends.** Event-study coefficients for 2015Q1–2019Q3 (H1) and 2015–2018 (H2, H3), with a
-  joint Wald test. Rambachan–Roth relative-magnitudes intervals with M̄ = 1 primary, 0.5 and 2
-  reported (ES "Differential pre-trends").
+- **Pre-trends.** Event-study coefficients for 2015Q1–2018Q4 (H1; 2019 is the reference year) and
+  2015–2018 (H2, H3), with a joint Wald test. Rambachan–Roth relative-magnitudes intervals with
+  M̄ = 1 primary, 0.5 and 2 reported (ES "Differential pre-trends"). The excluded years enter the
+  bound as unobserved periods (ACS 2020–2022, QWI 2020Q1–2022Q4), so it scales with elapsed time:
+  2019 to 2023 is four steps, not one (author decision 2026-10-29, before the freeze).
 - **Gate, fixed now (as Paper 3 §9 and Paper 2 §8):** if the joint pre-trend test has raw p < 0.05
   and the M̄ = 1 interval includes zero, that H is worded as descriptive, not causal. The numbers are
   identical in both branches; only the wording changes; both are shown.
@@ -567,7 +578,8 @@ exposed occupations with no fall overall means reallocation, not exclusion.
 
 **Lifetime earnings (illustration, labelled).** For entrants who start in a lower-paying occupation
 instead, the present value of lost earnings over ten years is shown for an initial loss of 5% and
-9% fading linearly to zero by year 10, at a 3% discount rate, the shape reported for graduating in
+9% fading linearly to zero by year 10 (loss L(10 − t)/9 in years t = 1, …, 10, discounted to year
+1 (author decision 2026-10-29, before the freeze)), at a 3% discount rate, the shape reported for graduating in
 a recession by Oreopoulos, von Wachter and Heisz (2012) [figure to be checked in the body of the
 article before the freeze]. This is a scenario, not an estimate.
 
@@ -607,9 +619,11 @@ does not move.
 
 ## 13. Dry run, simulation checks and tests (before the freeze)
 
-All on simulated outcomes; no outcome computed from real data. Pass criteria fixed now.
+All on simulated outcomes; no outcome computed from real data. Pass criteria fixed now. A band
+(coverage 93–97%, size 4–6%) counts as missed only if the estimated rate lies more than 2 Monte
+Carlo standard errors (at the nominal rate) outside it, as for Paper 6; no extra replications (author decision 2026-10-29, before the freeze).
 
-1. **H1 PPML.** Hires simulated (negative binomial, overdispersion φ ∈ {1, 3}) on the real state ×
+1. **H1 PPML.** Hires simulated (negative binomial, overdispersion φ ∈ {1, 3}, φ the variance-to-mean ratio (author decision 2026-10-29, before the freeze)) on the real state ×
    industry cells with simulated cell sizes (lognormal; real hires levels are outcomes and are not
    read), the real pattern of suppressed cells from the status-flag counts, and β<sub>1</sub> ∈ {0, ±Δ, ±2Δ}; 200 replications. Pass: bias within
    simulation error; 95% coverage 93–97%; randomisation-test size 4–6% at β = 0. MDE and power at Δ
