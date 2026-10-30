@@ -1,0 +1,68 @@
+{
+ "measured_on": "core 17 only (fast Cortex-X925), taskset, single-threaded BLAS/numba, 2026-10-29; idle-core (>= 3) and MemAvailable (>= 40 GB) checks in code",
+ "layout": "simulated (design.md section 1)",
+ "sec_per_rep": {
+  "h1": 7.0,
+  "h1es": 19.2,
+  "h2": 2.64,
+  "h2es": 0.18,
+  "h3": 1.96,
+  "h3es": 0.9,
+  "s1": 0.17,
+  "s2": 0.42,
+  "rate_B199": 16.0,
+  "looks": 20.0,
+  "rm_h1": 83.0,
+  "rm_h2": 8.0,
+  "rm_h3": 8.0
+ },
+ "setup_sec": {
+  "h3_per_job": 56,
+  "h3es_per_job": 62,
+  "h3_sdr_prepare_once": 2262,
+  "looks": 75
+ },
+ "peak_rss_gb_per_worker": {
+  "h1": 1.71,
+  "h1es": 3.35,
+  "h2": 1.2,
+  "h2es": 1.2,
+  "s1": 1.2,
+  "s2": 1.2,
+  "rate": 0.96,
+  "h3": 11.23,
+  "h3es": 12.21,
+  "looks": 16.8,
+  "h3_sdr_prepare_once": 14.2
+ },
+ "core_hours": {
+  "h1": 3.89,
+  "h1es": 2.13,
+  "h2": 1.83,
+  "h2es": 0.05,
+  "h3": 1.44,
+  "h3es": 0.28,
+  "s1": 0.12,
+  "s2": 0.29,
+  "rate_B199": 1.78,
+  "looks": 0.24,
+  "h3_sdr_prepare_once": 0.63,
+  "rm_h1": 9.22,
+  "rm_h2": 2.22,
+  "rm_h3": 2.22
+ },
+ "core_hours_total": 26.4,
+ "wall_hours_6_cores": 4.8,
+ "wall_rule": "+10% for imbalance; needs the H1 Rambachan-Roth batch (9.2 core-hours) split into at least 6 chunks, otherwise it alone takes 9.2 h",
+ "memory_rule": "at most 2 of {h3, h3es, looks, prepare} at once: worst case 2 x 16.8 + 4 x 3.4 = 47 GB, typical about 32 GB",
+ "logs": [
+  "logs/p4_dryrun_timing.log",
+  "logs/p4_dryrun_timing_h1_phi3.json",
+  "logs/p4_dryrun_timing_h3.json",
+  "logs/p4_dryrun_timing_h3_cached.json",
+  "logs/p4_dryrun_timing_h3es_v2.json",
+  "logs/p4_dryrun_timing_rate.json",
+  "logs/p4_dryrun_rm_timing.json",
+  "logs/p4_dryrun_timing_looks.log"
+ ]
+}

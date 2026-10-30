@@ -1,0 +1,239 @@
+# Paper 4 dry run: design note (build and timing only)
+
+Written and committed 2026-10-29 **before any dry-run replication is run**. Implements section 13
+of preregistration/p4_missing_juniors.md (approved text, not yet frozen). **Nothing in this PR is
+the dry run:** the code is built and tested, and a few replications were run to measure time and
+memory (`timing.json`, section 6 below). The full Monte Carlo is scheduled by the author.
+
+## 1. What is simulated, and what is not real
+
+**No Paper 4 data file was downloaded, opened or read, and no real Paper 4 outcome was used.**
+The layout check (section 0.1 step 2) has not been done, so every input the preregistration asks
+to take from the real layout is **simulated** here (`src/ailabor/analysis/p4_sim.py`), and section
+13 must be re-run on the real layout after the layout check, as for Paper 6:
+
+| Real input named in section 13 | Simulated stand-in (assumption, not data) |
+|---|---|
+| QWI state x NAICS 4-digit cells | 51 states x 300 industries x {22-24, 35-54} x 31 quarters (2015Q1-2019Q4, 2023Q1-2025Q3) = 948,600 cells; lognormal sizes (state sd 0.9, industry sd 1.3, cell sd 0.6), median 25 junior new hires per cell-quarter, senior/junior ratio 2.8 (sd 0.5 by industry) |
+| QWI suppression pattern (status-flag counts) | cells with expected count below 2 suppressed with probability 0.7, plus 1% at random: 37,337 cells, 5.6% of junior cells |
+| Exposure (Eloundou beta, OEWS weights) | 476 occupations in 22 major groups (group sd 1.2 before scaling), standardised to employment-weighted mean 0, sd 1 |
+| OEWS May 2019 staffing shares | Dirichlet(0.08) over major groups per industry; industry exposure sd 0.44 (section 12 assumed 0.4-0.6) |
+| ACS OCC2010 x year sample counts | 476 occupations x {22-25, 35-54} x 2015-2019, 2023-2024; median 100 sample juniors per occupation-year (lognormal sd 1.2), seniors 5x; 1% sample, PWGTP lognormal (sd 0.4) |
+| ACS replicate weights | ACS factors 1 + 2<sup>−3/2</sup>(a + b), a, b Rademacher (values 0.29, 1, 1.71): per person for H3; for H2 cell counts the replicate total drawn as N + N(0, Σw²/4) per cell |
+| J2J state x sector cells | 51 states x 20 sectors x {25-34, 35-54} x 31 quarters |
+| 2-year Treasury yield | a stylised path (not FRED data): about 4.3% 2005-2007, falling to 0.3% by 2009, flat 1.5 in 2015-2019 and 4.3 after 2023, so check 4 has a clean truth |
+
+**Noise assumptions (they set every MDE).** H1: unabsorbed industry x age x year shocks sd 0.07
+(common to all states, so they cluster by industry), industry x age x quarter sd 0.03, cell sd
+0.05, plus negative-binomial counts. H2: unabsorbed occupation x age x year shocks sd 0.085,
+which gives a pre-post change in the junior-senior gap with sd 0.10 (section 12's "true shocks of
+sd 0.10"), plus ACS sampling. H3: occupation x age x year wage shocks sd 0.03, person log-wage
+noise sd 0.5. S2: sector x age x year sd 0.05. None of these is estimated from data; like Paper 6,
+**the MDEs rest on these assumed variances** and are re-measured on the real layout.
+
+**Reading of "overdispersion φ ∈ {1, 3}".** Counts are gamma-Poisson with variance φ × mean
+(φ = 1 is Poisson). If the author meant NB2 (variance μ + μ²/φ), say so before the run.
+
+## 2. Estimators (all on simulated data; tests in section 5)
+
+Code: `src/ailabor/analysis/p4_estimators.py`, `p4_dryrun.py`, `src/ailabor/build/p4_samples.py`,
+`R/p4_honestdid.R`.
+
+- **H1, H2 (PPML):** pyfixest `fepois` with the preregistered three-way effects and CR1 by industry
+  (H1) or occupation (H2); 90/95% intervals from pyfixest's reference distribution.
+- **H3 (person WLS, CR3):** `NestedFEWLS`. Occupation x age and occupation x year are nested in the
+  occupation clusters, so they are partialled out and the leave-one-occupation-out estimates
+  follow exactly from the partialled data; CV3 equals pyfixest's CRV3 (test) and, times
+  G/(G − 1), clubSandwich CR3 (cross-check). Age x year x education, sex, race/Hispanic origin
+  and state enter as dummies. Weighted by PWGTP; the unweighted estimate is computed in the same
+  replication (robustness 14).
+- **SDR replicate SEs (section 7):** H2 refits PPML on each of 80 replicate counts; H3 uses exact
+  replicate operators (β<sub>r</sub> = c<sub>r</sub>′y for a fixed person file, built once per layout and cached).
+- **Randomisation inference (section 7, 999 draws):** permutation of exposure across industries
+  (H1) or occupations (H2, H3). **Implementation choice (for the author):** the statistic is the
+  one-step score estimate b(E) = Σ<sub>u</sub> E<sub>u</sub> s<sub>u</sub> / Σ<sub>u</sub> E<sub>u</sub>² h<sub>u</sub> from one restricted fit
+  (β = 0); s_u is the exact score of unit u, h_u its within-unit information. Any statistic
+  gives an exact test under the sharp null; this one needs one restricted fit instead of 999
+  refits (999 PPML refits of H1 would take about 2 hours per replication). The one-step estimate
+  is within one CR1 standard error of the PPML estimate in the H1 test and within 0.01 for the
+  S1 group estimate (its information term ignores the effects that cross units). Test inversion (`ri_invert`) is implemented and
+  tested for H3; for PPML it needs one restricted fit per grid point.
+- **S1:** the same one-step statistic summed over the software group against 999 random placebo
+  groups of the same size from the pool (occupations, or industries, whose 2019 junior employment
+  exceeds the group's median member); the group's own PPML estimate is fitted beside it (ACS).
+  The QWI S1 test (two simulated software industries) uses the H1 restricted fit.
+- **S2:** restricted wild **score** bootstrap (Kline-Santos 2012) with Webb six-point weights over
+  the about 20 sector clusters, 999 draws. **Implementation choice:** section 7 names the "wild
+  cluster restricted bootstrap"; for PPML there is no WCR in pyfixest or fwildclusterboot, and
+  the score bootstrap is its PPML analogue.
+- **Event studies and the gate (section 8):** event dummies, joint Wald test F(k, G - 1) with the
+  cluster-robust vcov, Rambachan-Roth relative magnitudes (R HonestDiD, M̄ 0.5, 1, 2; target =
+  average post coefficient), gate = descriptive if Wald p < 0.05 and the M̄ = 1 interval
+  contains 0. **Finding for the author (needs a decision):** with cell x age x calendar-quarter
+  effects, the QWI event study is not identified with one reference quarter (2019Q4): the dummies
+  of each calendar quarter sum to a term those effects absorb, so three dummies are collinear and
+  pyfixest silently drops three post-period quarters (test
+  `test_event_study_needs_a_reference_year`). The code uses all four quarters of 2019 as the
+  reference set. The ACS yearly event studies are unaffected (reference 2019).
+- **Generated regressor (robustness 9, check 4):** step 1 per industry: OLS of the national
+  junior-senior log hires gap on the 2-year yield and calendar-quarter dummies, 2005Q1-2019Q4
+  (**reading for the author:** no trend term); step 2: H1 with ρ̂ × Post × J added; pairs
+  bootstrap over industries refitting both steps (duplicated industries become new units).
+  Occupation analogue for H2 = 2019 industry mix x ρ̂.
+- **Shift-share diagnostics (section 6.1):** 1/HHI of shock weights; AKM SE (Python, checked
+  against R ShiftShareSE). **Finding for the author:** AKM needs more units than shocks (full
+  column rank of the share matrix); H1 has about 300 industries and 476 occupation shocks, so the
+  AKM SE is not identified as specified. Options: shocks at major-group level (22), or report
+  1/HHI only.
+- **Magnitudes and M1 (section 11):** missing jobs, hires and wage bill with intervals from the
+  coefficient's interval; lifetime PV (**reading:** loss in year t = L(10 − t)/9 for t = 1, …, 10,
+  discounted to year 1 at 3%); M1 with π from 2010 and 2019 and the band crossing β's interval
+  with π's SDR uncertainty.
+- **Labels and multiplicity:** Holm (H2, H3), BH (secondary families), section 2 labels.
+
+## 3. Checks, scenarios, replications, seeds and pass criteria (fixed now)
+
+Every replication file is `data/interim/p4/dryrun/mc_<part>_<scenario>_s<seed>[...].parquet` in
+the main checkout (not committed). The random stream of a job is
+`default_rng([seed, scenario index, part index, 10φ, 10⁴ pretrend])`, so every cell below has
+its own stream. Scenarios: null (0), plus (+Δ), minus (−Δ), plus2 (+2Δ), minus2
+(−2Δ). Δ: H1 0.045, H2 0.045, H3 0.03, S1 0.10, S2 0.045 (section 2).
+
+| Check (section 13) | Part | Scenarios | Reps per cell | Seeds | Pass criteria (numeric) |
+|---|---|---|---|---|---|
+| 1. H1 PPML | `h1` | 5 × φ ∈ {1, 3} = 10 cells | 200 | 4101 (φ = 1), 4103 (φ = 3) | in every cell: abs(bias) ≤ 2.576 × MCSE of the mean; 95% coverage in [0.93, 0.97]; randomisation-test rejection at 5% in [0.04, 0.06] in both null cells. MDE (80% power, 5% two-sided) = 2.80 × mean CR1 SE at β = 0 (also with the MC sd); power at Δ = rejection rate over the ±Δ cells |
+| 2. H2 PPML | `h2` | 5 | 500 | 4201 | as check 1 (one null cell); SDR SE computed in every replication and its ratio to the cluster SE reported (ES: the cluster SE should be at least the SDR SE) |
+| 2. H3 WLS | `h3` | 5 | 500 | 4301 | as check 2; unweighted and RIF-median estimates recorded in the same replications |
+| 3. Event study, gate, Rambachan-Roth | `h1es` (φ = 1), `h2es`, `h3es` | β = 0 with planted linear pre-trend λ ∈ {0, 1} × Δ per year (H1: per year, applied quarterly); CLI `--pretrend 0` and `--pretrend 1` | 200 (H1), 500 (H2, H3) | 4401, 4402, 4403 | the gate's logic is exact (unit test); the M̄ = 1 interval covers the true average post effect (0) in at least 93% of replications in both λ cells; M̄ = 0.5 and 2 coverage, the Wald rejection rate and the share worded "descriptive" are reported |
+| 4. Generated regressor | `rate` (national sums, 300 industries) | β ∈ {0, −Δ}, φ = 1 | 200 | 4501 | 95% coverage of the bootstrap-SE interval in [0.93, 0.97] in both cells; bootstrap SE / MC sd of β̂ and percentile-interval coverage reported; B = 199 |
+| 5. S1 randomisation | `s1` (ACS) | β<sub>S1</sub> ∈ {0, ±Δ<sub>S1</sub>, ±2Δ<sub>S1</sub>}, β<sub>2</sub> = 0 | 500 | 4601 | rejection at 5% in [0.04, 0.06] at 0; power curve recorded. QWI S1: size from the H1 null cells (same band) |
+| 5. S2 wild bootstrap | `s2` | 5 | 500 | 4701 | rejection at 5% in [0.04, 0.06] at 0; power curve recorded |
+| 6. Magnitudes and M1 | tests | toy panel | - | - | exact equality with hand-computed values (`tests/estimators/test_p4_magnitudes.py`; passes) |
+| 7. Shape check | - | - | - | - | **not runnable:** needs the layout check |
+| Section 15 looks | `looks` | β = 0 | 40 | 15 | none (numbers for section 15: SE of a look alone and pooled, relative to the first run) |
+
+Why these settings: section 13 fixes 200 replications (H1) and 500 (H2, H3) and the effect grid;
+for checks 3-5 it fixes none, so 500 is used where a replication is cheap and 200 where it is not
+(H1 event study, check 4). The section 13 rule "if one fit takes over 60 s, H1's replications drop
+to 100" is not triggered (one H1 fit takes about 4 s here).
+
+**Operating characteristics of the criteria (stated before any run).** For an exactly valid
+procedure, the chance of landing inside a band by Monte Carlo error alone is:
+
+| Band | 200 reps | 500 reps |
+|---|---|---|
+| 95% coverage in [0.93, 0.97] | 0.86 | 0.97 |
+| size in [0.04, 0.06] | 0.58 | 0.74 |
+
+So with 10 H1 cells at 200 replications, a perfect estimator passes all ten coverage bands with
+probability about 0.22, and both null-cell size bands with about 0.34. **Question for the author:**
+keep the section 13 bands and replications as written (and read failures with their Monte Carlo
+standard errors, as Paper 6 did), or raise the replications of the null cells (the randomisation
+test costs nothing extra: a null-cell H1 replication is about 6.5 s). Nothing in this note changes
+the bands.
+
+## 4. Planned analyses: code and tests
+
+| Preregistered analysis | Code | Test |
+|---|---|---|
+| H1 PPML triple difference (6.1) | `est.ppml`, `p4_dryrun.h1_rep` | `test_p4_ppml_ddd::test_h1_recovers_beta`; crosscheck `test_h1_fepois_against_fixest` |
+| H1 event study (6.1, 8) | `est.event_columns` (2019 reference year), `est.ppml`, `est.wald_pre` | `test_event_study_needs_a_reference_year`, `test_wald_pre` |
+| H2 PPML (6.2) and event study | `est.ppml`, `h2_rep` | `test_h2_recovers_beta`, `test_event_study_recovers_planted_pretrend` |
+| H3 WLS with CR3, weighted and unweighted (6.3, 7, rob. 14) | `est.NestedFEWLS`, `est.h3_design`, `h3_rep` | `test_p4_wage_gap`; crosscheck `test_h3_cv3_against_clubsandwich` |
+| SDR replicate SEs (7) | `est.sdr_se`, `est.sdr_factors`, `operator_rows`, `h2_rep` | `test_sdr`, `test_sdr_operator_matches_refit` |
+| Randomisation p-values, 999 draws (7) | `est.onestep_units`, `est.ri_permutation`, `est.ri_invert`, `est.ppml_restricted` | `test_p4_randinf`, `test_restricted_fit_solves_fe_equations`, `test_score_is_exact_at_the_estimate`, `test_onestep_close_to_estimate` |
+| Pre-trend Wald, Rambachan-Roth, gate (8) | `est.wald_pre`, `est.rm_intervals` + `R/p4_honestdid.R`, `est.pretrend_gate` | `test_pretrend_gate`; crosscheck `test_honestdid_script_nests` |
+| Holm, BH, labels (2, 7) | `est.holm`, `est.bh`, `est.decide` | `test_holm_and_bh_match_statsmodels`, `test_decide_labels` |
+| S1 software group (6.4) | `est.ri_group`, `h2_rep(s1_fit)`, `h1_rep` (QWI) | `test_s1_group_test_size`, `test_s1_onestep_matches_refit` |
+| S2 ladder, wild bootstrap (7) | `est.score_wild_bootstrap`, `s2_rep` | `test_s2_wild_score_size`, `test_s2_wild_score_power`, `test_webb_weights` |
+| Rate sensitivity (6.5, rob. 9) | `est.rate_sensitivity`, `two_step_fit`, `two_step_bootstrap`, `occupation_rate_sensitivity` | `test_p4_generated_rate` |
+| Binned level effects, S6 levels (5, 10) | `est.weighted_quantile_bins`, `est.bin_columns` | `test_binned_level_effects`, `test_quantile_bins` |
+| Median gap (rob. 13) | `est.rif_quantile` | `test_rif_median` |
+| Wu's split (rob. 18) | `est.ppml(offset=)` | `test_offset_gives_rate` |
+| Leave-one-sector-out (rob. 16) | `est.leave_one_out` | `test_leave_one_out` |
+| National sums (rob. 3) | `est.national_fe` | used in `test_p4_generated_rate` |
+| Balanced panel (rob. 2), QWI bands, flags, NAICS bridge | `p4_samples.qwi_cells`, `naics_bridge`, `never_suppressed` | `tests/unit/test_p4_qwi_cells.py` |
+| ACS samples, WKW/WKWN, ADJINC, OCC2010 (3.2, rob. 6) | `p4_samples.acs_*`, `map_occ2010`, `potential_experience`, `cell_counts` | `tests/unit/test_p4_acs_sample.py` |
+| Industry exposure, 1/HHI, AKM (3.2, 6.1) | `est.industry_exposure`, `shock_effective_n`, `akm_se` | `tests/unit/test_p4_industry_exposure.py`, `test_p4_shiftshare.py`; crosscheck `test_akm_against_shiftsharese` |
+| Magnitudes, lifetime PV, M1 and its band (11) | `est.missing_jobs`, `wage_bill`, `magnitude_interval`, `lifetime_pv`, `pipeline_m1`, `m1_band` | `test_p4_magnitudes` (check 6) |
+| Dry-run summary, MDE, power, check 3 | `p4_dryrun.mc_summary`, `pass_checks`, `rm_chunk` (command `rm`, chunked over cores), `rm_summary`, `summarize` | `test_mc_summary_and_pass_checks` |
+| Section 15 expected tightening | `p4_dryrun.looks` | timed only |
+
+Robustness checks 1, 4, 5, 7, 8, 11, 12, 15 and 17 and the placebo date, age and treatments
+(section 8) are the same estimators on other windows, bands, outcomes or exposure measures; they
+need loaders, not new estimators.
+
+**Still without code (listed for the author):**
+1. Real-data loaders and ingest for QWI, J2J, ACS PUMS, CPS monthly, OEWS May 2019, FRED (DGS2,
+   CPI) and Dingel-Neiman; `config/p4_prereg.yaml`; the guarded runner `ailabor.analysis.p4_run`;
+   the findings.yaml writer. Section 0.1 requires the loaders before the tag.
+2. **S3 (CPS monthly):** the quarterly employment event study can reuse the H2 code, but the
+   monthly entry-flow (non-employment to employment in exposed occupations) regression is not
+   specified in enough detail to code (unit, exposure of the destination, estimator).
+3. **S4 and S5** subgroup runs (firm age and size, sex, region; education, race, nativity): same
+   estimators on subsets plus BH; the subset loaders do not exist yet.
+4. The overall employment rate of 22-25s shown beside H2 (section 11): descriptive, not coded.
+5. AKM SEs for H1 as specified (not identified with more shocks than industries; see section 2).
+6. The section 14 figures (presentation; R scripts not written).
+7. Check 7 (shape check) and the real-layout re-run of checks 1-5 (need the layout check).
+
+## 5. Tests run in this PR
+
+All Paper 4 tests pass on core 17 (simulated data only): tests/unit/test_p4_*.py,
+tests/estimators/test_p4_*.py and tests/crosscheck/test_p4_fixest.py (R fixest, ShiftShareSE,
+HonestDiD). The cross-check found that clubSandwich's CR3 is singular when fixed effects are nested
+in the clusters (occupation x age, occupation x year), so the R reference for the H3 jackknife is
+fixest refitted once per occupation; it agrees with `NestedFEWLS` to 1e-5.
+
+## 6. Run time and memory (measured on core 17; projection for the full dry run)
+
+Measured 2026-10-29 on **core 17 only** (one of the machine's fast Cortex-X925 cores), one thread,
+with the idle-core and memory checks in code (`timing.json`; logs in
+`~/ai-labor-program/logs/p4_dryrun_*`). Only timing replications were run (2-3 per part, at
+planted values), never a dry-run cell.
+
+| Part | Seconds per replication | Setup | Peak memory per worker | Cells x reps | Core-hours |
+|---|---|---|---|---|---|
+| `h1` (fit 3.7 s + restricted fit and both RI tests 3.3 s) | 7.0 | - | 1.7 GB | 10 × 200 | 3.9 |
+| `h1es` (event study, 27 coefficients) | 19.2 | - | 3.4 GB | 2 × 200 | 2.1 |
+| Rambachan-Roth, H1 (R HonestDiD, 16 pre + 11 post, 3 M̄) | 83 | - | small (R) | 400 | 9.2 |
+| `h2` (with 80 SDR refits, 2.4 s) | 2.64 | - | 1.2 GB | 5 × 500 | 1.8 |
+| `h2es` + Rambachan-Roth (8 s) | 0.18 + 8 | - | 1.2 GB | 2 × 500 | 2.3 |
+| `h3` (CR3, SDR, unweighted, RIF, RI) | 1.96 | 56 s per job; 38 min once (`prepare`, SDR cache) | 11.2 GB (14.2 GB in `prepare`) | 5 × 500 | 2.1 |
+| `h3es` + Rambachan-Roth (8 s) | 0.90 + 8 | 62 s per job | 12.2 GB | 2 × 500 | 2.5 |
+| `s1` | 0.17 | - | 1.2 GB | 5 × 500 | 0.1 |
+| `s2` | 0.42 | - | 1.2 GB | 5 × 500 | 0.3 |
+| `rate` (B = 199) | 16.0 | - | 1.0 GB | 2 × 200 | 1.8 |
+| `looks` | about 20 | about 75 s | 16.8 GB | 40 | 0.2 |
+
+**Projection for the full dry run: about 26 core-hours; about 4.8 hours wall on 6 cores** (fast
+cores; +10% for imbalance), provided the H1 Rambachan-Roth batch (9.2 core-hours, the largest
+single item) is split into at least 6 chunks; unsplit it alone takes 9.2 h. Slow Cortex-A725
+cores were not measured (core 17 only was allowed) and will be slower. **Peak memory:** H1, H2,
+S1, S2 and check 4 need under 3.5 GB per worker; the H3 parts 11-12 GB, `looks` 17 GB and
+`prepare` 14 GB. Rule for the scheduled run: `prepare` first, alone; then at most two of
+{`h3`, `h3es`, `looks`} at once (worst case about 47 GB for 6 workers, typical about 32 GB),
+which keeps MemAvailable above 40 GB on this machine (about 90 GB available when measured).
+Section 13 estimated 10-55 core-hours; the H1 fit is about 4 s (under the 60 s that would cut H1 to
+100 replications).
+
+**Seen in the timing replications (single draws at planted values; not results):** the H1
+relative-magnitudes interval at M̄ = 1 was [-0.64, 0.64] with a planted pre-trend, symmetric
+and possibly at the edge of HonestDiD's default grid (the dry run should record grid-edge hits,
+as Paper 6 did for conformal sets); for H2 with a planted linear pre-trend of Δ per year and
+no effect, the M̄ = 1 interval was [0.046, 0.375] and excluded the truth (0). This is the
+expected consequence of the excluded years 2020-2022: HonestDiD treats the event-study
+coefficients as consecutive, so the step from 2019 to 2023 (four years of trend) is compared with
+one-year pre-period steps. Check 3's criterion is kept as written; **question for the author:**
+whether the relative-magnitudes bound should count the gap years (for example by scaling the
+first post step), decided before the run.
+
+## 7. Compute rules for the scheduled run
+
+Order: `prepare` (alone), then the `mc` jobs (one per cell, `--seed` as in section 3), the `rm`
+chunks for the three event-study parts (H1 in at least 6 chunks), `looks`, then `summarize`.
+
+Cores chosen by the author (6 workers, one per core, `taskset`); before each job the driver
+checks in code that at least 3 cores stay idle machine-wide and MemAvailable is at least 40 GB,
+and a watchdog stops the job if MemAvailable falls below 40 GB; single-threaded BLAS and numba;
+tmux; logs in `~/ai-labor-program/logs/`.
