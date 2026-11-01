@@ -1,4 +1,4 @@
-# Paper 4 dry run: design note (build and timing only)
+# Paper 4 dry run: design note (build and timing; full run 2026-10-31/11-01, results in RESULTS.md)
 
 **Author decisions 2026-10-29 on PR #98 (before the freeze and before any dry-run replication):**
 (1) the QWI event-study reference is the four quarters of 2019; (2) the Rambachan–Roth bound
