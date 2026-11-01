@@ -26,8 +26,8 @@ def _pyfixest(pers, y, weighted):
                     weights="w" if weighted else None, vcov={"CRV3": "occ"}, fixef_tol=1e-10)
 
 
-# pyfixest's CRV3 refit peaks at about 10.7 GB per case (measured 2026-11-01), more than half a
-# 16 GB CI runner; two cases in parallel exhausted it
+# pyfixest's CRV3 refit peaks at about 10.7 GB per case (measured 2026-11-01), more than the
+# GitHub-hosted runner has (this private repo gets 2 vCPU and about 7 GB)
 @pytest.mark.heavy
 @pytest.mark.parametrize("weighted", [True, False])
 def test_matches_pyfixest_crv3(small, weighted):
