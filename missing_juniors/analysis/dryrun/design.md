@@ -383,6 +383,34 @@ by about −⅓Δ, against −Δ without the control. Protocol, fixed now:
 Compute: about 35 s a replication for both candidates (two bootstraps) on a fast core; screening
 400 replications ≈ 3.9 core-hours; confirmation the same.
 
+**Screening result (2026-11-02, seed 4591; recorded before F3 is defined).** Neither F1 nor F2
+passes. 95% coverage at β = 0 / −Δ: original 0.810 / 0.765; F1 0.795 / 0.760 (the bootstrap's
+mean bias estimate is +0.0002, so the correction does nothing, as expected); F2 0.915 / **0.895**
+(MCSE 0.020 / 0.022; the band's lower edge is 0.899, so −Δ fails). Bias: original −0.0139 /
+−0.0164, F2 −0.0041 / −0.0068, oracle with the true ρ +0.0018 / −0.0003 (MCSE about 0.001).
+Bootstrap SE / Monte Carlo sd: original 0.99 / 0.97, F2 0.96 / 0.98. Step-1 reliability (slope of
+ρ on ρ̂) 0.67; error share of var(ρ̂) 0.33, of which the year-clustered SEs capture 0.30.
+
+**Diagnosis behind F3 (screening stream only, two-step point estimates without bootstrap, 200
+draws per cell).** F2's residual bias is not only its noise level: with the true error variance
+in place of the clustered SEs its bias is still −0.0027 / −0.0053, so the per-industry weights from
+noisy 15-cluster SEs also mis-shrink. A common reliability estimated from split halves (step 1 on
+the odd and on the even calendar years of 2005–2019, whose errors are independent when the
+unabsorbed shocks are independent across years) gives bias +0.0026 / −0.0007 (oracle +0.0018 /
+−0.0003); its λ is 0.630 / 0.638 against the true 0.643 / 0.639. A leave-one-year-out jackknife
+SE overstates the error variance by 30% (CR1 by year understates it by 8%), so it was not taken.
+
+**F3 (defined 2026-11-02, committed before its screening run):** regression calibration with a
+common split-half reliability (`calibrate_rho_split`): e, e<sub>a</sub>, e<sub>b</sub> the
+residuals of ρ̂ (all years), ρ̂<sub>a</sub> (odd years), ρ̂<sub>b</sub> (even years) on (1, E)
+across industries; s<sub>v</sub>² = mean(e<sub>a</sub>e<sub>b</sub>) (floored at 0);
+λ = min(s<sub>v</sub>² / (Σe² / (n − 2)), 1); ρ̃ = fit + λ(ρ̂ − fit), refitted in every bootstrap
+resample. Its validity rests on step-1 errors independent across calendar years, which the real
+QWI need not satisfy (serially correlated errors would overstate λ and leave some attenuation);
+that caveat goes with it. **Screening on a fresh stream** (seed 4592, so F3 is not screened on
+the draws that suggested it), check 4's design and the original criterion; if it passes, the one
+confirmation on seed 4501 (step 4); otherwise the fallback (step 5). No further candidate.
+
 ### 8.4 Item 4: S1 size-matched placebo pool
 
 - **Pool:** for each software member, the M = 20 units outside the group nearest to it in log

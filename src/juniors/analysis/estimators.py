@@ -516,15 +516,46 @@ def calibrate_rho(rho: np.ndarray, se2: np.ndarray, E: np.ndarray) -> np.ndarray
     return fit + lam * (rho - fit)
 
 
+def calibrate_rho_split(rho: np.ndarray, rho_a: np.ndarray, rho_b: np.ndarray, E: np.ndarray
+                        ) -> np.ndarray:
+    """Regression calibration with a common reliability from split halves (check 4 candidate
+    F3, defined 2026-11-02 from the screening diagnosis, design.md 8.3): rho_hat (all years),
+    rho_a, rho_b (step 1 on the odd and on the even calendar years of the window, whose estimation
+    errors are independent when the unabsorbed shocks are independent across years). With e, e_a,
+    e_b the residuals of rho_hat, rho_a, rho_b on (1, E) across units: signal variance
+    s_v^2 = mean(e_a e_b) (floored at 0), lambda = min(s_v^2 / (sum e^2 / (n - 2)), 1),
+    rho_tilde = fit + lambda (rho_hat - fit), fit the projection of rho_hat on (1, E). Unlike F2
+    it needs no step-1 standard errors."""
+    ok = np.isfinite(rho) & np.isfinite(rho_a) & np.isfinite(rho_b)
+    X = np.column_stack([np.ones(ok.sum()), E[ok]])
+
+    def res(v):
+        return v[ok] - X @ np.linalg.lstsq(X, v[ok], rcond=None)[0]
+    ab = np.linalg.lstsq(X, rho[ok], rcond=None)[0]
+    fit = ab[0] + ab[1] * E
+    e = res(rho)
+    s_v2 = max(float(np.mean(res(rho_a) * res(rho_b))), 0.0)
+    lam = min(s_v2 / (float(e @ e) / (ok.sum() - 2)), 1.0)
+    return fit + lam * (rho - fit)
+
+
 def two_step_fit(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
                  est_window: list[int], fe: list[str], cluster: str = "unit",
-                 calibrate: bool = False) -> dict:
-    """Both steps on one sample: rho_hat from step 1, then H1 with rho_hat x Post x J added
-    (with `calibrate`, the regression-calibrated rho_tilde of `calibrate_rho` instead)."""
-    if calibrate:
+                 calibrate: bool | str = False) -> dict:
+    """Both steps on one sample: rho_hat from step 1, then H1 with rho_hat x Post x J added.
+    `calibrate` True or "se": the regression-calibrated rho_tilde of `calibrate_rho` (check 4
+    candidate F2); "split": `calibrate_rho_split` (candidate F3)."""
+    if calibrate in (True, "se"):
         rho, se2 = rate_sensitivity(cells, y, rate_window, return_se=True)
         E_u = cells.groupby("unit").E.first().reindex(np.arange(len(rho))).to_numpy()
         rho = calibrate_rho(rho, se2, E_u)
+    elif calibrate == "split":
+        rho = rate_sensitivity(cells, y, rate_window)
+        odd = [t for t in rate_window if (t // 4) % 2 == 1]
+        even = [t for t in rate_window if (t // 4) % 2 == 0]
+        E_u = cells.groupby("unit").E.first().reindex(np.arange(len(rho))).to_numpy()
+        rho = calibrate_rho_split(rho, rate_sensitivity(cells, y, odd),
+                                  rate_sensitivity(cells, y, even), E_u)
     else:
         rho = rate_sensitivity(cells, y, rate_window)
     d = cells[cells.t.isin(est_window)].copy()
@@ -537,7 +568,7 @@ def two_step_fit(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
 
 def two_step_bootstrap(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
                        est_window: list[int], fe_builder, B: int,
-                       rng: np.random.Generator | None, calibrate: bool = False,
+                       rng: np.random.Generator | None, calibrate: bool | str = False,
                        picks: list[np.ndarray] | None = None) -> dict:
     """Pairs cluster bootstrap of the two-step estimator (ES 'Generated regressors'): industries
     are resampled with replacement and both steps are refitted on each resample, so the step-1

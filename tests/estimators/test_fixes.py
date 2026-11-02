@@ -250,3 +250,27 @@ def test_matched_groups_have_distinct_members():
     s, h = rng.normal(size=8), np.ones(8)
     r = est.ri_group_matched(s, h, np.array([0, 6, 7]), pools, 500, rng)
     assert np.isfinite(r["placebo"]).all() and len(r["placebo"]) == 500
+
+
+def test_calibrate_rho_split_removes_attenuation():
+    """Split-half reliability (candidate F3): rho_a, rho_b with independent errors of twice the
+    full-sample error variance; the calibrated rho_tilde has slope about 1 given E."""
+    rng = np.random.default_rng(35)
+    n = 4000
+    E = rng.normal(size=n)
+    rho = -0.02 - 0.008 * E + 0.018 * rng.normal(size=n)
+    sd = 0.018
+    ea, eb = sd * np.sqrt(2) * rng.normal(size=(2, n))
+    rho_a, rho_b = rho + ea, rho + eb
+    rho_hat = rho + (ea + eb) / 2
+    til = est.calibrate_rho_split(rho_hat, rho_a, rho_b, E)
+    X = np.column_stack([np.ones(n), til, E])
+    assert np.linalg.lstsq(X, rho, rcond=None)[0][1] == pytest.approx(1.0, abs=0.08)
+
+
+def test_two_step_split_calibration_runs(rate_lay):
+    c = est.national_fe(rate_lay.cells.copy())
+    y = sim.rate_outcome(rate_lay, 0.0, np.random.default_rng(36))
+    r = est.two_step_fit(c, y, sim.RATE_PRE, sim.QWI_PRE + sim.QWI_POST, est.fe_cols_of(c),
+                         calibrate="split")
+    assert np.isfinite(r["beta"]) and np.isfinite(r["rho_hat"]).all()

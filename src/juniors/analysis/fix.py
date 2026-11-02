@@ -265,12 +265,14 @@ def s1h3(chunk: int = 0, of: int = 1, reps: int = 500, seed: int = 4301) -> Path
 
 
 def rate_fix(scenario: str, seed: int, stream: str, reps: int = 200, chunk: int = 0,
-             of: int = 1, B: int = B_RATE) -> Path:
+             of: int = 1, B: int = B_RATE, cands: tuple = ("orig", "f2")) -> Path:
     """Item 3: check 4 with the original two-step bootstrap, F1 (bootstrap bias correction, from
     the same draws) and F2 (regression-calibrated step 1), every candidate on the same outcome
     and the same B industry resamples. stream "replay": the first run's stream (seed 4501);
     "indep": a screening stream keyed by replication (seed 4591), never the check's draws.
-    Also the oracle two-step fit with the true rho (diagnosis) and the step-1 reliability."""
+    Also the oracle two-step fit with the true rho (diagnosis) and the step-1 reliability.
+    `cands` adds "f3" (split-half calibration, design.md 8.3); files of a run with other
+    candidates carry their names."""
     L = sim.rate_layout(dr.LAYOUT_SEED)
     tr = dr.SCENARIOS[scenario] * dr.DELTA["h1"]
     c = est.national_fe(L.cells.copy())
@@ -295,16 +297,16 @@ def rate_fix(scenario: str, seed: int, stream: str, reps: int = 200, chunk: int 
             continue
         dr._mem_check([], FIX / "mem.parquet")
         r = {"rep": i, "true": tr}
-        o = est.two_step_bootstrap(c, y, sim.RATE_PRE, est_w, est.national_fe, B, None,
-                                   picks=picks)
-        f2 = est.two_step_bootstrap(c, y, sim.RATE_PRE, est_w, est.national_fe, B, None,
-                                    calibrate=True, picks=picks)
-        for nm, v in (("orig", o), ("f2", f2)):
+        cal = {"orig": False, "f2": "se", "f3": "split"}
+        res = {nm: est.two_step_bootstrap(c, y, sim.RATE_PRE, est_w, est.national_fe, B, None,
+                                          calibrate=cal[nm], picks=picks) for nm in cands}
+        for nm, v in res.items():
             r.update({f"{nm}_beta": v["beta"], f"{nm}_se": v["se_boot"], f"{nm}_lo95": v["lo95"],
                       f"{nm}_hi95": v["hi95"], f"{nm}_lo90": v["lo90"], f"{nm}_hi90": v["hi90"],
                       f"{nm}_lo95_pct": v["lo95_pct"], f"{nm}_hi95_pct": v["hi95_pct"],
                       f"{nm}_boot_bias": v["boot_bias"], f"{nm}_B_ok": v["B_ok"]})
-        r.update({"f1_lo95": o["lo95_bc"], "f1_hi95": o["hi95_bc"]})
+        if "orig" in res:
+            r.update({"f1_lo95": res["orig"]["lo95_bc"], "f1_hi95": res["orig"]["hi95_bc"]})
         # Diagnosis: oracle (true rho) and step-1 reliability.
         d = c[msk].copy()
         d["y"] = y[msk]
@@ -315,11 +317,14 @@ def rate_fix(scenario: str, seed: int, stream: str, reps: int = 200, chunk: int 
         r["mean_se2_over_var"] = float(np.mean(se2) / np.var(rho_hat, ddof=1))
         r["err_var_over_var"] = float(np.var(rho_hat - L.rho, ddof=1) / np.var(rho_hat, ddof=1))
         if stored is not None:
-            r["verify_beta"] = o["beta"] - float(stored.loc[i, "beta"])
-            r["verify_se"] = o["se_boot"] - float(stored.loc[i, "se_boot"])
+            full = est.two_step_fit(c, y, sim.RATE_PRE, est_w, est.fe_cols_of(c))
+            r["verify_beta"] = full["beta"] - float(stored.loc[i, "beta"])
+            if "orig" in res:
+                r["verify_se"] = res["orig"]["se_boot"] - float(stored.loc[i, "se_boot"])
         rows.append(r)
         print(f"rate {scenario} {stream} rep {i} {time.time() - t0:.0f}s", flush=True)
-    return _save(rows, f"rate_{stream}_s{seed}_{scenario}_{chunk}of{of}.parquet")
+    ctag = "" if tuple(cands) == ("orig", "f2") else "_" + "-".join(cands)
+    return _save(rows, f"rate_{stream}_s{seed}_{scenario}{ctag}_{chunk}of{of}.parquet")
 
 
 # ============================================================================ summary
@@ -391,15 +396,16 @@ def summarize() -> dict:
             it4.setdefault(name, {})[sc] = rec
     out["item4_s1"] = it4
     # Item 3.
-    for stream, seed in (("indep", 4591), ("replay", 4501)):
+    for stream, seed, ctag in (("indep", 4591, ""), ("indep", 4592, "_f3"),
+                               ("replay", 4501, "_f3")):
         for sc in ("null", "minus"):
-            fs = sorted(FIX.glob(f"rate_{stream}_s{seed}_{sc}_*of*.parquet"))
+            fs = sorted(FIX.glob(f"rate_{stream}_s{seed}_{sc}{ctag}_[0-9]*of*.parquet"))
             if not fs:
                 continue
             d = pd.concat([pd.read_parquet(f) for f in fs])
             tr = float(d.true.iloc[0])
             rec: dict = {"n": len(d), "true": tr}
-            for nm in ("orig", "f2"):
+            for nm in [n for n in ("orig", "f2", "f3") if f"{n}_beta" in d]:
                 b = d[f"{nm}_beta"]
                 cov = (d[f"{nm}_lo95"] <= tr) & (tr <= d[f"{nm}_hi95"])
                 rec[nm] = {"bias": float(b.mean() - tr),
@@ -412,18 +418,20 @@ def summarize() -> dict:
                                                 & (tr <= d[f"{nm}_hi95_pct"])),
                            "cover90": _rate((d[f"{nm}_lo90"] <= tr) & (tr <= d[f"{nm}_hi90"])),
                            "mean_boot_bias": float(d[f"{nm}_boot_bias"].mean())}
-            c1 = (d.f1_lo95 <= tr) & (tr <= d.f1_hi95)
-            rec["f1"] = {"cover95": _rate(c1),
-                         "cover95_ok_2mcse": dr.in_band(float(c1.mean()), 0.93, 0.97, 0.95, len(d))}
+            if "f1_lo95" in d:
+                c1 = (d.f1_lo95 <= tr) & (tr <= d.f1_hi95)
+                rec["f1"] = {"cover95": _rate(c1),
+                             "cover95_ok_2mcse": dr.in_band(float(c1.mean()), 0.93, 0.97, 0.95,
+                                                            len(d))}
             rec["oracle_bias"] = float(d.oracle_beta.mean() - tr)
             rec["oracle_mcse"] = float(d.oracle_beta.std(ddof=1) / np.sqrt(len(d)))
             rec["reliability_slope_mean"] = float(d.rel_slope.mean())
             rec["err_var_share_mean"] = float(d.err_var_over_var.mean())
             rec["mean_se2_share_mean"] = float(d.mean_se2_over_var.mean())
             if "verify_beta" in d:
-                rec["max_abs_verify"] = float(np.max(np.abs(d[["verify_beta", "verify_se"]]
-                                                            .to_numpy())))
-            out.setdefault("item3_rate", {}).setdefault(stream, {})[sc] = rec
+                rec["max_abs_verify"] = float(np.nanmax(np.abs(d.filter(like="verify")
+                                                               .to_numpy())))
+            out.setdefault("item3_rate", {}).setdefault(f"{stream}_s{seed}{ctag}", {})[sc] = rec
     dr.REPORT.mkdir(parents=True, exist_ok=True)
     (dr.REPORT / "fix_summary.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     return out
@@ -451,6 +459,7 @@ def main(argv: list[str] | None = None) -> None:
     sp["rate"].add_argument("--seed", type=int, required=True)
     sp["rate"].add_argument("--stream", choices=["replay", "indep"], required=True)
     sp["rate"].add_argument("--reps", type=int, default=200)
+    sp["rate"].add_argument("--cands", default="orig,f2")
     s1 = sub.add_parser("s1acs")
     s1.add_argument("--scenario", required=True)
     sub.add_parser("summarize")
@@ -473,7 +482,8 @@ def main(argv: list[str] | None = None) -> None:
     elif o.cmd == "s1acs":
         print(s1acs(o.scenario))
     elif o.cmd == "rate":
-        print(rate_fix(o.scenario, o.seed, o.stream, o.reps, o.chunk, o.of))
+        print(rate_fix(o.scenario, o.seed, o.stream, o.reps, o.chunk, o.of,
+                       cands=tuple(o.cands.split(","))))
     elif o.cmd == "summarize":
         print(json.dumps(summarize(), indent=1, default=float)[:6000])
     print(f"{o.cmd}: {time.time() - t:.0f}s; peak RSS {dr.peak_rss_gb():.2f} GB", flush=True)
