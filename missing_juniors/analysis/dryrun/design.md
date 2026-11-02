@@ -444,3 +444,78 @@ MemAvailable ≥ 40 GB) before each job and the memory watchdog; tmux; logs in
 `~/ai-labor-program/logs/p4_fix_20261101/`; outputs in `data/interim/p4/fix20261101/`
 (gitignored), copied to the main checkout at the end. A single run projected over 6 h wall on 5
 cores is not started.
+
+## 9. Author decisions 2026-11-02 (second round): re-check design (fixed before any re-check run)
+
+The author decided the four items of the first round's report on 2026-11-02 (PR #124 comment),
+all as recommended. As in section 8: simulated data only, the first run's draws (stored files or
+replayed streams, verified against stored numbers), new random numbers from streams keyed by
+replication with the suffix 20261101, criteria from the plan with decision 4's 2-MCSE rule (the
+strict reading beside), nothing loosened after a result. Code: `p4_fix.py` (`rmannual`, `acspre`,
+and the S1 commands now also write the interval), `p4_estimators.py` (`annualize_qwi_es`,
+`wls_pretest_scores`, `ri_group_interval`), `R/p4_honestdid.R` (target weights); tests in
+`tests/estimators/test_p4_fixes.py` (round 2 block).
+
+### 9.1 Item 1: the descriptive rate comparison (no re-check)
+
+Robustness 9 (descriptive since section 8.3) shows both step-1 versions: the preregistered ρ̂
+and F3's calibrated ρ̃ (`two_step_fit(calibrate="split")`), F3 labelled as the less biased one
+(in the dry run its bias equalled the true-ρ estimator's), each with its two-step pairs-bootstrap
+interval labelled as failing check 4, no label.
+
+### 9.2 Item 2: H1's Rambachan–Roth bound on annual averages
+
+- The 27 quarterly H1 event-study coefficients become 7 yearly means (2015–2018; 2023, 2024 of
+  four quarters, 2025 of three), b<sub>A</sub> = Ab, V<sub>A</sub> = AVA′; reference 2019; gap
+  2020–2022 = 3 years, so the 2019→2023 step is bounded by M̄ × 4 (variant (b), section 8.1); the
+  target stays the average of the 11 quarterly post coefficients (yearly weights 4/11, 4/11, 3/11);
+  the wide grid of 8.1 with these weights.
+- Draws: the stored H1 event-study files of check 3 (seed 4401, λ ∈ {0, 1}, 200 each); M̄ 0.5, 1
+  and 2.
+- **Criterion:** check 3's: the M̄ = 1 interval covers the true average post effect (0) in at
+  least 93% of replications in both λ cells, 2-MCSE rule (≥ 0.899 at 200). Widths and edge shares
+  reported beside the quarterly bound's.
+- **Fallback (author):** if it fails, H1's bound is reported as uninformative (the quarterly
+  variant-(b) bound shown, labelled so).
+
+### 9.3 Item 3: bootstrap-calibrated H2 and H3 pre-tests
+
+- H2 (PPML): as H1's (section 8.2): restricted fit with the pre-period coefficients (2015–2018)
+  at 0 and the post coefficients and fixed effects free, pre regressors partialled under
+  μ<sub>0</sub>, occupation score sums, LM statistic, Webb weights, 999 draws.
+- H3 (WLS): the same test in its linear form (`wls_pretest_scores`): restricted residual of the
+  event-study WLS without the pre columns (nested effects partialled, post columns and controls
+  free), pre columns partialled on everything else under the weights, score
+  Σ w x̃ r by occupation; Webb weights, 999 draws.
+- Draws: the first run's h2es (seed 4402) and h3es (seed 4403) streams replayed, λ ∈ {0, 1}, 500
+  each.
+- **Criterion:** size at λ = 0 in 4–6%, 2-MCSE rule ([0.020, 0.080] at 500), separately for H2
+  and H3; rejection at λ = 1 reported.
+- **Fallback (author):** a hypothesis whose test fails keeps its F pre-test, disclosed with its
+  dry-run size (H2 0.144, H3 0.114).
+
+### 9.4 Item 4: S1 interval by inverting the matched randomisation test
+
+- For each b0 the sharp null β<sub>S1</sub> = b0 is tested with the shifted one-step statistic
+  b<sub>G</sub> − b0 against the matched placebo statistics (999, as section 8.4), which hold no
+  group unit and do not move with b0; b0 is kept when p > α. The 95% (90%) interval is
+  b<sub>G</sub> ± the 50th (100th) largest |b<sub>placebo</sub>| (`ri_group_interval`). Exact for
+  the linear pay model; for PPML it ignores the restricted fit's response to the offset (a
+  first-order reading, which the coverage check below tests). The labels of S1 then use this
+  interval in place of the group's CR interval.
+- Draws: as section 8.4 (replayed; the matched draws are the same, so the p-values reproduce
+  section 8.4's): ACS employment five scenarios × 500 (seed 4601), QWI null cells φ 1 and 3 × 200,
+  ACS pay null × 500.
+- **Criterion:** 95% coverage of the true group effect in 93–97%, 2-MCSE rule: ACS employment in
+  each of its five cells ([0.910, 0.989] at 500); QWI in both null cells ([0.899, 1.001] at 200);
+  ACS pay reported (it shares the ACS group and pool and follows the ACS employment verdict).
+- **Fallback (author):** a source that fails reports S1's p-value only, with no interval-based
+  label (ACS: employment and pay; QWI: hires).
+
+### 9.5 Compute
+
+Estimate before running (from the section 8 runs): annual bound about 10 s a replication for three
+M̄ values (400: 1.1 core-hours); H2 pre-test about 1 s (1,000: 0.3); H3 about 2 s plus 2 min setup
+and 12 GB a process (1,000: 0.6); S1 re-runs 1.1. About 3–4 core-hours, under 1 h wall. Cores 5–9
+and 0–1 (the slow Cortex-A725 pair) only, at most 7 processes, at most two H3 processes at once,
+the guard and memory watchdog as before; nothing left running.
