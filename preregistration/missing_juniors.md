@@ -458,7 +458,13 @@ each placebo group takes one unit from each member's pool, no unit twice [layout
 2026-11-01, before the freeze, replacing "2019 junior employment above the software group's median
 member", whose randomisation test was over-sized in the dry run), and randomisation inference over
 them. If the dry-run size check of the matched test fails for a source, S1 from that source is
-reported as descriptive (author decision 2026-11-01, fixed before the re-check). S2 is H1 on J2J with ages
+reported as descriptive (author decision 2026-11-01, fixed before the re-check); none failed
+(sizes 0.064–0.075). **S1's interval** (for its labels) inverts the matched randomisation test:
+b0 is kept when the shifted group statistic b<sub>G</sub> − b0 has randomisation p > α against
+the placebo groups, so the 95% (90%) interval is b<sub>G</sub> ± the 50th (100th) largest
+|placebo statistic| of 999; it replaces the group's cluster-robust interval, which covered only
+about half the time in the dry run (author decision 2026-11-02, before the freeze; dry-run
+coverage 0.920–0.964, section 13). S2 is H1 on J2J with ages
 25–34 against 35–54 and sector exposure.
 
 ### 6.5 Threats common to all designs
@@ -478,8 +484,10 @@ reported as descriptive (author decision 2026-11-01, fixed before the re-check).
   freeze). **Result (2026-11-02): no fix passed, so robustness 9 is descriptive.** Three
   candidates were tried (section 13); the last, a regression calibration of step 1 with a
   split-half reliability, removed the bias but its bootstrap interval covered 0.945 and 0.890 on
-  the check's draws, the second below the 2-MCSE edge (0.899). [which step 1 the descriptive
-  comparison shows: author item]
+  the check's draws, the second below the 2-MCSE edge (0.899). The descriptive comparison shows
+  both step-1 versions, the specification above (ρ̂) and the split-half calibrated ρ̃, the latter
+  labelled as the less biased one, each with its bootstrap interval labelled as failing the check
+  (author decision 2026-11-02, before the freeze).
 - **Remote work.** Lambert and Schindler find the AI coefficient attenuates when teleworkability
   enters jointly (Spearman 0.77 between the two). Robustness [Q10]: Dingel–Neiman teleworkability ×
   Post × J added; reported in the main table beside the headline.
@@ -542,14 +550,22 @@ reported as descriptive (author decision 2026-11-01, fixed before the re-check).
   in five of six cells (widths within 1%), so the bound uses (b): no inserted periods, the
   2019→2023 step bounded by M̄ × 4 (ACS) or M̄ × 13 (QWI quarters), later steps by M̄.** The
   bound is finite but wide (median M̄ = 1 width about 10Δ for H2, 6Δ for H3, 117Δ for H1 without
-  a pre-trend), so in the dry run the M̄ = 1 interval always contained 0 and the gate below turned
-  on the pre-test alone.
+  a pre-trend). **H1's bound uses annual averages of its quarterly event-study coefficients**
+  (2015–2018; 2023, 2024, and 2025 from three quarters; reference 2019; the 2019→2023 step
+  bounded by M̄ × 4; the target still the average of the 11 quarterly post coefficients) (author
+  decision 2026-11-02, before the freeze; the quarterly bound's steps were noisy single quarters
+  and its gap 13 steps). Dry run: coverage 100% in both cells, median M̄ = 1 width 26Δ without a
+  pre-trend (117Δ quarterly). In every dry-run replication the M̄ = 1 interval contained 0, so the
+  gate below turned on the pre-test alone.
 - **H1's joint pre-trend test is bootstrap-calibrated** (author decision 2026-11-01, before the
   freeze; as Paper 6's decision B): the restricted wild score bootstrap (Kline–Santos, Webb
   weights, 999 draws; the PPML form of the restricted wild cluster bootstrap, as for S2) of the
   16 pre-period coefficients, statistic the score form of the cluster-robust Wald test, in place
   of the asymptotic F test, which rejected in 49% of dry-run replications without a pre-trend.
-  H2 and H3 keep the F test.
+  **H2 and H3 use the same bootstrap-calibrated test** (author decision 2026-11-02, before the
+  freeze; their F tests rejected in 14.4% and 11.4%): H2 in its PPML form, H3 in its WLS form
+  (pre-period columns partialled on the nested effects and every other column under the weights,
+  occupation score sums). Dry-run sizes: H1 0.050, H2 0.042, H3 0.072.
 - **Gate, fixed now (as Paper 3 §9 and Paper 2 §8):** if the joint pre-trend test has raw p < 0.05
   and the M̄ = 1 interval includes zero, that H is worded as descriptive, not causal. The numbers are
   identical in both branches; only the wording changes; both are shown.
@@ -707,6 +723,13 @@ and failed the confirmation on the check's draws (0.945, 0.890): fallback, robus
 descriptive. (4) With the size-matched pool S1's size is 0.064 (ACS, MCSE 1.1) and 0.075 (QWI,
 both φ; MCSE 1.9): pass under the 2-MCSE rule, outside the band as written; the first pool's QWI
 sizes (0.140, 0.110) had not been tabulated. ACS pay, reported: 0.068.
+**Second round (author decisions 2026-11-02; design.md section 9, criteria committed before the
+re-checks):** robustness 9's descriptive comparison shows both step-1 versions; H1's bound on
+annual averages covers 100% in both cells (median M̄ = 1 width 26Δ, quarterly 117Δ): pass; the
+bootstrap-calibrated pre-tests have size 0.042 (H2, MCSE 0.9) and 0.072 (H3, MCSE 1.2): pass
+(H3 outside the band as written), rejection 1.000 under the planted trend; S1's inverted
+randomisation interval covers 0.932–0.964 (ACS employment, all five cells), 0.920 and 0.925 (QWI,
+MCSE 1.9; outside the band as written) and 0.932 (ACS pay): pass. No fallback triggered.
 
 **Tests to build** (CLAUDE.md): tests/estimators/test_p4_ppml_ddd.py (known β<sub>1</sub>,
 β<sub>2</sub> with three-way fixed effects), test_p4_wage_gap.py (β<sub>3</sub> with CR3),

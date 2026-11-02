@@ -1,6 +1,6 @@
 # Paper 4 dry run: results (simulated data only, 2026-10-31/11-01)
 
-*Re-checks after the author's decisions of 2026-11-01 (2026-11-01/02): last section.*
+*Re-checks after the author's decisions of 2026-11-01 and 2026-11-02: the last two sections.*
 
 Author go-ahead 2026-10-31. Run as built (design.md: parts, scenarios, seeds, replications, pass
 criteria and the 2-MCSE band rule of decision 4 unchanged). Every input is the simulated layout of
@@ -190,3 +190,48 @@ and is not a valid interval for S1 (author item below).
 
 Accepted and disclosed (preregistration section 7): CR is the test of record; the RI's dry-run size
 (0.035 at φ 1, 0.005 at φ 3) is reported beside it.
+
+## Second round: the author's decisions of 2026-11-02 (simulated data only)
+
+The author decided the four items above as recommended (PR #124 comment, 2026-11-02). Criteria
+and fallbacks were committed in design.md section 9 (8b4288e, 2026-11-02 06:13) before any
+re-check ran. Same draws as before (stored files or replayed streams; every replay reproduced its
+stored check value, largest difference 3e-12). Run 2026-11-02 06:24–07:03 on cores 5–9, 0 and 1
+(at most 7 processes, at most two H3 processes), 2.9 core-hours, peak 10.1 GB a process.
+Numbers: `fix_summary.json` (`round2_*`, `item4_s1.*.interval`, `gate_round2`).
+
+| Item | Criterion (fixed beforehand) | Result (MCSE) | Verdict |
+|---|---|---|---|
+| 1 rate sensitivity, descriptive | — (text) | both step-1 versions shown, F3 labelled less biased | done |
+| 2 H1 bound on annual averages | M̄ = 1 coverage ≥ 93% in both λ cells, 2-MCSE (≥ 0.899) | 1.000 / 1.000; no grid-edge hit | **pass** |
+| 3 H2 pre-test, bootstrap-calibrated | size 4–6%, 2-MCSE ([0.020, 0.080]) | 0.042 (0.009); 1.000 under the trend | **pass** (strict too) |
+| 3 H3 pre-test, bootstrap-calibrated | same | 0.072 (0.012); 1.000 under the trend | **pass** (strict: outside) |
+| 4 S1 interval, ACS employment | 95% coverage 93–97%, 2-MCSE ([0.910, 0.989]), five cells | 0.932, 0.950, 0.958, 0.936, 0.964 (MCSE ≈ 0.010) at 0, +Δ, −Δ, +2Δ, −2Δ | **pass** (strict too) |
+| 4 S1 interval, QWI | same band at 200 ([0.899, 1.001]), both null cells | φ 1: 0.920 (0.019); φ 3: 0.925 (0.019) | **pass** (strict: outside) |
+| 4 S1 interval, ACS pay (reported) | — | 0.932 (0.011) | reported |
+
+No fallback triggered.
+
+**Item 2.** H1's relative-magnitudes bound on yearly means (target unchanged: the average of the
+11 quarterly post coefficients):
+
+| Cell | M̄ = 0.5 | M̄ = 1 | M̄ = 2 | quarterly (b), M̄ = 1 |
+|---|---|---|---|---|
+| no trend | 1.000; 0.60 (13Δ) | 1.000; 1.18 (26Δ) | 1.000; 2.34 (52Δ) | 1.000; 5.28 (117Δ) |
+| trend Δ a year | 0.990; 0.76 (17Δ) | 1.000; 1.50 (33Δ) | 1.000; 2.98 (66Δ) | 1.000; 6.01 (134Δ) |
+
+Coverage; median width in log points (Δ units). The bound is 4.5 times narrower than the quarterly
+one but still about 26Δ wide at M̄ = 1, against about 10Δ (H2) and 6Δ (H3).
+
+**Item 3.** Beside the bootstrap: the score statistic's asymptotic χ² p rejects 0.032 (H2) and
+0.056 (H3) at no trend; the first run's F tests 0.144 and 0.114. With every pre-test now
+bootstrap-calibrated and the chosen bounds (H1 annual, H2 and H3 variant (b)), the gate words a
+result "descriptive" in 5.0% (H1), 4.2% (H2), 7.2% (H3) of no-trend replications and in 99.0%,
+100%, 100% under the planted trend; the M̄ = 1 interval contained 0 in every replication, so the
+gate turned on the pre-test alone.
+
+**Item 4.** S1's interval inverts the matched randomisation test (b<sub>G</sub> ± the 50th largest
+|placebo statistic| for 95%). Median 95% widths: ACS employment 0.35 (3.5 Δ<sub>S1</sub>), QWI
+0.26, ACS pay 0.15; 90% coverage 0.876–0.932 (ACS), 0.860 and 0.880 (QWI), 0.892 (pay). The
+group's one-step estimate is unbiased within simulation error in every cell except ACS +2Δ
+(+0.011, MCSE 0.004).
