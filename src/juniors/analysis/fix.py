@@ -361,6 +361,26 @@ def summarize() -> dict:
                     "share_edge": float(g.edge.fillna(False).astype(bool).mean()),
                     "share_na": float(g.lb.isna().mean())}
     out["item1_rm"] = it1
+    # The section 8 gate with the chosen variant's M-bar = 1 interval: H1 with the
+    # bootstrap-calibrated pre-test (item 2), H2 and H3 with their F tests (unchanged).
+    gate: dict = {}
+    for cell in cells:
+        fs = sorted(FIX.glob(f"mc_{cell}.rm_step_wide_M1_*of*.csv"))
+        if not fs:
+            continue
+        rm = pd.concat([pd.read_csv(f) for f in fs]).set_index("rep")
+        mc = pd.read_parquet(dr.OUT / f"mc_{cell}.parquet").set_index("rep")
+        p = mc.wald_pre_p
+        if cell.startswith("h1es"):
+            bf = sorted(FIX.glob(f"h1es_boot_pt{1 if 'pt1' in cell else 0}_*of*.parquet"))
+            if not bf:
+                continue
+            p = pd.concat([pd.read_parquet(f) for f in bf]).set_index("rep").p_boot
+        lab = [est.pretrend_gate(float(p[r]), rm.lb.get(r, np.nan), rm.ub.get(r, np.nan))
+               for r in p.index]
+        gate[cell] = {"share_descriptive": _rate(np.array(lab) == "descriptive"),
+                      "pretest": "bootstrap" if cell.startswith("h1es") else "F"}
+    out["gate_with_choice"] = gate
     # Item 2.
     for pt in (0, 1):
         fs = sorted(FIX.glob(f"h1es_boot_pt{pt}_*of*.parquet"))
