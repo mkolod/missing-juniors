@@ -274,3 +274,136 @@ def test_two_step_split_calibration_runs(rate_lay):
     r = est.two_step_fit(c, y, sim.RATE_PRE, sim.QWI_PRE + sim.QWI_POST, est.fe_cols_of(c),
                          calibrate="split")
     assert np.isfinite(r["beta"]) and np.isfinite(r["rho_hat"]).all()
+
+
+# ---------------------------------------------------------------------------- round 2 (2026-11-02)
+
+
+def test_annualize_keeps_target_and_covariance():
+    rng = np.random.default_rng(51)
+    k = 27
+    A = rng.normal(size=(k, k))
+    V = A @ A.T / k
+    b = rng.normal(size=k)
+    es = pd.DataFrame([{"rep": 0, "n_pre": 16, "n_gap": 12, **{f"b{i}": b[i] for i in range(k)},
+                        **{f"V{i}": v for i, v in enumerate(V.ravel())}}])
+    a = est.annualize_qwi_es(es).iloc[0]
+    bA = np.array([a[f"b{i}"] for i in range(7)])
+    lw = np.array([a[f"l{i}"] for i in range(3)])
+    assert a["n_pre"] == 4 and a["n_gap"] == 3
+    assert bA[0] == pytest.approx(b[:4].mean())
+    assert bA[6] == pytest.approx(b[24:27].mean())
+    assert lw @ bA[4:] == pytest.approx(b[16:].mean())          # same target as quarterly
+    VA = np.array([a[f"V{i}"] for i in range(49)]).reshape(7, 7)
+    assert VA[0, 0] == pytest.approx(V[:4, :4].sum() / 16)
+
+
+@needs_r
+def test_annual_bound_covers_trend_and_is_tighter():
+    """Quarterly H1 layout with a linear trend of 0.045 a year, constant within years (as the
+    first run's 2019 reference makes it): the annual bound covers 0 at M-bar = 1 and is narrower
+    than the quarterly one (one replication's coefficients, sd 0.03 each)."""
+    rng = np.random.default_rng(52)
+    yrs = np.r_[np.repeat([-4, -3, -2, -1], 4), np.repeat([4, 5], 4), [6, 6, 6]].astype(float)
+    k = len(yrs)
+    V = np.diag(np.full(k, 0.03 ** 2))
+    rows = []
+    for rep in range(4):
+        b = 0.045 * yrs + rng.normal(0, 0.03, k)
+        rows.append({"rep": rep, "n_pre": 16, "n_gap": 12, **{f"b{i}": b[i] for i in range(k)},
+                     **{f"V{i}": v for i, v in enumerate(V.ravel())}})
+    es = pd.DataFrame(rows)
+    q = est.rm_intervals(es, mbar=(1.0,), n_gap=12, mode="step", grid="wide")
+    a = est.rm_intervals(est.annualize_qwi_es(es), mbar=(1.0,), n_gap=3, mode="step",
+                         grid="wide")
+    assert ((a.lb <= 0) & (0 <= a.ub)).all()
+    assert ((a.ub - a.lb).to_numpy() < (q.ub - q.lb).to_numpy()).all()
+
+
+def test_ri_group_interval_inverts_the_test():
+    rng = np.random.default_rng(53)
+    pl = rng.normal(size=999)
+    lo, hi = est.ri_group_interval(0.3, pl, 0.05)
+    s, h = np.zeros(1000), np.ones(1000)
+
+    def p_at(b0):
+        return (1 + np.sum(np.abs(pl) >= abs(0.3 - b0) - 1e-15)) / 1000
+    assert p_at(lo + 1e-9) > 0.05 and p_at(hi - 1e-9) > 0.05
+    assert p_at(lo - 1e-6) <= 0.05 and p_at(hi + 1e-6) <= 0.05
+    del s, h
+
+
+def test_ri_group_interval_coverage_exchangeable():
+    """Group and placebo statistics exchangeable (same noise): the 95% interval covers the
+    planted shift in about 95% of 600 draws (3-sigma band)."""
+    rng = np.random.default_rng(54)
+    cov = []
+    for _ in range(600):
+        noise = rng.normal(size=1000)
+        lo, hi = est.ri_group_interval(0.7 + noise[0], noise[1:], 0.05)
+        cov.append(lo <= 0.7 <= hi)
+    assert abs(np.mean(cov) - 0.95) <= 3 * np.sqrt(0.95 * 0.05 / 600)
+
+
+def test_wls_pretest_size_and_power():
+    """H3 WLS event study on a small ACS layout: the bootstrap-calibrated pre-test rejects near
+    5% without a pre-trend (120 replications; 3-sigma) and nearly always with a strong one."""
+    lay = sim.acs_layout(4, n_occ=60, scale=0.4)
+    pers = sim.acs_outcome(lay, 0.0, 0.0, np.random.default_rng([4, 601]),
+                           replicates=0).persons.reset_index(drop=True)
+    p = pers.copy()
+    cols = est.event_columns(p, "year", sim.ACS_REF, exposure="e")
+    Z, names, nested, cl, w = est.h3_design(p, cols)
+    m = est.NestedFEWLS(Z, names, 4, nested, cl, w, cv3=False)
+    rng = np.random.default_rng(55)
+    rej = []
+    for _ in range(120):
+        y = sim.h3_outcome(pers, len(lay.cells), 0.0, rng)
+        xt, rw = est.wls_pretest_scores(m, y, 4)
+        rej.append(est.score_wild_wald(xt, rw, pers.occ.to_numpy(), 399, rng)["p_boot"] < 0.05)
+    assert abs(np.mean(rej) - 0.05) <= 3 * np.sqrt(0.05 * 0.95 / 120)
+    pw = []
+    for _ in range(10):
+        y = sim.h3_outcome(pers, len(lay.cells), 0.0, rng, pretrend3=0.1)
+        xt, rw = est.wls_pretest_scores(m, y, 4)
+        pw.append(est.score_wild_wald(xt, rw, pers.occ.to_numpy(), 399, rng)["p_boot"] < 0.05)
+    assert np.mean(pw) >= 0.7
+
+
+def test_wls_pretest_score_is_exact_fwl():
+    """Frisch-Waugh: the unrestricted pre coefficients equal (X~' W X~)^-1 S, with S the score
+    at the restricted fit, exactly (the WLS score test is built on the right pieces)."""
+    lay = sim.acs_layout(4, n_occ=40, scale=0.4)
+    pers = sim.acs_outcome(lay, 0.0, 0.0, np.random.default_rng([4, 601]),
+                           replicates=0).persons.reset_index(drop=True)
+    p = pers.copy()
+    cols = est.event_columns(p, "year", sim.ACS_REF, exposure="e")
+    Z, names, nested, cl, w = est.h3_design(p, cols)
+    m = est.NestedFEWLS(Z, names, 4, nested, cl, w, cv3=False)
+    y = sim.h3_outcome(pers, len(lay.cells), 0.0, np.random.default_rng(56), pretrend3=0.2)
+    xt, rw = est.wls_pretest_scores(m, y, 4)
+    fe = m.fit(y, vcov=False)
+    S = xt.T @ rw
+    b = np.linalg.solve(xt.T @ (xt * m.w[:, None]), S)
+    np.testing.assert_allclose(b, fe["coef"][:4], rtol=1e-6, atol=1e-9)
+
+
+def test_h2_ppml_pretest_size():
+    """H2 PPML event study, small ACS layout (60 occupations): bootstrap pre-test size near 5%."""
+    lay = sim.acs_layout(4, n_occ=60, scale=0.4)
+    c = lay.cells.copy()
+    cols = est.event_columns(c, "year", sim.ACS_REF, exposure="e")
+    pre = [k for k in cols if int(k[3:]) < sim.ACS_REF]
+    post = [k for k in cols if k not in pre]
+    codes = [c[f].to_numpy() for f in dr.H2_FE]
+    rng = np.random.default_rng(57)
+    rej = []
+    for _ in range(120):
+        N = sim.acs_outcome(lay, 0.0, 0.0, rng, replicates=0, persons=False).N
+        d = c.assign(N=N)
+        pos, mu0 = est.ppml_restricted(d, "N", dr.H2_FE, x=post)
+        xt = est.partial_out_on(c[pre].to_numpy()[pos], c[post].to_numpy()[pos],
+                                [k[pos] for k in codes], mu0)
+        rej.append(est.score_wild_wald(xt, N[pos] - mu0, c.occ.to_numpy()[pos], 399,
+                                       rng)["p_boot"] < 0.05)
+    assert abs(np.mean(rej) - 0.05) <= 3 * np.sqrt(0.05 * 0.95 / 120)

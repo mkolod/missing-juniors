@@ -3,7 +3,8 @@
 #
 # Input: parquet with columns rep, n_pre, b0..b{k-1}, V0..V{k*k-1} (row-major), the event-study
 # coefficients (pre periods first, then post periods) and their cluster-robust covariance.
-# Target: the average of the observed post-period coefficients. Output: csv rep, Mbar, lb, ub,
+# Target: the average of the observed post-period coefficients (or weights in columns l0.., used
+# for the annual H1 event study, author decision 2026-11-02). Output: csv rep, Mbar, lb, ub,
 # edge (C-LF 95%).
 #
 # The excluded years (ACS 2020-2022: n_gap = 3; QWI 2020Q1-2022Q4: n_gap = 12) lie between the
@@ -93,7 +94,10 @@ k <- sum(grepl("^b[0-9]+$", names(d)))
 nobs_post <- k - npre
 ins <- if (mode %in% c("step", "step0")) 0L else ngap          # inserted periods
 npost <- nobs_post + ins
-l_vec <- c(rep(0, ins), rep(1 / nobs_post, nobs_post))
+lo <- if (all(paste0("l", 0:(nobs_post - 1)) %in% names(d))) {
+  as.numeric(d[1, paste0("l", 0:(nobs_post - 1))])            # target weights (annual H1)
+} else rep(1 / nobs_post, nobs_post)
+l_vec <- c(rep(0, ins), lo)
 expand <- function(b, V) {
   if (ins == 0) return(list(b = b, V = V))
   big <- if (mode == "inflate") 1e4 * max(diag(V)) else 0
@@ -127,8 +131,8 @@ for (i in seq_len(nrow(d))) {
     Dm[npre, npre] <- -1
     st <- as.numeric(Dm %*% b0[1:npre])
     sst <- sqrt(pmax(diag(Dm %*% Vo[1:npre, 1:npre] %*% t(Dm)), 0))
-    K <- ngap + (nobs_post + 1) / 2
-    cen <- mean(bo)
+    K <- ngap + sum(lo * seq_len(nobs_post))       # = n_gap + (n_post + 1) / 2, equal weights
+    cen <- sum(lo * bo)
     hw <- max(mbar) * K * (max(abs(st)) + 3 * max(sst)) + 20 * sdt
     glb <- min(glb, cen - hw); gub <- max(gub, cen + hw)
   }

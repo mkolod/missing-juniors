@@ -255,6 +255,69 @@ def ri_group_matched(s: np.ndarray, h: np.ndarray, group: np.ndarray, pools: lis
             "placebo": bp}
 
 
+def ri_group_interval(b_group: float, placebo: np.ndarray, alpha: float = 0.05) -> tuple:
+    """S1 interval by inverting the (matched) placebo-group test (author decision 2026-11-02):
+    the sharp null beta_G = b0 is tested with the shifted statistic b_G - b0 against the placebo
+    statistics, which contain no group unit and so do not move with b0 (exact for the linear H3
+    model; for PPML the restricted fit's response to the offset is ignored, a first-order
+    reading, checked by the dry run's coverage). b0 is kept when p = (1 + #{|b_p| >= |b_G - b0|})
+    / (B + 1) > alpha, i.e. |b_G - b0| <= the (floor(alpha (B + 1)))-th largest |b_p|.
+    Returns (lo, hi)."""
+    a = np.sort(np.abs(np.asarray(placebo, float)))[::-1]
+    k = int(np.floor(alpha * (len(a) + 1)))         # need #{|b_p| >= t} >= k
+    if k < 1:
+        return (-np.inf, np.inf)
+    c = float(a[k - 1])
+    return (b_group - c, b_group + c)
+
+
+def annualize_qwi_es(es: pd.DataFrame, n_pre_q: int = 16, post_q: tuple = (4, 4, 3)
+                     ) -> pd.DataFrame:
+    """H1 event study on annual averages (author decision 2026-11-02): the quarterly
+    coefficients (16 pre quarters 2015Q1-2018Q4, then 11 post quarters 2023Q1-2025Q3) become
+    yearly means b_A = A b with covariance A V A' (4 pre years, 3 post years). Columns l0.. carry
+    the target weights (quarters per post year / 11), so the target stays the average of the 11
+    quarterly post coefficients. n_gap = 3 (2020-2022)."""
+    k = n_pre_q + sum(post_q)
+    rows = [np.r_[np.zeros(4 * j), np.full(4, 0.25), np.zeros(k - 4 * j - 4)]
+            for j in range(n_pre_q // 4)]
+    start = n_pre_q
+    for nq in post_q:
+        r = np.zeros(k)
+        r[start:start + nq] = 1.0 / nq
+        rows.append(r)
+        start += nq
+    A = np.array(rows)
+    m = A.shape[0]
+    out = []
+    for _, row in es.iterrows():
+        b = row[[f"b{i}" for i in range(k)]].to_numpy(float)
+        V = row[[f"V{i}" for i in range(k * k)]].to_numpy(float).reshape(k, k)
+        bA, VA = A @ b, A @ V @ A.T
+        rec = {"rep": int(row["rep"]), "n_pre": n_pre_q // 4, "n_gap": 3,
+               **{f"b{i}": bA[i] for i in range(m)},
+               **{f"V{i}": v for i, v in enumerate(VA.ravel())},
+               **{f"l{i}": nq / sum(post_q) for i, nq in enumerate(post_q)}}
+        out.append(rec)
+    return pd.DataFrame(out)
+
+
+def wls_pretest_scores(model: NestedFEWLS, y: np.ndarray, m_pre: int) -> tuple:
+    """Pieces of the bootstrap-calibrated joint pre-trend test for the H3 WLS event study
+    (author decision 2026-11-02, as H1's PPML version): `model` has the m_pre pre-period columns
+    first, then the post columns and the controls; the null sets the pre coefficients to 0.
+    Returns (x_tilde, r_w): the pre columns partialled (under w) on the nested effects and every
+    other column, and w times the restricted residual, so that score_wild_wald(x_tilde, r_w, ...)
+    is the WLS score test (Kline-Santos)."""
+    w = model.w
+    yt = partial_out(y, model.nested, w)[:, 0]
+    r = yt - model.restricted_fitted(yt)
+    Zp = model.WZ[:, :m_pre] / w[:, None]
+    if model.WZr.shape[1]:
+        Zp = Zp - (model.WZr / w[:, None]) @ (model.Arinv @ (model.WZr.T @ Zp))
+    return Zp, w * r
+
+
 # ============================================================================ H3 WLS with CV3
 
 

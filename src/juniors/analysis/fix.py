@@ -68,6 +68,13 @@ def _save(rows: list[dict], name: str) -> Path:
     return p
 
 
+def _ci(m: dict) -> dict:
+    """S1 interval from the matched placebo statistics (round 2, item 4)."""
+    lo95, hi95 = est.ri_group_interval(m["b_group"], m["placebo"], 0.05)
+    lo90, hi90 = est.ri_group_interval(m["b_group"], m["placebo"], 0.10)
+    return {"lo95": lo95, "hi95": hi95, "lo90": lo90, "hi90": hi90}
+
+
 # ============================================================================ item 1
 
 
@@ -80,6 +87,88 @@ def rm_variant(es_file: str, mode: str, mbar: tuple = (1.0,), grid: str = "wide"
     out = FIX / f.name.replace(".es.parquet", f".rm_{mode}_{grid}_M{mtag}_{chunk}of{of}.csv")
     est.rm_intervals(es, mbar=mbar, out_csv=out, mode=mode, grid=grid)
     return out
+
+
+def rm_annual(es_file: str, mbar: tuple = (0.5, 1.0, 2.0), chunk: int = 0, of: int = 1) -> Path:
+    """Round 2, item 2: variant (b) on annual averages of the stored quarterly H1 event-study
+    coefficients (estimators.annualize_qwi_es), wide grid."""
+    f = Path(es_file)
+    es = est.annualize_qwi_es(pd.read_parquet(f).iloc[chunk::of])
+    FIX.mkdir(parents=True, exist_ok=True)
+    mtag = "-".join(f"{m:g}" for m in mbar)
+    out = FIX / f.name.replace(".es.parquet", f".rm_annual_step_wide_M{mtag}_{chunk}of{of}.csv")
+    est.rm_intervals(es, mbar=mbar, out_csv=out, mode="step", grid="wide")
+    return out
+
+
+def acs_pretest(part: str, pretrend: float, chunk: int = 0, of: int = 1, reps: int = 500) -> Path:
+    """Round 2, item 3: bootstrap-calibrated joint pre-trend test (restricted wild score
+    bootstrap, Webb, 999 draws) for the H2 (PPML) and H3 (WLS) event studies, on the replayed
+    first-run draws (h2es seed 4402, h3es seed 4403)."""
+    seed = {"h2es": 4402, "h3es": 4403}[part]
+    S = dr.ACSSetup()
+    lay = S.lay
+    stored = pd.read_parquet(dr.OUT / f"mc_{part}_null_s{seed}"
+                             f"{'_pt1' if pretrend else ''}.parquet").set_index("rep")
+    rng = np.random.default_rng(_key(part, "null", seed, 1.0, pretrend))
+    dlt = dr.DELTA["h2" if part == "h2es" else "h3"] * pretrend
+    if part == "h2es":
+        c0 = lay.cells.copy()
+        cols = est.event_columns(c0, "year", sim.ACS_REF, exposure="e")
+    else:
+        p = S.pers.copy()
+        cols = est.event_columns(p, "year", sim.ACS_REF, exposure="e")
+        Z, names, nested, cl, w = est.h3_design(p, cols)
+        npre = sum(int(c[3:]) < sim.ACS_REF for c in cols)
+        model = est.NestedFEWLS(Z, names, npre, nested, cl, w, cv3=False)
+        del Z
+        occ = p.occ.to_numpy()
+    pre = [c for c in cols if int(c[3:]) < sim.ACS_REF]
+    post = [c for c in cols if c not in pre]
+    rows = []
+    todo = _chunk(reps, chunk, of)
+    t0 = time.time()
+    for i in range(reps):
+        if part == "h2es":
+            drw = sim.acs_outcome(lay, 0.0, 0.0, rng, pretrend2=dlt, replicates=0, persons=False)
+            y = drw.N
+        else:
+            y = sim.h3_outcome(S.pers, len(lay.cells), 0.0, rng, pretrend3=dlt)
+        rng.random((dr.B_RI, len(S.e)))                           # consumed as in h2_rep/h3_rep
+        rng.random((dr.B_RI, len(lay.s1_pool)))
+        if i not in todo:
+            continue
+        dr._mem_check([], FIX / "mem.parquet")
+        brng = np.random.default_rng([seed, int(pretrend), i, TAG, 3])
+        r = {"rep": i, "wald_pre_p": float(stored.loc[i, "wald_pre_p"])}
+        if part == "h2es":
+            d = c0.assign(N=y)
+            if i == todo[0]:                  # reproduction check (first-run one-step estimate)
+                pos0, mu00 = est.ppml_restricted(d, "N", dr.H2_FE)
+                ck = [c[pos0] for c in S.codes]
+                s_, h_ = est.onestep_units(y[pos0], mu00, S.D[pos0], S.unit[pos0],
+                                           [ck[0], ck[2]], G=len(S.e))
+                r["verify_b_onestep"] = float(S.e @ s_ / (S.e * S.e @ h_)) - float(
+                    stored.loc[i, "b_onestep"])
+            pos, mu0 = est.ppml_restricted(d, "N", dr.H2_FE, x=post)
+            codes = [c[pos] for c in S.codes]
+            xt = est.partial_out_on(c0[pre].to_numpy()[pos], c0[post].to_numpy()[pos], codes, mu0)
+            bt = est.score_wild_wald(xt, y[pos] - mu0, S.unit[pos], dr.B_WILD, brng)
+        else:
+            if i == todo[0]:                  # reproduction check (first-run coefficient)
+                es0 = pd.read_parquet(dr.OUT / f"mc_{part}_null_s{seed}"
+                                      f"{'_pt1' if pretrend else ''}.es.parquet")
+                fe = model.fit(y, vcov=False)
+                r["verify_b_pre0"] = float(fe["coef"][0]) - float(es0.loc[es0.rep == i, "b0"]
+                                                                  .iloc[0])
+            xt, rw = est.wls_pretest_scores(model, y, len(pre))
+            bt = est.score_wild_wald(xt, rw, occ, dr.B_WILD, brng)
+        r.update({"lm": bt["lm"], "p_boot": bt["p_boot"], "p_lm_chi2": bt["p_chi2"]})
+        rows.append(r)
+        if len(rows) % 50 == 0:
+            print(f"{part} pt{pretrend:g} {len(rows)}/{len(todo)} {time.time() - t0:.0f}s",
+                  flush=True)
+    return _save(rows, f"{part}_boot_pt{pretrend:g}_{chunk}of{of}.parquet")
 
 
 # ============================================================================ H1 replay
@@ -184,7 +273,7 @@ def s1qwi(phi: float, chunk: int = 0, of: int = 1, reps: int = 200) -> Path:
         m = est.ri_group_matched(s, h, S.software, pools, dr.B_RI,
                                  np.random.default_rng([seed, int(phi), i, TAG, 4]))
         rows.append({"rep": i, "b_group": bG, "p_ri_old": p_old, "p_ri_matched": m["p_ri"],
-                     "verify_p_old": p_old - float(stored.loc[i, "s1q_p_ri"])})
+                     "verify_p_old": p_old - float(stored.loc[i, "s1q_p_ri"]), **_ci(m)})
         if (len(rows)) % 10 == 0:
             print(f"s1qwi phi{phi:g} {len(rows)}/{len(todo)} {time.time() - t0:.0f}s", flush=True)
     return _save(rows, f"s1qwi_phi{phi:g}_{chunk}of{of}.parquet")
@@ -218,7 +307,7 @@ def s1acs(scenario: str, reps: int = 500, seed: int = 4601) -> Path:
                                                         i, TAG, 4]))
         rows.append({"rep": i, "true": tr, "b_group": g["b_group"], "p_ri_old": g["p_ri"],
                      "p_ri_matched": m["p_ri"],
-                     "verify_p_old": g["p_ri"] - float(stored.loc[i, "s1_p_ri"])})
+                     "verify_p_old": g["p_ri"] - float(stored.loc[i, "s1_p_ri"]), **_ci(m)})
         if (i + 1) % 100 == 0:
             print(f"s1acs {scenario} {i + 1}/{reps} {time.time() - t0:.0f}s", flush=True)
     return _save(rows, f"s1acs_{scenario}.parquet")
@@ -255,7 +344,7 @@ def s1h3(chunk: int = 0, of: int = 1, reps: int = 500, seed: int = 4301) -> Path
                                  np.random.default_rng([seed, 0, i, TAG, 4]))
         rows.append({"rep": i, "b_group": g["b_group"], "p_ri_old": g["p_ri"],
                      "p_ri_matched": m["p_ri"],
-                     "verify_p_old": g["p_ri"] - float(stored.loc[i, "s1_p_ri"])})
+                     "verify_p_old": g["p_ri"] - float(stored.loc[i, "s1_p_ri"]), **_ci(m)})
         if len(rows) % 50 == 0:
             print(f"s1h3 {len(rows)}/{len(todo)} {time.time() - t0:.0f}s", flush=True)
     return _save(rows, f"s1h3_{chunk}of{of}.parquet")
@@ -361,9 +450,44 @@ def summarize() -> dict:
                     "share_edge": float(g.edge.fillna(False).astype(bool).mean()),
                     "share_na": float(g.lb.isna().mean())}
     out["item1_rm"] = it1
+    # Round 2, item 2: annual H1 bound.
+    it1b: dict = {}
+    for cell in ("h1es_null_s4401_phi1", "h1es_null_s4401_phi1_pt1"):
+        fs = sorted(FIX.glob(f"mc_{cell}.rm_annual_step_wide_M*of*.csv"))
+        if not fs:
+            continue
+        rm = pd.concat([pd.read_csv(f) for f in fs]).drop_duplicates(["rep", "Mbar"])
+        for mb, g in rm.groupby("Mbar"):
+            cov = (g.lb <= 0) & (0 <= g.ub)
+            w = (g.ub - g.lb).to_numpy()
+            it1b.setdefault(cell, {})[f"{mb:g}"] = {
+                "n": len(g), "cover": _rate(cov),
+                "cover_ok_2mcse": dr.in_band(float(cov.mean()), 0.93, 1.0, 0.95, len(g)),
+                "cover_strict": bool(cov.mean() >= 0.93),
+                "median_width": float(np.nanmedian(w)), "mean_width": float(np.nanmean(w)),
+                "share_edge": float(g.edge.fillna(False).astype(bool).mean()),
+                "share_na": float(g.lb.isna().mean())}
+    out["round2_item2_h1_annual_rm"] = it1b
+    # Round 2, item 3: H2, H3 bootstrap pre-tests.
+    for part in ("h2es", "h3es"):
+        for pt in (0, 1):
+            fs = sorted(FIX.glob(f"{part}_boot_pt{pt}_*of*.parquet"))
+            if not fs:
+                continue
+            d = pd.concat([pd.read_parquet(f) for f in fs]).sort_values("rep")
+            rej = d.p_boot < 0.05
+            ver = d.filter(like="verify_b").to_numpy()
+            out.setdefault("round2_item3_acs_pretest", {}).setdefault(part, {})[f"pt{pt}"] = {
+                "reject_boot": _rate(rej), "reject_lm_chi2": _rate(d.p_lm_chi2 < 0.05),
+                "reject_wald_F_first_run": _rate(d.wald_pre_p < 0.05),
+                "size_ok_2mcse": dr.in_band(float(rej.mean()), 0.04, 0.06, 0.05, len(d))
+                if pt == 0 else None,
+                "size_strict": bool(0.04 <= rej.mean() <= 0.06) if pt == 0 else None,
+                "max_abs_verify": float(np.nanmax(np.abs(ver))) if ver.size else None}
     # The section 8 gate with the chosen variant's M-bar = 1 interval: H1 with the
     # bootstrap-calibrated pre-test (item 2), H2 and H3 with their F tests (unchanged).
     gate: dict = {}
+    gate2: dict = {}
     for cell in cells:
         fs = sorted(FIX.glob(f"mc_{cell}.rm_step_wide_M1_*of*.csv"))
         if not fs:
@@ -371,8 +495,10 @@ def summarize() -> dict:
         rm = pd.concat([pd.read_csv(f) for f in fs]).set_index("rep")
         mc = pd.read_parquet(dr.OUT / f"mc_{cell}.parquet").set_index("rep")
         p = mc.wald_pre_p
+        part = cell.split("_")[0]
+        pt = 1 if "pt1" in cell else 0
         if cell.startswith("h1es"):
-            bf = sorted(FIX.glob(f"h1es_boot_pt{1 if 'pt1' in cell else 0}_*of*.parquet"))
+            bf = sorted(FIX.glob(f"h1es_boot_pt{pt}_*of*.parquet"))
             if not bf:
                 continue
             p = pd.concat([pd.read_parquet(f) for f in bf]).set_index("rep").p_boot
@@ -380,7 +506,25 @@ def summarize() -> dict:
                for r in p.index]
         gate[cell] = {"share_descriptive": _rate(np.array(lab) == "descriptive"),
                       "pretest": "bootstrap" if cell.startswith("h1es") else "F"}
+        # Round 2: annual H1 bound; bootstrap pre-tests for H2 and H3.
+        rm2 = rm
+        if cell.startswith("h1es"):
+            fa = sorted(FIX.glob(f"mc_{cell}.rm_annual_step_wide_M*of*.csv"))
+            if not fa:
+                continue
+            ra = pd.concat([pd.read_csv(f) for f in fa])
+            rm2 = ra[np.isclose(ra.Mbar, 1.0)].set_index("rep")
+        else:
+            bf = sorted(FIX.glob(f"{part}_boot_pt{pt}_*of*.parquet"))
+            if not bf:
+                continue
+            p = pd.concat([pd.read_parquet(f) for f in bf]).set_index("rep").p_boot
+        lab = [est.pretrend_gate(float(p[r]), rm2.lb.get(r, np.nan), rm2.ub.get(r, np.nan))
+               for r in p.index]
+        gate2[cell] = {"share_descriptive": _rate(np.array(lab) == "descriptive"),
+                       "share_interval_contains_0": float(((rm2.lb <= 0) & (0 <= rm2.ub)).mean())}
     out["gate_with_choice"] = gate
+    out["gate_round2"] = gate2
     # Item 2.
     for pt in (0, 1):
         fs = sorted(FIX.glob(f"h1es_boot_pt{pt}_*of*.parquet"))
@@ -410,6 +554,17 @@ def summarize() -> dict:
             rm_ = d.p_ri_matched < 0.05
             rec = {"reject_matched": _rate(rm_), "reject_old_pool": _rate(d.p_ri_old < 0.05),
                    "max_abs_verify": float(np.max(np.abs(d.verify_p_old)))}
+            if "lo95" in d:                   # round 2, item 4: the inverted interval
+                tr = float(d.true.iloc[0]) if "true" in d else 0.0
+                c95 = (d.lo95 <= tr) & (tr <= d.hi95)
+                rec["interval"] = {
+                    "cover95": _rate(c95), "cover90": _rate((d.lo90 <= tr) & (tr <= d.hi90)),
+                    "cover95_ok_2mcse": dr.in_band(float(c95.mean()), 0.93, 0.97, 0.95, len(d)),
+                    "cover95_strict": bool(0.93 <= c95.mean() <= 0.97),
+                    "median_width95": float((d.hi95 - d.lo95).median()),
+                    "median_width90": float((d.hi90 - d.lo90).median()),
+                    "bias_b_group": float(d.b_group.mean() - tr),
+                    "mcse_bias": float(d.b_group.std(ddof=1) / np.sqrt(len(d)))}
             if sc == "null":
                 rec["size_ok_2mcse"] = dr.in_band(float(rm_.mean()), 0.04, 0.06, 0.05, len(d))
                 rec["size_strict"] = bool(0.04 <= rm_.mean() <= 0.06)
@@ -469,7 +624,13 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--mode", choices=["zero", "step", "inflate"], required=True)
     a.add_argument("--mbar", default="1")
     a.add_argument("--grid", default="wide")
-    for p in [a] + [sub.add_parser(n) for n in ("h1es", "s1qwi", "s1h3", "rate")]:
+    ra = sub.add_parser("rmannual")
+    ra.add_argument("--file", required=True)
+    ra.add_argument("--mbar", default="0.5,1,2")
+    ap_ = sub.add_parser("acspre")
+    ap_.add_argument("--part", choices=["h2es", "h3es"], required=True)
+    ap_.add_argument("--pretrend", type=float, required=True)
+    for p in [a, ra, ap_] + [sub.add_parser(n) for n in ("h1es", "s1qwi", "s1h3", "rate")]:
         p.add_argument("--chunk", type=int, default=0)
         p.add_argument("--of", type=int, default=1)
     sp = sub.choices
@@ -493,6 +654,10 @@ def main(argv: list[str] | None = None) -> None:
     if o.cmd == "rm":
         print(rm_variant(o.file, o.mode, tuple(float(x) for x in o.mbar.split(",")), o.grid,
                          o.chunk, o.of))
+    elif o.cmd == "rmannual":
+        print(rm_annual(o.file, tuple(float(x) for x in o.mbar.split(",")), o.chunk, o.of))
+    elif o.cmd == "acspre":
+        print(acs_pretest(o.part, o.pretrend, o.chunk, o.of))
     elif o.cmd == "h1es":
         print(h1es_boot(o.pretrend, o.chunk, o.of))
     elif o.cmd == "s1qwi":
