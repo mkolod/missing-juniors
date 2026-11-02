@@ -161,3 +161,27 @@ def test_honestdid_script_nests():
     for _, g in out.groupby("rep"):
         g = g.set_index("Mbar")
         assert g.loc[2.0, "lb"] <= g.loc[0.5, "lb"] and g.loc[2.0, "ub"] >= g.loc[0.5, "ub"]
+
+
+@needs_r
+def test_honestdid_step_variant_reproduces_honestdid():
+    """Variant (b) of the author decision 2026-11-01 builds the relative-magnitudes constraints
+    itself (R/p4_honestdid.R, rm_A_vec) and calls HonestDiD's C-LF routines. With no gap the per-step
+    bounds are all M-bar, and the intervals must equal HonestDiD's
+    createSensitivityResults_relativeMagnitudes exactly (correlated covariance, 2 and 3 post
+    periods, three M-bar values)."""
+    rng = np.random.default_rng(5)
+    for k, npre in ((6, 4), (8, 5)):
+        A = rng.normal(size=(k, k))
+        V = (A @ A.T / k + np.eye(k)) * 0.0004
+        rows = []
+        for rep in range(2):
+            b = np.r_[0.01 * np.arange(-npre, 0) + rng.normal(0, 0.02, npre),
+                      -0.05 + rng.normal(0, 0.02, k - npre)]
+            rows.append({"rep": rep, "n_pre": npre, **{f"b{i}": b[i] for i in range(k)},
+                         **{f"V{i}": v for i, v in enumerate(V.ravel())}})
+        es = pd.DataFrame(rows)
+        ref = est.rm_intervals(es, n_gap=0, mode="inflate")      # no insertion: HonestDiD itself
+        got = est.rm_intervals(es, n_gap=0, mode="step")
+        np.testing.assert_allclose(got[["lb", "ub"]].to_numpy(), ref[["lb", "ub"]].to_numpy(),
+                                   rtol=0, atol=1e-12)
