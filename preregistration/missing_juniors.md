@@ -4,7 +4,10 @@
 items Q1–Q17 on 2026-10-28 (appendix A): Q2 and Q3 against the proposal (H1 is a secondary,
 disclosed replication of Tucker 2026, so the confirmatory family is H2 and H3, Holm over two), the
 rest as proposed. Text that depends on an item is marked [Q#]. The freeze follows the layout check
-and the dry run (section 0.1). Numbers that the layout check or the dry run must supply are marked
+and the dry run (section 0.1). The full dry run (simulated) ran 2026-10-31/11-01; the author's
+decisions of 2026-11-01 on its five open items are written into sections 6.4, 6.5, 7, 8 and 13
+and re-checked on the same simulated draws (papers/p4_missing_juniors/analysis/dryrun/design.md
+section 8, fixed before the re-checks). Numbers that the layout check or the dry run must supply are marked
 [layout] or [dry run]. Nothing in this document was chosen after looking at
 outcomes of this paper's data; section 0.2 lists everything that has been seen, including
 published results on the same public data (Tucker 2026), which bear on how blind H1 can be (Q2).
@@ -448,9 +451,14 @@ with every H3 result, beside H2; the median gap (RIF regression at the median) i
 
 ### 6.4 Secondary designs (section 10)
 
-S1 replaces e<sub>o</sub> (E<sub>i</sub>) with a software-group indicator, with placebo groups of
-three occupations (industries) drawn from those with 2019 junior employment above the software
-group's median member [layout], and randomisation inference over them. S2 is H1 on J2J with ages
+S1 replaces e<sub>o</sub> (E<sub>i</sub>) with a software-group indicator, with placebo groups
+drawn from a **size-matched pool**: for each member of the software group, the 20 occupations
+(industries) outside the group nearest to it in log 2019 junior employment (junior hires, QWI);
+each placebo group takes one unit from each member's pool, no unit twice [layout] (author decision
+2026-11-01, before the freeze, replacing "2019 junior employment above the software group's median
+member", whose randomisation test was over-sized in the dry run), and randomisation inference over
+them. If the dry-run size check of the matched test fails for a source, S1 from that source is
+reported as descriptive (author decision 2026-11-01, fixed before the re-check). S2 is H1 on J2J with ages
 25–34 against 35–54 and sector exposure.
 
 ### 6.5 Threats common to all designs
@@ -461,7 +469,13 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   2005Q1–2019Q4 QWI (pre-period only; per industry, OLS of the national junior–senior log hires gap
   on the yield with calendar-quarter dummies and no trend (author decision 2026-10-29, before the freeze)), interacted with Post, added to H1 (and the occupation analogue
   for H2 via 2019 industry mix); bootstrapped as a generated regressor. Tucker attributes up to a
-  quarter of the decline to monetary shocks.
+  quarter of the decline to monetary shocks. The dry run found the two-step estimate biased (about
+  −⅓Δ; bootstrap coverage 0.78–0.79). The pairs bootstrap and step 1 are investigated and a fix
+  is re-checked against the original criterion before the freeze (protocol in
+  papers/p4_missing_juniors/analysis/dryrun/design.md section 8.3); **if no fix passes, this
+  robustness check is descriptive**: the estimate with and without the control is shown, its
+  interval labelled as failing the dry-run check, no label (author decision 2026-11-01, before the
+  freeze). [result of the re-check: section 13]
 - **Remote work.** Lambert and Schindler find the AI coefficient attenuates when teleworkability
   enters jointly (Spearman 0.77 between the two). Robustness [Q10]: Dingel–Neiman teleworkability ×
   Post × J added; reported in the main table beside the headline.
@@ -487,6 +501,10 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   occupations (H2, H3), 999 draws, reported beside the cluster-robust one. The statistic is the
   one-step score estimate from one restricted fit (β = 0), exact under the sharp null; the S1
   placebo-group test uses the same statistic (author decision 2026-10-29, before the freeze).
+  For H1 the cluster-robust test is the test of record; the randomisation p-value is reported
+  beside it with its size measured in the dry run (0.035 at φ = 1, 0.005 at φ = 3, so
+  conservative), and this is disclosed with every H1 result (author decision 2026-11-01, before the
+  freeze).
 - **S2:** about 20 sector clusters: wild cluster restricted bootstrap with Webb weights (ES "Few
   clusters"), in its PPML form, the restricted wild score bootstrap (Kline–Santos 2012) (author decision 2026-10-29, before the freeze).
 - **Confirmatory family:** H2, H3 (Q3). **Holm** over the two raw p-values (different estimators
@@ -504,6 +522,25 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   M̄ = 1 primary, 0.5 and 2 reported (ES "Differential pre-trends"). The excluded years enter the
   bound as unobserved periods (ACS 2020–2022, QWI 2020Q1–2022Q4), so it scales with elapsed time:
   2019 to 2023 is four steps, not one (author decision 2026-10-29, before the freeze).
+  **How the gap enters (author decision 2026-11-01, before the freeze).** The dry run's
+  implementation (inserted periods with inflated variance) left the bound unbounded within the grid.
+  Two variants are compared on the same simulated draws: (a) the inserted periods without variance
+  inflation (coefficient 0, variance 0, so only the relative-magnitudes restriction bounds the trend
+  in the gap), and (b) no inserted periods, one 2019→2023 step with M̄ scaled by the elapsed steps
+  (ACS 4, QWI 13 quarters). **Choice rule, fixed before the comparison:** a variant keeps coverage
+  if its M̄ = 1 interval covers the truth in at least 93% of replications in each of the six dry-run
+  event-study cells (H1, H2, H3 × no trend, planted trend; 2-MCSE rule); if both keep coverage, the
+  one with the smaller median M̄ = 1 width in more of the six cells is used (a 3–3 tie broken by the
+  geometric mean of the width ratios); if only one keeps coverage, that one; if neither, the choice
+  returns to the author. The grid of the interval is HonestDiD's default (±20 sd of the target)
+  widened to span the identified set (design.md section 8.1), the same for both. [chosen variant:
+  section 13]
+- **H1's joint pre-trend test is bootstrap-calibrated** (author decision 2026-11-01, before the
+  freeze; as Paper 6's decision B): the restricted wild score bootstrap (Kline–Santos, Webb
+  weights, 999 draws; the PPML form of the restricted wild cluster bootstrap, as for S2) of the
+  16 pre-period coefficients, statistic the score form of the cluster-robust Wald test, in place
+  of the asymptotic F test, which rejected in 49% of dry-run replications without a pre-trend.
+  H2 and H3 keep the F test.
 - **Gate, fixed now (as Paper 3 §9 and Paper 2 §8):** if the joint pre-trend test has raw p < 0.05
   and the M̄ = 1 interval includes zero, that H is worded as descriptive, not causal. The numbers are
   identical in both branches; only the wording changes; both are shown.
@@ -641,6 +678,15 @@ Carlo standard errors (at the nominal rate) outside it, as for Paper 6; no extra
    exactly.
 7. **Shape check.** The full pipeline once on synthetic values with the real files' shapes, codes
    and missingness.
+
+**Dry-run re-checks (author decisions 2026-11-01, before the freeze).** After the full dry run
+(papers/p4_missing_juniors/analysis/dryrun/RESULTS.md), on the same simulated draws, with the
+criteria above and the rules of design.md section 8 fixed before any re-check: (1) the
+Rambachan–Roth gap variants of section 8 and the choice rule; (2) the size of the bootstrap-
+calibrated H1 pre-test (4–6%, 2-MCSE rule); (3) check 4 again after investigating the pairs
+bootstrap and step 1 (fallback: robustness 9 descriptive); (4) the size of the S1 test with the
+size-matched pool (4–6%, 2-MCSE rule; fallback: S1 descriptive); (5) H1's randomisation test
+accepted and disclosed, no re-check. [results: added after the re-checks]
 
 **Tests to build** (CLAUDE.md): tests/estimators/test_p4_ppml_ddd.py (known β<sub>1</sub>,
 β<sub>2</sub> with three-way fixed effects), test_p4_wage_gap.py (β<sub>3</sub> with CR3),
