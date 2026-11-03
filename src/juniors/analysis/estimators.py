@@ -56,15 +56,18 @@ def ppml(df: pd.DataFrame, y: str, x: list[str], fe: list[str], cluster: str,
 
 
 def ppml_restricted(df: pd.DataFrame, y: str, fe: list[str], offset: str | None = None,
-                    fixef_tol: float = 1e-8) -> tuple[np.ndarray, np.ndarray]:
+                    fixef_tol: float = 1e-8, x: list[str] | None = None
+                    ) -> tuple[np.ndarray, np.ndarray]:
     """Restricted fit (beta = 0, or the offset b0 x for test inversion): Poisson ML of the fixed
-    effects alone (pyfixest `y ~ 1 | fe`). Returns the positions (in df) of the observations kept
-    after pyfixest drops missing outcomes, singletons and separated observations, and their fitted
-    means mu0."""
+    effects alone (pyfixest `y ~ 1 | fe`), or of the fixed effects and the regressors `x` that
+    the null leaves free (`y ~ x | fe`; the pre-trend score test, `score_wild_wald`). Returns the
+    positions (in df) of the observations kept after pyfixest drops missing outcomes, singletons
+    and separated observations, and their fitted means mu0."""
     import pyfixest as pf
     d = df.assign(_pos=np.arange(len(df)))
     d = d[d[y].notna()]
-    m = pf.fepois(f"{y} ~ 1 | {' + '.join(fe)}", data=d, offset=offset, fixef_tol=fixef_tol,
+    rhs = " + ".join(x) if x else "1"
+    m = pf.fepois(f"{y} ~ {rhs} | {' + '.join(fe)}", data=d, offset=offset, fixef_tol=fixef_tol,
                   iwls_tol=1e-10)
     pos = m._data["_pos"].to_numpy()
     return pos, np.asarray(m._Y_hat_response, float).ravel()
@@ -172,6 +175,147 @@ def score_wild_bootstrap(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray
     ts = (W @ S) / np.sqrt((W * W) @ (S * S))
     return {"t_score": float(t), "p_wild": float(np.mean(np.abs(ts) >= abs(t) - 1e-15)),
             "G": G}
+
+
+def score_wild_wald(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray, B: int,
+                    rng: np.random.Generator, weights: str = "webb") -> dict:
+    """Bootstrap-calibrated joint pre-trend test for PPML (author decision 2026-11-01 on the QWI
+    pre-test, as Paper 6's decision B): the restricted wild score bootstrap of
+    `score_wild_bootstrap` (Kline and Santos 2012) for the joint null that k coefficients are 0.
+
+    x_tilde (n x k) are the k tested regressors partialled, under weights mu0, on everything the
+    null leaves free (fixed effects and the untested regressors) at the restricted fit; r = y - mu0.
+    Cluster scores S_g = sum over g of x_tilde r (k-vectors), S = sum_g S_g. Statistic (the score
+    form of the cluster-robust Wald test, asymptotically equal to it under the null):
+    LM = S' (sum_g S_g S_g')^-1 S. Draws: S* = sum_g w_g S_g, LM* = S*' (sum_g w_g^2 S_g S_g')^-1 S*
+    with Webb six-point (or Rademacher) weights; p = mean(LM* >= LM). Also returns the asymptotic
+    chi2(k) p of LM."""
+    from scipy import stats as _st
+    x_tilde = np.asarray(x_tilde, float).reshape(len(r), -1)
+    G = int(cluster.max()) + 1
+    k = x_tilde.shape[1]
+    Sg = np.column_stack([np.bincount(cluster, weights=x_tilde[:, j] * r, minlength=G)
+                          for j in range(k)])
+    S = Sg.sum(axis=0)
+    lm = float(S @ np.linalg.pinv(Sg.T @ Sg) @ S)
+    pts = WEBB if weights == "webb" else np.array([-1.0, 1.0])
+    W = pts[rng.integers(0, len(pts), (B, G))]
+    Ss = W @ Sg                                                    # B x k
+    outer = (Sg[:, :, None] * Sg[:, None, :]).reshape(G, k * k)
+    Om = ((W * W) @ outer).reshape(B, k, k)
+    lms = np.einsum("bi,bi->b", Ss, np.linalg.solve(Om, Ss[:, :, None])[:, :, 0])
+    return {"lm": lm, "p_boot": float(np.mean(lms >= lm * (1 - 1e-12))),
+            "p_chi2": float(_st.chi2.sf(lm, k)), "k": k, "G": G}
+
+
+def partial_out_on(X: np.ndarray, Z: np.ndarray, codes: list[np.ndarray], w: np.ndarray
+                   ) -> np.ndarray:
+    """Weighted residuals of the columns of X on the fixed effects `codes` and the columns of Z
+    (Frisch-Waugh: both demeaned, then X on Z by weighted least squares)."""
+    X = np.asarray(X, float).reshape(len(w), -1)
+    Z = np.asarray(Z, float).reshape(len(w), -1)
+    D = partial_out(np.column_stack([X, Z]), codes, w)
+    Xd, Zd = D[:, :X.shape[1]], D[:, X.shape[1]:]
+    if Zd.shape[1] == 0:
+        return Xd
+    sw = np.sqrt(w)[:, None]
+    coef = np.linalg.lstsq(Zd * sw, Xd * sw, rcond=None)[0]
+    return Xd - Zd @ coef
+
+
+def matched_pools(size: np.ndarray, group: np.ndarray, m: int = 20) -> list[np.ndarray]:
+    """S1 size-matched placebo pools (author decision 2026-11-01): for each member of the group,
+    the m units outside the group closest to it in log size (2019 junior employment, ACS; 2019
+    junior hires, QWI); ties broken by unit index."""
+    ls = np.log(np.asarray(size, float))
+    out = []
+    others = np.setdiff1d(np.arange(len(size)), group)
+    for j in group:
+        dist = np.abs(ls[others] - ls[j])
+        out.append(others[np.lexsort((others, dist))[:m]])
+    return out
+
+
+def ri_group_matched(s: np.ndarray, h: np.ndarray, group: np.ndarray, pools: list[np.ndarray],
+                     B: int, rng: np.random.Generator) -> dict:
+    """S1 with a size-matched placebo pool (author decision 2026-11-01): each placebo group takes
+    one unit from each member's matched pool (`matched_pools`), drawn uniformly, redrawn if a unit
+    repeats; same one-step group statistic and p-value convention as `ri_group`."""
+    k = len(group)
+    bG = float(s[group].sum() / h[group].sum())
+    P = np.array([len(p) for p in pools])
+    g = np.column_stack([pools[j][rng.integers(0, P[j], B)] for j in range(k)])
+    for _ in range(1000):
+        bad = np.flatnonzero(np.array([len(set(row)) < k for row in g]))
+        if not len(bad):
+            break
+        g[bad] = np.column_stack([pools[j][rng.integers(0, P[j], len(bad))] for j in range(k)])
+    bp = s[g].sum(axis=1) / h[g].sum(axis=1)
+    return {"b_group": bG, "p_ri": float((1 + np.sum(np.abs(bp) >= abs(bG) - 1e-15)) / (B + 1)),
+            "placebo": bp}
+
+
+def ri_group_interval(b_group: float, placebo: np.ndarray, alpha: float = 0.05) -> tuple:
+    """S1 interval by inverting the (matched) placebo-group test (author decision 2026-11-02):
+    the sharp null beta_G = b0 is tested with the shifted statistic b_G - b0 against the placebo
+    statistics, which contain no group unit and so do not move with b0 (exact for the linear H3
+    model; for PPML the restricted fit's response to the offset is ignored, a first-order
+    reading, checked by the dry run's coverage). b0 is kept when p = (1 + #{|b_p| >= |b_G - b0|})
+    / (B + 1) > alpha, i.e. |b_G - b0| <= the (floor(alpha (B + 1)))-th largest |b_p|.
+    Returns (lo, hi)."""
+    a = np.sort(np.abs(np.asarray(placebo, float)))[::-1]
+    k = int(np.floor(alpha * (len(a) + 1)))         # need #{|b_p| >= t} >= k
+    if k < 1:
+        return (-np.inf, np.inf)
+    c = float(a[k - 1])
+    return (b_group - c, b_group + c)
+
+
+def annualize_qwi_es(es: pd.DataFrame, n_pre_q: int = 16, post_q: tuple = (4, 4, 3)
+                     ) -> pd.DataFrame:
+    """H1 event study on annual averages (author decision 2026-11-02): the quarterly
+    coefficients (16 pre quarters 2015Q1-2018Q4, then 11 post quarters 2023Q1-2025Q3) become
+    yearly means b_A = A b with covariance A V A' (4 pre years, 3 post years). Columns l0.. carry
+    the target weights (quarters per post year / 11), so the target stays the average of the 11
+    quarterly post coefficients. n_gap = 3 (2020-2022)."""
+    k = n_pre_q + sum(post_q)
+    rows = [np.r_[np.zeros(4 * j), np.full(4, 0.25), np.zeros(k - 4 * j - 4)]
+            for j in range(n_pre_q // 4)]
+    start = n_pre_q
+    for nq in post_q:
+        r = np.zeros(k)
+        r[start:start + nq] = 1.0 / nq
+        rows.append(r)
+        start += nq
+    A = np.array(rows)
+    m = A.shape[0]
+    out = []
+    for _, row in es.iterrows():
+        b = row[[f"b{i}" for i in range(k)]].to_numpy(float)
+        V = row[[f"V{i}" for i in range(k * k)]].to_numpy(float).reshape(k, k)
+        bA, VA = A @ b, A @ V @ A.T
+        rec = {"rep": int(row["rep"]), "n_pre": n_pre_q // 4, "n_gap": 3,
+               **{f"b{i}": bA[i] for i in range(m)},
+               **{f"V{i}": v for i, v in enumerate(VA.ravel())},
+               **{f"l{i}": nq / sum(post_q) for i, nq in enumerate(post_q)}}
+        out.append(rec)
+    return pd.DataFrame(out)
+
+
+def wls_pretest_scores(model: NestedFEWLS, y: np.ndarray, m_pre: int) -> tuple:
+    """Pieces of the bootstrap-calibrated joint pre-trend test for the H3 WLS event study
+    (author decision 2026-11-02, as H1's PPML version): `model` has the m_pre pre-period columns
+    first, then the post columns and the controls; the null sets the pre coefficients to 0.
+    Returns (x_tilde, r_w): the pre columns partialled (under w) on the nested effects and every
+    other column, and w times the restricted residual, so that score_wild_wald(x_tilde, r_w, ...)
+    is the WLS score test (Kline-Santos)."""
+    w = model.w
+    yt = partial_out(y, model.nested, w)[:, 0]
+    r = yt - model.restricted_fitted(yt)
+    Zp = model.WZ[:, :m_pre] / w[:, None]
+    if model.WZr.shape[1]:
+        Zp = Zp - (model.WZr / w[:, None]) @ (model.Arinv @ (model.WZr.T @ Zp))
+    return Zp, w * r
 
 
 # ============================================================================ H3 WLS with CV3
@@ -379,31 +523,104 @@ def pretrend_gate(wald_p: float, rm_lb: float, rm_ub: float) -> str:
 # ============================================================================ generated regressor
 
 
-def rate_sensitivity(cells: pd.DataFrame, y: np.ndarray, window: list[int]) -> np.ndarray:
+def rate_sensitivity(cells: pd.DataFrame, y: np.ndarray, window: list[int],
+                     return_se: bool = False):
     """Step 1 of robustness 9 (section 6.5): for each industry, OLS of the national junior-senior
     log hires gap g_{i,t} = ln H_{i,J,t} - ln H_{i,S,t} on the 2-year yield with calendar-quarter
     dummies, over `window` (2005Q1-2019Q4). Returns rho_hat by industry (log points per pp).
     The specification (no trend; quarter dummies because QWI is unadjusted) is this module's
-    reading of section 6.5 and is listed in the design note for the author."""
+    reading of section 6.5 and is listed in the design note for the author. With `return_se`,
+    also the squared CR1 standard error of each rho_hat clustered by calendar year (the
+    unabsorbed shocks are annual), used by `calibrate_rho`."""
     d = cells.assign(y=y)
     d = d[d.t.isin(window)]
     g = d.pivot_table(index=["unit", "t"], columns="age", values="y", aggfunc="sum")
     g = np.log(g[1]) - np.log(g[0])
     meta = d[d.age == 1].set_index(["unit", "t"])[["y2", "q"]]
     gd = pd.DataFrame({"g": g}).join(meta).reset_index()
+    gd["yr"] = gd.t // 4
     rho = np.full(int(cells.unit.max()) + 1, np.nan)
+    se2 = np.full_like(rho, np.nan)
     for u, s in gd.groupby("unit"):
         s = s[np.isfinite(s.g)]
         X = np.column_stack([s.y2, *(s.q == k for k in range(4))]).astype(float)
-        coef = np.linalg.lstsq(X, s.g.to_numpy(), rcond=None)[0]
+        gv = s.g.to_numpy()
+        coef = np.linalg.lstsq(X, gv, rcond=None)[0]
         rho[u] = coef[0]
-    return rho
+        if return_se:
+            e = gv - X @ coef
+            A = np.linalg.pinv(X.T @ X)
+            yr = s.yr.to_numpy()
+            _, gi = np.unique(yr, return_inverse=True)
+            G = int(gi.max()) + 1
+            sc = np.column_stack([np.bincount(gi, weights=X[:, j] * e, minlength=G)
+                                  for j in range(X.shape[1])])
+            n, k = X.shape
+            V = A @ (sc.T @ sc) @ A * G / (G - 1) * (n - 1) / (n - k)
+            se2[u] = V[0, 0]
+    return (rho, se2) if return_se else rho
+
+
+def calibrate_rho(rho: np.ndarray, se2: np.ndarray, E: np.ndarray) -> np.ndarray:
+    """Regression calibration of the step-1 sensitivities (check 4 fix candidate F2, author
+    decision 2026-11-01 item 3): rho_hat = rho + e with e the step-1 estimation error, so rho_hat
+    used as a regressor is attenuated and leaves part of the rate effect correlated with E in
+    beta_1. Replaced by E[rho | rho_hat, E] under a normal linear model: rho = a + b E + v,
+    rho_tilde = a + b E + lambda_u (rho_hat - a - b E), lambda_u = s_v^2 / (s_v^2 + se_u^2), with
+    a, b from OLS of rho_hat on E across units, s_v^2 = residual variance - mean se_u^2 (floored
+    at 0) and se_u^2 the step-1 squared standard errors."""
+    ok = np.isfinite(rho) & np.isfinite(se2)
+    X = np.column_stack([np.ones(ok.sum()), E[ok]])
+    ab = np.linalg.lstsq(X, rho[ok], rcond=None)[0]
+    fit = ab[0] + ab[1] * E
+    res = rho[ok] - fit[ok]
+    s_v2 = max(float(res @ res) / (ok.sum() - 2) - float(np.mean(se2[ok])), 0.0)
+    lam = s_v2 / (s_v2 + se2)
+    return fit + lam * (rho - fit)
+
+
+def calibrate_rho_split(rho: np.ndarray, rho_a: np.ndarray, rho_b: np.ndarray, E: np.ndarray
+                        ) -> np.ndarray:
+    """Regression calibration with a common reliability from split halves (check 4 candidate
+    F3, defined 2026-11-02 from the screening diagnosis, design.md 8.3): rho_hat (all years),
+    rho_a, rho_b (step 1 on the odd and on the even calendar years of the window, whose estimation
+    errors are independent when the unabsorbed shocks are independent across years). With e, e_a,
+    e_b the residuals of rho_hat, rho_a, rho_b on (1, E) across units: signal variance
+    s_v^2 = mean(e_a e_b) (floored at 0), lambda = min(s_v^2 / (sum e^2 / (n - 2)), 1),
+    rho_tilde = fit + lambda (rho_hat - fit), fit the projection of rho_hat on (1, E). Unlike F2
+    it needs no step-1 standard errors."""
+    ok = np.isfinite(rho) & np.isfinite(rho_a) & np.isfinite(rho_b)
+    X = np.column_stack([np.ones(ok.sum()), E[ok]])
+
+    def res(v):
+        return v[ok] - X @ np.linalg.lstsq(X, v[ok], rcond=None)[0]
+    ab = np.linalg.lstsq(X, rho[ok], rcond=None)[0]
+    fit = ab[0] + ab[1] * E
+    e = res(rho)
+    s_v2 = max(float(np.mean(res(rho_a) * res(rho_b))), 0.0)
+    lam = min(s_v2 / (float(e @ e) / (ok.sum() - 2)), 1.0)
+    return fit + lam * (rho - fit)
 
 
 def two_step_fit(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
-                 est_window: list[int], fe: list[str], cluster: str = "unit") -> dict:
-    """Both steps on one sample: rho_hat from step 1, then H1 with rho_hat x Post x J added."""
-    rho = rate_sensitivity(cells, y, rate_window)
+                 est_window: list[int], fe: list[str], cluster: str = "unit",
+                 calibrate: bool | str = False) -> dict:
+    """Both steps on one sample: rho_hat from step 1, then H1 with rho_hat x Post x J added.
+    `calibrate` True or "se": the regression-calibrated rho_tilde of `calibrate_rho` (check 4
+    candidate F2); "split": `calibrate_rho_split` (candidate F3)."""
+    if calibrate in (True, "se"):
+        rho, se2 = rate_sensitivity(cells, y, rate_window, return_se=True)
+        E_u = cells.groupby("unit").E.first().reindex(np.arange(len(rho))).to_numpy()
+        rho = calibrate_rho(rho, se2, E_u)
+    elif calibrate == "split":
+        rho = rate_sensitivity(cells, y, rate_window)
+        odd = [t for t in rate_window if (t // 4) % 2 == 1]
+        even = [t for t in rate_window if (t // 4) % 2 == 0]
+        E_u = cells.groupby("unit").E.first().reindex(np.arange(len(rho))).to_numpy()
+        rho = calibrate_rho_split(rho, rate_sensitivity(cells, y, odd),
+                                  rate_sensitivity(cells, y, even), E_u)
+    else:
+        rho = rate_sensitivity(cells, y, rate_window)
     d = cells[cells.t.isin(est_window)].copy()
     d["y"] = y[cells.t.isin(est_window).to_numpy()]
     d["rho_x"] = rho[d.unit.to_numpy()] * d.jpost
@@ -414,26 +631,32 @@ def two_step_fit(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
 
 def two_step_bootstrap(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int],
                        est_window: list[int], fe_builder, B: int,
-                       rng: np.random.Generator) -> dict:
+                       rng: np.random.Generator | None, calibrate: bool | str = False,
+                       picks: list[np.ndarray] | None = None) -> dict:
     """Pairs cluster bootstrap of the two-step estimator (ES 'Generated regressors'): industries
     are resampled with replacement and both steps are refitted on each resample, so the step-1
     estimation error travels with its industry. `fe_builder(d)` adds fixed-effect codes for the
     relabelled industries (a duplicated industry is a new unit). Returns the bootstrap draws of
-    beta_1 and the normal-approximation and percentile 95% and 90% intervals."""
+    beta_1 and the normal-approximation and percentile 95% and 90% intervals. `calibrate` uses
+    the regression-calibrated step 1 in the full fit and in every resample; `picks` supplies the
+    B resampled industry lists (the same draws as another bootstrap) instead of drawing them.
+    Also returns the bootstrap bias estimate mean(draws) - beta and the bias-corrected interval
+    (check 4 fix candidate F1)."""
     c0 = fe_builder(cells.copy())
-    full = two_step_fit(c0, y, rate_window, est_window, fe_cols_of(c0))
+    full = two_step_fit(c0, y, rate_window, est_window, fe_cols_of(c0), calibrate=calibrate)
     units = np.sort(cells.unit.unique())
     by_unit = {u: np.flatnonzero(cells.unit.to_numpy() == u) for u in units}
     draws = []
-    for _ in range(B):
-        pick = rng.choice(units, len(units), replace=True)
+    for bi in range(B):
+        pick = picks[bi] if picks is not None else rng.choice(units, len(units), replace=True)
         idx = np.concatenate([by_unit[u] for u in pick])
         newu = np.repeat(np.arange(len(pick)), [len(by_unit[u]) for u in pick])
         d = cells.iloc[idx].reset_index(drop=True)
         d["unit"] = newu
         d = fe_builder(d)
         try:
-            r = two_step_fit(d, y[idx], rate_window, est_window, fe_cols_of(d))
+            r = two_step_fit(d, y[idx], rate_window, est_window, fe_cols_of(d),
+                             calibrate=calibrate)
             draws.append(r["beta"])
         except Exception:  # noqa: BLE001 - any failed resample fit is recorded as missing (B_ok)
             draws.append(np.nan)
@@ -444,7 +667,10 @@ def two_step_bootstrap(cells: pd.DataFrame, y: np.ndarray, rate_window: list[int
     return {"beta": b, "se_crv1": full["se"], "se_boot": se, "B_ok": len(ok),
             "lo95": b - Z95 * se, "hi95": b + Z95 * se, "lo90": b - Z90 * se, "hi90": b + Z90 * se,
             "lo95_pct": float(2 * b - np.quantile(ok, 0.975)),
-            "hi95_pct": float(2 * b - np.quantile(ok, 0.025)), "draws": draws}
+            "hi95_pct": float(2 * b - np.quantile(ok, 0.025)), "draws": draws,
+            "boot_bias": float(np.mean(ok) - b),
+            "lo95_bc": float(2 * b - np.mean(ok)) - Z95 * se,
+            "hi95_bc": float(2 * b - np.mean(ok)) + Z95 * se}
 
 
 def fe_cols_of(d: pd.DataFrame) -> list[str]:
@@ -702,12 +928,18 @@ def bin_columns(df: pd.DataFrame, bins: np.ndarray, unit_col: str, jpost: str = 
 
 
 def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None,
-                 n_gap: int | None = None) -> pd.DataFrame:
+                 n_gap: int | None = None, mode: str = "inflate", grid: str = "default"
+                 ) -> pd.DataFrame:
     """Rambachan-Roth relative-magnitudes 95% intervals for the average post-period effect
     (section 8), by R HonestDiD (R/p4_honestdid.R), for every row of `es` (columns rep, n_pre,
     b0.., V0.., as p4_dryrun writes them). `n_gap` unobserved periods (the excluded years) sit
     between the reference and the first observed post period, so the bound scales with elapsed
-    time (author decision 2026-10-29); default: the frame's n_gap column, else 0."""
+    time (author decision 2026-10-29); default: the frame's n_gap column, else 0. `mode` is how
+    the gap enters (R/p4_honestdid.R): "inflate" (the first dry run: inserted periods with 1e4x
+    variance), "zero" (variant (a) of the author decision 2026-11-01: inserted periods without
+    the variance inflation, free nuisance) or "step" (variant (b): no inserted periods, the first
+    post step bounded by M-bar x (n_gap + 1)). `grid` "default" is HonestDiD's +-20 sd of the
+    target; "wide" adds the span of the relative-magnitudes identified set (R script)."""
     import subprocess
     import tempfile
     from pathlib import Path
@@ -719,7 +951,7 @@ def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None,
         subprocess.run(["Rscript", str(root / "R" / "p4_honestdid.R"), str(inp), str(out),
                         str(int(es.n_pre.iloc[0])), ",".join(str(m) for m in mbar),
                         str(int(n_gap if n_gap is not None else
-                                es.n_gap.iloc[0] if "n_gap" in es else 0))],
+                                es.n_gap.iloc[0] if "n_gap" in es else 0)), mode, grid],
                        cwd=root, check=True, capture_output=True)
         return pd.read_csv(out)
 
