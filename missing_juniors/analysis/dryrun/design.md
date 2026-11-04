@@ -1,4 +1,4 @@
-# Paper 4 dry run: design note (build and timing only)
+# Paper 4 dry run: design note (build and timing; full run 2026-10-31/11-01, results in RESULTS.md)
 
 **Author decisions 2026-10-29 on PR #98 (before the freeze and before any dry-run replication):**
 (1) the QWI event-study reference is the four quarters of 2019; (2) the Rambachan–Roth bound
@@ -264,3 +264,258 @@ Cores chosen by the author (6 workers, one per core, `taskset`); before each job
 checks in code that at least 3 cores stay idle machine-wide and MemAvailable is at least 40 GB,
 and a watchdog stops the job if MemAvailable falls below 40 GB; single-threaded BLAS and numba;
 tmux; logs in `~/ai-labor-program/logs/`.
+
+## 8. Author decisions 2026-11-01 on the dry run: re-check design (fixed before any re-check run)
+
+The author decided the five open items of the dry run on 2026-11-01 (PR #124, last comment).
+This section fixes how each is implemented and re-checked, and every pass/fail rule, **before any
+re-check is run**. Simulated data only; Paper 4 is not frozen. The criteria are the original plan's
+(section 3 above, decision 4's 2-MCSE rule, the strict reading beside) or the author's; none is
+changed after a result. Code: `src/ailabor/analysis/p4_fix.py` (re-checks), the new estimators
+in `p4_estimators.py` (`score_wild_wald`, `partial_out_on`, `matched_pools`, `ri_group_matched`,
+`calibrate_rho`, `rate_sensitivity(return_se=True)`, `two_step_bootstrap(calibrate, picks)`), the
+`mode` and `grid` arguments of `R/p4_honestdid.R`; tests `tests/estimators/test_p4_fixes.py` and
+the HonestDiD cross-check in `tests/crosscheck/test_p4_fixest.py`.
+
+**Same draws.** Item 1 reads the stored event-study coefficients and covariances of check 3
+(`mc_*es*.es.parquet`). Items 2-4 replay the first run's random streams (same `default_rng` key,
+the same calls in the same order: the outcome draw, then the randomisation draws), so replication
+r has the identical simulated outcome; every replayed job checks that it reproduces a stored
+first-run number (`verify_*`, expected 0). New random numbers (bootstrap weights, matched placebo
+groups) come from separate streams keyed by replication with the suffix 20261101.
+
+### 8.1 Item 1: Rambachan-Roth across the 2020-2022 gap
+
+Variants (author decision): **(a) "zero"**: the excluded periods stay inserted (ACS 3, QWI 12)
+but without the variance inflation: coefficient 0 and variance 0, so HonestDiD's free post-period
+nuisance parameters absorb them and the trend in each gap period is bounded only by the
+relative-magnitudes restriction. **(b) "step"**: no inserted periods; the step from the reference
+to the first observed post period is one step bounded by M̄ × (n_gap + 1) (ACS 4, QWI 13
+elapsed quarters), every later post step by M̄; the constraint matrix is HonestDiD's with a
+per-step bound, passed to HonestDiD's own C-LF routine (reproduces HonestDiD exactly with no gap;
+cross-check).
+
+**Grid (found before the comparison, on synthetic event studies, not on the dry-run draws).** In a
+probe with a planted linear trend of 0.045 a year and coefficient sd 0.01 (ACS shape), both
+variants and the first run's treatment reach the edge of HonestDiD's default grid, ±20 sd of the
+target centred on 0: the relative-magnitudes identified set with the gap spans about
+avg(β<sub>post</sub>) ± M̄ × (n_gap + (n<sub>post</sub> + 1)/2) × (largest pre step), wider
+than that grid. Without a pre-trend, (a) and (b) are bounded and the first run's inflated
+treatment is not. So the first run's edge hits had two causes: the inflation (no pre-trend) and
+the grid (pre-trend). **Fixed now, for both variants and for the real run:** the grid is the union
+of HonestDiD's default grid and centre ± (max M̄ × K × (largest |pre step| + 3 × the largest sd of
+a pre step) + 20 sd of the target), with centre the average observed post coefficient and
+K = n_gap + (n<sub>post</sub> + 1)/2, 1000 points (`grid = "wide"`). It contains the default grid,
+so it can only widen a reported interval. Edge hits are still counted.
+
+**Draws.** The six check-3 cells: H1 (200 replications) and H2, H3 (500) × λ ∈ {0, 1}. Both
+variants at M̄ = 1 (the primary value). M̄ = 0.5 and 2 are then computed for the chosen variant
+only and reported.
+
+**Choice rule (fixed now; author decision: coverage kept, then the tighter bound).**
+1. *Coverage kept:* a variant keeps coverage if in **each** of the six cells its M̄ = 1 interval
+   covers the true average post effect (0) in at least 93% of replications (check 3's criterion),
+   read with decision 4's 2-MCSE rule at the nominal 95% (missed only below 0.899 at 200
+   replications, 0.910 at 500); the strict reading is reported beside.
+2. *Then the tighter bound:* if both keep coverage, the variant with the smaller median M̄ = 1
+   interval width in more of the six cells is chosen; a 3-3 tie is broken by the geometric mean
+   over the six cells of the ratio of the two median widths. If only one keeps coverage, it is
+   chosen. If neither does, nothing is chosen and the item returns to the author.
+3. Reported beside, not part of the rule: coverage, mean width and edge share of both variants,
+   and the first run's treatment ("inflate") on the same wide grid for the λ = 0 cells. If the
+   chosen variant still reaches the wide grid's edge in more than half of the replications of a
+   cell, that is reported (it does not change the choice).
+
+Compute (probe on core 5, synthetic, M̄ = 1): (a) H1 52 s and ACS 4.3 s a replication, (b) 26 s
+and 3.2 s. The comparison is 400 × 78 + 2000 × 7.5 s ≈ 12.8 core-hours, about 2.8 h wall on 5
+cores; the chosen variant's M̄ = 0.5 and 2 then 9.4 (b) or 16.4 (a) core-hours, 1.9 or 3.3 h.
+
+### 8.2 Item 2: bootstrap-calibrated QWI pre-test
+
+The author chose "a bootstrap-calibrated Wald (Paper 6's decision B)". Paper 6's decision B
+(2026-10-28) fixes the calibration but has no code yet: its re-run waits for Paper 6's layout check
+and uses the restricted wild cluster bootstrap of its decision A, an OLS method. The PPML analogue
+of that bootstrap in Paper 4 is the restricted wild score bootstrap already accepted for S2
+(2026-10-29, `score_wild_bootstrap`); it is extended here to the joint null of the 16 pre-period
+coefficients (`score_wild_wald`; with one restriction it is identical to S2's, tested).
+
+- Restricted model: the H1 event study with the 16 pre coefficients set to 0 (fixed effects and
+  the 11 post dummies free), PPML. Pre regressors partialled on everything free under weights
+  μ<sub>0</sub>; industry score sums S<sub>g</sub>; statistic LM = S′(Σ S<sub>g</sub>S<sub>g</sub>′)⁻¹S
+  (the score form of the cluster-robust Wald test); Webb weights, 999 draws; p = share of LM* ≥ LM.
+- It replaces the asymptotic F(16, G − 1) Wald test in H1's gate (section 8 of the
+  preregistration). H2 and H3 keep their Wald tests (the decision covers the QWI pre-test).
+- Re-check on the first run's h1es draws (seed 4401, φ 1), replayed: λ = 0 (size) and λ = 1
+  (rejection under the planted trend, reported), 200 replications each.
+- **Criterion:** size at λ = 0 in the plan's size band 4-6%, read with the 2-MCSE rule
+  ([0.009, 0.091] at 200 replications). The author fixed no fallback; a failure is reported and
+  returns to the author.
+
+### 8.3 Item 3: check 4 (rate sensitivity)
+
+The first run's numbers already show where the failure is: the bootstrap SE matches the Monte
+Carlo sd (0.0146 against 0.0153 at β = 0; 0.0148 against 0.0165 at −Δ), and the estimate is biased
+by about −⅓Δ, against −Δ without the control. Protocol, fixed now:
+
+1. *Diagnosis* (no pass/fail), on a **screening stream** (seed 4591, keyed by replication;
+   independent of the check's draws): bias; bootstrap SE against the Monte Carlo sd; the bootstrap's
+   own bias estimate (mean draw − estimate); the two-step estimate with the **true** ρ (oracle);
+   step-1 reliability (slope of ρ on ρ̂; error-variance share).
+2. *Candidates, in this order:* **F1** the bootstrap bias correction, β̂ − (mean β* − β̂), with the
+   bootstrap SE, from the same draws (expected not to help: a resampled industry brings its own
+   ρ̂, so the pairs bootstrap does not reproduce step-1 error); **F2** regression calibration of
+   step 1: ρ̂ replaced by E[ρ | ρ̂, E] under a normal linear model (ρ̂ regressed on E across
+   industries; reliability λ<sub>u</sub> = s<sub>v</sub>² / (s<sub>v</sub>² + se<sub>u</sub>²) with
+   se<sub>u</sub> the step-1 CR1 standard error clustered by calendar year, s<sub>v</sub>² the
+   residual variance minus the mean se<sub>u</sub>²), refitted in every bootstrap resample.
+3. *Screening:* both on the screening stream with check 4's design (β ∈ {0, −Δ}, 200 replications
+   each, B = 199, the same B industry resamples for every candidate) and the **original
+   criterion**: 95% bootstrap-SE interval coverage in [0.93, 0.97] in both cells, 2-MCSE rule
+   ([0.899, 1.001]).
+4. *Confirmation:* the first candidate in the order F1, F2 that passes screening is run **once** on
+   the check's own draws (seed 4501, replayed, the first run's bootstrap resamples) and judged by the
+   original criterion. If neither passes screening, at most one further candidate F3 may be defined
+   from the diagnosis, written into this section and committed before its screening run.
+5. **Fallback (author decision):** if no candidate passes the confirmation, the rate sensitivity
+   (robustness 9) becomes descriptive: β̂ with and without the control shown, its bootstrap
+   interval labelled as failing check 4, no label.
+
+Compute: about 35 s a replication for both candidates (two bootstraps) on a fast core; screening
+400 replications ≈ 3.9 core-hours; confirmation the same.
+
+**Screening result (2026-11-02, seed 4591; recorded before F3 is defined).** Neither F1 nor F2
+passes. 95% coverage at β = 0 / −Δ: original 0.810 / 0.765; F1 0.795 / 0.760 (the bootstrap's
+mean bias estimate is +0.0002, so the correction does nothing, as expected); F2 0.915 / **0.895**
+(MCSE 0.020 / 0.022; the band's lower edge is 0.899, so −Δ fails). Bias: original −0.0139 /
+−0.0164, F2 −0.0041 / −0.0068, oracle with the true ρ +0.0018 / −0.0003 (MCSE about 0.001).
+Bootstrap SE / Monte Carlo sd: original 0.99 / 0.97, F2 0.96 / 0.98. Step-1 reliability (slope of
+ρ on ρ̂) 0.67; error share of var(ρ̂) 0.33, of which the year-clustered SEs capture 0.30.
+
+**Diagnosis behind F3 (screening stream only, two-step point estimates without bootstrap, 200
+draws per cell).** F2's residual bias is not only its noise level: with the true error variance
+in place of the clustered SEs its bias is still −0.0027 / −0.0053, so the per-industry weights from
+noisy 15-cluster SEs also mis-shrink. A common reliability estimated from split halves (step 1 on
+the odd and on the even calendar years of 2005–2019, whose errors are independent when the
+unabsorbed shocks are independent across years) gives bias +0.0026 / −0.0007 (oracle +0.0018 /
+−0.0003); its λ is 0.630 / 0.638 against the true 0.643 / 0.639. A leave-one-year-out jackknife
+SE overstates the error variance by 30% (CR1 by year understates it by 8%), so it was not taken.
+
+**F3 (defined 2026-11-02, committed before its screening run):** regression calibration with a
+common split-half reliability (`calibrate_rho_split`): e, e<sub>a</sub>, e<sub>b</sub> the
+residuals of ρ̂ (all years), ρ̂<sub>a</sub> (odd years), ρ̂<sub>b</sub> (even years) on (1, E)
+across industries; s<sub>v</sub>² = mean(e<sub>a</sub>e<sub>b</sub>) (floored at 0);
+λ = min(s<sub>v</sub>² / (Σe² / (n − 2)), 1); ρ̃ = fit + λ(ρ̂ − fit), refitted in every bootstrap
+resample. Its validity rests on step-1 errors independent across calendar years, which the real
+QWI need not satisfy (serially correlated errors would overstate λ and leave some attenuation);
+that caveat goes with it. **Screening on a fresh stream** (seed 4592, so F3 is not screened on
+the draws that suggested it), check 4's design and the original criterion; if it passes, the one
+confirmation on seed 4501 (step 4); otherwise the fallback (step 5). No further candidate.
+
+### 8.4 Item 4: S1 size-matched placebo pool
+
+- **Pool:** for each software member, the M = 20 units outside the group nearest to it in log
+  2019 junior size (ACS: 2019 junior employment of the occupation; QWI: 2019 junior hires of the
+  industry); each placebo group takes one unit from each member's pool, uniformly, no unit twice;
+  999 draws; the same one-step group statistic and p-value. M = 20 is fixed now (up to 8,000
+  distinct ACS groups of three, 400 QWI groups of two). It replaces "2019 junior employment above the
+  software group's median member" (section 6.4 of the preregistration).
+- **Re-check** on the first run's draws, replayed and verified: check 5's ACS S1 (seed 4601, five
+  scenarios × 500, size at 0 and the power curve); the QWI S1 (H1 null cells, seeds 4101 φ 1 and
+  4103 φ 3, 200 each; design.md check 5: "size from the H1 null cells (same band)"; the first run
+  did not tabulate it: its sizes, read now from the stored files, are 0.14 and 0.11, also beyond
+  the band); the ACS pay S1 (H3 null cells, seed 4301, 500), reported only.
+- **Criterion:** size at 0 in 4-6%, 2-MCSE rule ([0.020, 0.080] at 500, [0.009, 0.091] at 200):
+  ACS on check 5's null cell, QWI in both null cells.
+- **Fallback (author decision):** if a source still fails, S1 from that source becomes descriptive
+  (ACS: employment and pay, which share the group and pool; QWI: hires).
+
+Compute: under 1.5 core-hours in all.
+
+### 8.5 Item 5: H1 randomisation test
+
+Accepted and disclosed (author decision): the cluster-robust test stays the test of record for
+H1; the randomisation p-value is reported beside it with its measured size from this dry run
+(0.035 at φ = 1, 0.005 at φ = 3; conservative). No re-check.
+
+### 8.6 Compute rules for the re-checks
+
+Cores 5-9 only (`taskset`), at most 5 processes; the in-code guard (3 idle cores machine-wide,
+MemAvailable ≥ 40 GB) before each job and the memory watchdog; tmux; logs in
+`~/ai-labor-program/logs/p4_fix_20261101/`; outputs in `data/interim/p4/fix20261101/`
+(gitignored), copied to the main checkout at the end. A single run projected over 6 h wall on 5
+cores is not started.
+
+## 9. Author decisions 2026-11-02 (second round): re-check design (fixed before any re-check run)
+
+The author decided the four items of the first round's report on 2026-11-02 (PR #124 comment),
+all as recommended. As in section 8: simulated data only, the first run's draws (stored files or
+replayed streams, verified against stored numbers), new random numbers from streams keyed by
+replication with the suffix 20261101, criteria from the plan with decision 4's 2-MCSE rule (the
+strict reading beside), nothing loosened after a result. Code: `p4_fix.py` (`rmannual`, `acspre`,
+and the S1 commands now also write the interval), `p4_estimators.py` (`annualize_qwi_es`,
+`wls_pretest_scores`, `ri_group_interval`), `R/p4_honestdid.R` (target weights); tests in
+`tests/estimators/test_p4_fixes.py` (round 2 block).
+
+### 9.1 Item 1: the descriptive rate comparison (no re-check)
+
+Robustness 9 (descriptive since section 8.3) shows both step-1 versions: the preregistered ρ̂
+and F3's calibrated ρ̃ (`two_step_fit(calibrate="split")`), F3 labelled as the less biased one
+(in the dry run its bias equalled the true-ρ estimator's), each with its two-step pairs-bootstrap
+interval labelled as failing check 4, no label.
+
+### 9.2 Item 2: H1's Rambachan–Roth bound on annual averages
+
+- The 27 quarterly H1 event-study coefficients become 7 yearly means (2015–2018; 2023, 2024 of
+  four quarters, 2025 of three), b<sub>A</sub> = Ab, V<sub>A</sub> = AVA′; reference 2019; gap
+  2020–2022 = 3 years, so the 2019→2023 step is bounded by M̄ × 4 (variant (b), section 8.1); the
+  target stays the average of the 11 quarterly post coefficients (yearly weights 4/11, 4/11, 3/11);
+  the wide grid of 8.1 with these weights.
+- Draws: the stored H1 event-study files of check 3 (seed 4401, λ ∈ {0, 1}, 200 each); M̄ 0.5, 1
+  and 2.
+- **Criterion:** check 3's: the M̄ = 1 interval covers the true average post effect (0) in at
+  least 93% of replications in both λ cells, 2-MCSE rule (≥ 0.899 at 200). Widths and edge shares
+  reported beside the quarterly bound's.
+- **Fallback (author):** if it fails, H1's bound is reported as uninformative (the quarterly
+  variant-(b) bound shown, labelled so).
+
+### 9.3 Item 3: bootstrap-calibrated H2 and H3 pre-tests
+
+- H2 (PPML): as H1's (section 8.2): restricted fit with the pre-period coefficients (2015–2018)
+  at 0 and the post coefficients and fixed effects free, pre regressors partialled under
+  μ<sub>0</sub>, occupation score sums, LM statistic, Webb weights, 999 draws.
+- H3 (WLS): the same test in its linear form (`wls_pretest_scores`): restricted residual of the
+  event-study WLS without the pre columns (nested effects partialled, post columns and controls
+  free), pre columns partialled on everything else under the weights, score
+  Σ w x̃ r by occupation; Webb weights, 999 draws.
+- Draws: the first run's h2es (seed 4402) and h3es (seed 4403) streams replayed, λ ∈ {0, 1}, 500
+  each.
+- **Criterion:** size at λ = 0 in 4–6%, 2-MCSE rule ([0.020, 0.080] at 500), separately for H2
+  and H3; rejection at λ = 1 reported.
+- **Fallback (author):** a hypothesis whose test fails keeps its F pre-test, disclosed with its
+  dry-run size (H2 0.144, H3 0.114).
+
+### 9.4 Item 4: S1 interval by inverting the matched randomisation test
+
+- For each b0 the sharp null β<sub>S1</sub> = b0 is tested with the shifted one-step statistic
+  b<sub>G</sub> − b0 against the matched placebo statistics (999, as section 8.4), which hold no
+  group unit and do not move with b0; b0 is kept when p > α. The 95% (90%) interval is
+  b<sub>G</sub> ± the 50th (100th) largest |b<sub>placebo</sub>| (`ri_group_interval`). Exact for
+  the linear pay model; for PPML it ignores the restricted fit's response to the offset (a
+  first-order reading, which the coverage check below tests). The labels of S1 then use this
+  interval in place of the group's CR interval.
+- Draws: as section 8.4 (replayed; the matched draws are the same, so the p-values reproduce
+  section 8.4's): ACS employment five scenarios × 500 (seed 4601), QWI null cells φ 1 and 3 × 200,
+  ACS pay null × 500.
+- **Criterion:** 95% coverage of the true group effect in 93–97%, 2-MCSE rule: ACS employment in
+  each of its five cells ([0.910, 0.989] at 500); QWI in both null cells ([0.899, 1.001] at 200);
+  ACS pay reported (it shares the ACS group and pool and follows the ACS employment verdict).
+- **Fallback (author):** a source that fails reports S1's p-value only, with no interval-based
+  label (ACS: employment and pay; QWI: hires).
+
+### 9.5 Compute
+
+Estimate before running (from the section 8 runs): annual bound about 10 s a replication for three
+M̄ values (400: 1.1 core-hours); H2 pre-test about 1 s (1,000: 0.3); H3 about 2 s plus 2 min setup
+and 12 GB a process (1,000: 0.6); S1 re-runs 1.1. About 3–4 core-hours, under 1 h wall. Cores 5–9
+and 0–1 (the slow Cortex-A725 pair) only, at most 7 processes, at most two H3 processes at once,
+the guard and memory watchdog as before; nothing left running.

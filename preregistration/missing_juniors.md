@@ -4,7 +4,10 @@
 items Q1–Q17 on 2026-10-28 (appendix A): Q2 and Q3 against the proposal (H1 is a secondary,
 disclosed replication of Tucker 2026, so the confirmatory family is H2 and H3, Holm over two), the
 rest as proposed. Text that depends on an item is marked [Q#]. The freeze follows the layout check
-and the dry run (section 0.1). Numbers that the layout check or the dry run must supply are marked
+and the dry run (section 0.1). The full dry run (simulated) ran 2026-10-31/11-01; the author's
+decisions of 2026-11-01 on its five open items are written into sections 6.4, 6.5, 7, 8 and 13
+and re-checked on the same simulated draws (papers/p4_missing_juniors/analysis/dryrun/design.md
+section 8, fixed before the re-checks). Numbers that the layout check or the dry run must supply are marked
 [layout] or [dry run]. Nothing in this document was chosen after looking at
 outcomes of this paper's data; section 0.2 lists everything that has been seen, including
 published results on the same public data (Tucker 2026), which bear on how blind H1 can be (Q2).
@@ -448,9 +451,20 @@ with every H3 result, beside H2; the median gap (RIF regression at the median) i
 
 ### 6.4 Secondary designs (section 10)
 
-S1 replaces e<sub>o</sub> (E<sub>i</sub>) with a software-group indicator, with placebo groups of
-three occupations (industries) drawn from those with 2019 junior employment above the software
-group's median member [layout], and randomisation inference over them. S2 is H1 on J2J with ages
+S1 replaces e<sub>o</sub> (E<sub>i</sub>) with a software-group indicator, with placebo groups
+drawn from a **size-matched pool**: for each member of the software group, the 20 occupations
+(industries) outside the group nearest to it in log 2019 junior employment (junior hires, QWI);
+each placebo group takes one unit from each member's pool, no unit twice [layout] (author decision
+2026-11-01, before the freeze, replacing "2019 junior employment above the software group's median
+member", whose randomisation test was over-sized in the dry run), and randomisation inference over
+them. If the dry-run size check of the matched test fails for a source, S1 from that source is
+reported as descriptive (author decision 2026-11-01, fixed before the re-check); none failed
+(sizes 0.064–0.075). **S1's interval** (for its labels) inverts the matched randomisation test:
+b0 is kept when the shifted group statistic b<sub>G</sub> − b0 has randomisation p > α against
+the placebo groups, so the 95% (90%) interval is b<sub>G</sub> ± the 50th (100th) largest
+|placebo statistic| of 999; it replaces the group's cluster-robust interval, which covered only
+about half the time in the dry run (author decision 2026-11-02, before the freeze; dry-run
+coverage 0.920–0.964, section 13). S2 is H1 on J2J with ages
 25–34 against 35–54 and sector exposure.
 
 ### 6.5 Threats common to all designs
@@ -461,7 +475,19 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   2005Q1–2019Q4 QWI (pre-period only; per industry, OLS of the national junior–senior log hires gap
   on the yield with calendar-quarter dummies and no trend (author decision 2026-10-29, before the freeze)), interacted with Post, added to H1 (and the occupation analogue
   for H2 via 2019 industry mix); bootstrapped as a generated regressor. Tucker attributes up to a
-  quarter of the decline to monetary shocks.
+  quarter of the decline to monetary shocks. The dry run found the two-step estimate biased (about
+  −⅓Δ; bootstrap coverage 0.78–0.79). The pairs bootstrap and step 1 are investigated and a fix
+  is re-checked against the original criterion before the freeze (protocol in
+  papers/p4_missing_juniors/analysis/dryrun/design.md section 8.3); **if no fix passes, this
+  robustness check is descriptive**: the estimate with and without the control is shown, its
+  interval labelled as failing the dry-run check, no label (author decision 2026-11-01, before the
+  freeze). **Result (2026-11-02): no fix passed, so robustness 9 is descriptive.** Three
+  candidates were tried (section 13); the last, a regression calibration of step 1 with a
+  split-half reliability, removed the bias but its bootstrap interval covered 0.945 and 0.890 on
+  the check's draws, the second below the 2-MCSE edge (0.899). The descriptive comparison shows
+  both step-1 versions, the specification above (ρ̂) and the split-half calibrated ρ̃, the latter
+  labelled as the less biased one, each with its bootstrap interval labelled as failing the check
+  (author decision 2026-11-02, before the freeze).
 - **Remote work.** Lambert and Schindler find the AI coefficient attenuates when teleworkability
   enters jointly (Spearman 0.77 between the two). Robustness [Q10]: Dingel–Neiman teleworkability ×
   Post × J added; reported in the main table beside the headline.
@@ -487,6 +513,10 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   occupations (H2, H3), 999 draws, reported beside the cluster-robust one. The statistic is the
   one-step score estimate from one restricted fit (β = 0), exact under the sharp null; the S1
   placebo-group test uses the same statistic (author decision 2026-10-29, before the freeze).
+  For H1 the cluster-robust test is the test of record; the randomisation p-value is reported
+  beside it with its size measured in the dry run (0.035 at φ = 1, 0.005 at φ = 3, so
+  conservative), and this is disclosed with every H1 result (author decision 2026-11-01, before the
+  freeze).
 - **S2:** about 20 sector clusters: wild cluster restricted bootstrap with Webb weights (ES "Few
   clusters"), in its PPML form, the restricted wild score bootstrap (Kline–Santos 2012) (author decision 2026-10-29, before the freeze).
 - **Confirmatory family:** H2, H3 (Q3). **Holm** over the two raw p-values (different estimators
@@ -504,6 +534,38 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
   M̄ = 1 primary, 0.5 and 2 reported (ES "Differential pre-trends"). The excluded years enter the
   bound as unobserved periods (ACS 2020–2022, QWI 2020Q1–2022Q4), so it scales with elapsed time:
   2019 to 2023 is four steps, not one (author decision 2026-10-29, before the freeze).
+  **How the gap enters (author decision 2026-11-01, before the freeze).** The dry run's
+  implementation (inserted periods with inflated variance) left the bound unbounded within the grid.
+  Two variants are compared on the same simulated draws: (a) the inserted periods without variance
+  inflation (coefficient 0, variance 0, so only the relative-magnitudes restriction bounds the trend
+  in the gap), and (b) no inserted periods, one 2019→2023 step with M̄ scaled by the elapsed steps
+  (ACS 4, QWI 13 quarters). **Choice rule, fixed before the comparison:** a variant keeps coverage
+  if its M̄ = 1 interval covers the truth in at least 93% of replications in each of the six dry-run
+  event-study cells (H1, H2, H3 × no trend, planted trend; 2-MCSE rule); if both keep coverage, the
+  one with the smaller median M̄ = 1 width in more of the six cells is used (a 3–3 tie broken by the
+  geometric mean of the width ratios); if only one keeps coverage, that one; if neither, the choice
+  returns to the author. The grid of the interval is HonestDiD's default (±20 sd of the target)
+  widened to span the identified set (design.md section 8.1), the same for both. **Result
+  (2026-11-02): both kept coverage (100% in all six cells, no grid-edge hit) and (b) was narrower
+  in five of six cells (widths within 1%), so the bound uses (b): no inserted periods, the
+  2019→2023 step bounded by M̄ × 4 (ACS) or M̄ × 13 (QWI quarters), later steps by M̄.** The
+  bound is finite but wide (median M̄ = 1 width about 10Δ for H2, 6Δ for H3, 117Δ for H1 without
+  a pre-trend). **H1's bound uses annual averages of its quarterly event-study coefficients**
+  (2015–2018; 2023, 2024, and 2025 from three quarters; reference 2019; the 2019→2023 step
+  bounded by M̄ × 4; the target still the average of the 11 quarterly post coefficients) (author
+  decision 2026-11-02, before the freeze; the quarterly bound's steps were noisy single quarters
+  and its gap 13 steps). Dry run: coverage 100% in both cells, median M̄ = 1 width 26Δ without a
+  pre-trend (117Δ quarterly). In every dry-run replication the M̄ = 1 interval contained 0, so the
+  gate below turned on the pre-test alone.
+- **H1's joint pre-trend test is bootstrap-calibrated** (author decision 2026-11-01, before the
+  freeze; as Paper 6's decision B): the restricted wild score bootstrap (Kline–Santos, Webb
+  weights, 999 draws; the PPML form of the restricted wild cluster bootstrap, as for S2) of the
+  16 pre-period coefficients, statistic the score form of the cluster-robust Wald test, in place
+  of the asymptotic F test, which rejected in 49% of dry-run replications without a pre-trend.
+  **H2 and H3 use the same bootstrap-calibrated test** (author decision 2026-11-02, before the
+  freeze; their F tests rejected in 14.4% and 11.4%): H2 in its PPML form, H3 in its WLS form
+  (pre-period columns partialled on the nested effects and every other column under the weights,
+  occupation score sums). Dry-run sizes: H1 0.050, H2 0.042, H3 0.072.
 - **Gate, fixed now (as Paper 3 §9 and Paper 2 §8):** if the joint pre-trend test has raw p < 0.05
   and the M̄ = 1 interval includes zero, that H is worded as descriptive, not causal. The numbers are
   identical in both branches; only the wording changes; both are shown.
@@ -521,7 +583,7 @@ group's median member [layout], and randomisation inference over them. S2 is H1 
 cells (NAICS 4-digit × quarter) in place of state cells. 4. Juniors 22–29 (ACS) and 25–34 (QWI, the
 next rung) [Q5]. 5. Seniors 35–44 only; 25–54 all non-juniors. 6. Potential experience ≤ 3 in place
 of age (ACS). 7. Pre window starting 2012; pre window including 2022Q1–Q3 (2021–2022 ACS). 8. Post
-window starting 2023Q3 (a half-year of diffusion). 9. Rate-sensitivity control (6.5) [Q9]. 10.
+window starting 2023Q3 (a half-year of diffusion). 9. Rate-sensitivity control (6.5) [Q9]; descriptive after the dry run (6.5). 10.
 Teleworkability co-treatment (6.5) [Q10]. 11. Industry exposure from ACS 2019 staffing in place of
 OEWS [Q6]. 12. Without 2024 ACS (population controls). 13. H3 median gap; H3 hourly wage. 14.
 Unweighted H2 and H3. 15. All alternative exposure measures (section 5). 16. Leave-one-sector-out
@@ -641,6 +703,33 @@ Carlo standard errors (at the nominal rate) outside it, as for Paper 6; no extra
    exactly.
 7. **Shape check.** The full pipeline once on synthetic values with the real files' shapes, codes
    and missingness.
+
+**Dry-run re-checks (author decisions 2026-11-01, before the freeze).** After the full dry run
+(papers/p4_missing_juniors/analysis/dryrun/RESULTS.md), on the same simulated draws, with the
+criteria above and the rules of design.md section 8 fixed before any re-check: (1) the
+Rambachan–Roth gap variants of section 8 and the choice rule; (2) the size of the bootstrap-
+calibrated H1 pre-test (4–6%, 2-MCSE rule); (3) check 4 again after investigating the pairs
+bootstrap and step 1 (fallback: robustness 9 descriptive); (4) the size of the S1 test with the
+size-matched pool (4–6%, 2-MCSE rule; fallback: S1 descriptive); (5) H1's randomisation test
+accepted and disclosed, no re-check. **Results (2026-11-02; papers/p4_missing_juniors/analysis/
+dryrun/RESULTS.md, last section):** (1) both variants kept coverage (100% in all six cells, no
+grid-edge hit); (b) was tighter in five of six cells and is used; the M̄ = 1 bound is finite but
+wide (about 10Δ H2, 6Δ H3, 117Δ H1 without a pre-trend). (2) The bootstrap-calibrated H1 pre-test
+rejects in 5.0% without a pre-trend (MCSE 1.5) and 99.0% with the planted trend: pass. (3) The
+pairs bootstrap reproduces the spread but not the bias, which comes from step 1's noisy ρ̂
+(reliability 0.67); the bootstrap bias correction and a calibration with clustered step-1 SEs
+failed screening; a calibration with a split-half reliability passed screening (0.915, 0.955)
+and failed the confirmation on the check's draws (0.945, 0.890): fallback, robustness 9
+descriptive. (4) With the size-matched pool S1's size is 0.064 (ACS, MCSE 1.1) and 0.075 (QWI,
+both φ; MCSE 1.9): pass under the 2-MCSE rule, outside the band as written; the first pool's QWI
+sizes (0.140, 0.110) had not been tabulated. ACS pay, reported: 0.068.
+**Second round (author decisions 2026-11-02; design.md section 9, criteria committed before the
+re-checks):** robustness 9's descriptive comparison shows both step-1 versions; H1's bound on
+annual averages covers 100% in both cells (median M̄ = 1 width 26Δ, quarterly 117Δ): pass; the
+bootstrap-calibrated pre-tests have size 0.042 (H2, MCSE 0.9) and 0.072 (H3, MCSE 1.2): pass
+(H3 outside the band as written), rejection 1.000 under the planted trend; S1's inverted
+randomisation interval covers 0.932–0.964 (ACS employment, all five cells), 0.920 and 0.925 (QWI,
+MCSE 1.9; outside the band as written) and 0.932 (ACS pay): pass. No fallback triggered.
 
 **Tests to build** (CLAUDE.md): tests/estimators/test_p4_ppml_ddd.py (known β<sub>1</sub>,
 β<sub>2</sub> with three-way fixed effects), test_p4_wage_gap.py (β<sub>3</sub> with CR3),
