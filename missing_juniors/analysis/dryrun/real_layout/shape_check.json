@@ -1,0 +1,30 @@
+{
+ "build_s": 166.6,
+ "timing_s": {
+  "h1": 52.6,
+  "h1_robustness": 143.5,
+  "s4_qwi": 64.8,
+  "h2": 10.3,
+  "h2_robustness": 20.4,
+  "h3": 119.2,
+  "h3_robustness": 421.2,
+  "s2": 0.7,
+  "s3": 2.0,
+  "s4_acs": 2.2,
+  "s5": 205.3,
+  "s6": 1.7,
+  "magnitudes": 0.3,
+  "families": 0.0
+ },
+ "errors": [],
+ "B": 19,
+ "B_rate": 3,
+ "R": 2,
+ "counts": {
+  "h1_cells": 842112,
+  "h1_units": 258,
+  "h1_states": 51,
+  "h2_cells": 6650,
+  "h3_persons": 1718899
+ }
+}
