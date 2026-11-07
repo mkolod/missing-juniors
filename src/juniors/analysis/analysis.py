@@ -171,6 +171,26 @@ def _strip(r: dict) -> dict:
     return {k: v for k, v in r.items() if not k.startswith("_")}
 
 
+def wild_record(c: dict, d: pd.DataFrame, y: str, fe: list[str], unit: str, main: dict,
+                B: int, key: str) -> dict:
+    """H1/H2 test of record (author decision P4-a, 2026-11-05): the restricted wild score
+    bootstrap p of beta = 0 (Kline-Santos, Webb, B draws, clusters = units) and the 90/95%
+    intervals inverting it (p4_estimators.ppml_wild_record); the CR1 result stays in `main`,
+    reported beside it."""
+    r = est.ppml_wild_record(d, y, "x", fe, unit, main["beta"], main["se"], B,
+                             _rng(c, key, "wild"))
+    return dict(r)
+
+
+def of_record(h: dict) -> dict:
+    """The estimate of record of H1 or H2: the PPML beta with the wild bootstrap p and inverted
+    intervals (P4-a). Raises if the record failed (never falls back to CR1)."""
+    r = h["record"]
+    if "error" in r:
+        raise RuntimeError(f"test of record failed: {r['error']}")
+    return r
+
+
 def ri_ppml(c: dict, d: pd.DataFrame, E_unit: np.ndarray, fe: list[str], unit: str, B: int,
             key: str, software: np.ndarray | None = None, sizes: np.ndarray | None = None,
             y: str = "y") -> dict:
@@ -275,6 +295,7 @@ def h1_main(c: dict, inp: dict, B: int) -> dict:
     out = {"main": _strip(ppml_fit(cells, ["x"], H1_FE, "unit")),
            "n_cells": len(cells), "n_missing": int(cells.y.isna().sum()),
            "n_units": len(cells.attrs["units"]), "n_states": len(cells.attrs["states"])}
+    out["record"] = _safe(wild_record, c, cells, "y", H1_FE, "unit", out["main"], B, "h1")
     # S1 (QWI): NAICS 5415 and 5132 against the size-matched pool (2019 junior hires)
     sw = np.array([cells.attrs["units"].index(u) for u in c["software"]["qwi_main_naics"]
                    if u in cells.attrs["units"]])
@@ -560,6 +581,7 @@ def h2_main(c: dict, inp: dict, B: int, R: int) -> dict:
     e = inp["ex"].e.to_numpy()
     out = {"main": _strip(ppml_fit(cells, ["x"], H2_FE, "occ", y="N")),
            "n_cells": len(cells), "n_zero": int((cells.N == 0).sum())}
+    out["record"] = _safe(wild_record, c, cells, "N", H2_FE, "occ", out["main"], B, "h2")
     # SDR (80 replicate weights): refit on replicate cell counts
     rc = inp["acs"]["rep_cells"]
     b = c["bands"]["acs"]
@@ -925,7 +947,7 @@ def magnitudes(c: dict, inp: dict, h1: dict, h2: dict, h3: dict) -> dict:
     earn = j.groupby("occ").apply(lambda g: np.average(g.wage21, weights=g.PWGTP),
                                   include_groups=False).reindex(range(len(e))).fillna(0).to_numpy()
     out = {}
-    m2 = h2["main"]
+    m2 = of_record(h2)
     for lev in ("90", "95"):
         lo, hi = m2[f"lo{lev}"], m2[f"hi{lev}"]
         out[f"jobs_{lev}"] = est.magnitude_interval(lambda bb: est.missing_jobs(bb, e, N19), lo, hi)
@@ -938,7 +960,7 @@ def magnitudes(c: dict, inp: dict, h1: dict, h2: dict, h3: dict) -> dict:
     h19 = hc[(hc.age == 1) & (hc.year == 2019)].groupby(["state", "unit"]).y.sum(min_count=1)
     h19 = h19.reset_index()
     Hs = h19.groupby("unit").y.sum().reindex(range(len(Eu))).fillna(0).to_numpy()   # annual
-    m1 = h1["main"]
+    m1 = of_record(h1)
     out["hires_per_year"] = est.missing_jobs(m1["beta"], np.nan_to_num(Eu), Hs)
     for lev in ("90", "95"):
         out[f"hires_per_year_{lev}"] = est.magnitude_interval(
@@ -978,7 +1000,7 @@ def m1_projection(c: dict, inp: dict, h2: dict) -> dict:
     N3134, N3134r = counts(2019, b["rung_3134"], True)
     N2225, N2225r = counts(2010, b["junior"], True)
     grp = inp["ex"].major.to_numpy()
-    m2 = h2["main"]
+    m2 = of_record(h2)
     out = {"pi_by_major": pd.Series(N3134).groupby(grp).sum().div(
         pd.Series(N2225).groupby(grp).sum()).to_dict()}
     for y in c["windows"]["acs_post"]:
@@ -999,17 +1021,20 @@ def m1_projection(c: dict, inp: dict, h2: dict) -> dict:
 
 
 def families(c: dict, res: dict) -> dict:
-    """Section 7: Holm over H2, H3 (confirmatory); BH at 10% over H1, S1 (ACS employment, QWI)
-    and S2 (secondary hypotheses family); labels (section 2)."""
+    """Section 7: Holm over H2, H3 (confirmatory); BH at 10% over H1, S1 (ACS employment) and S2
+    (secondary hypotheses family); labels (section 2). H1 and H2 use their test of record, the
+    wild score bootstrap p and inverted intervals (P4-a); S1 (QWI) is descriptive (P4-b: its
+    matched test failed the real-layout size check at phi = 1), reported with its estimate, p and
+    interval, outside the family and without a label."""
     D = c["inference"]["delta"]
     out = {}
-    conf = {"H2": res["h2"]["main"], "H3": res["h3"]["main"]}
+    conf = {"H2": of_record(res["h2"]), "H3": res["h3"]["main"]}
     adj = est.holm([conf["H2"]["p"], conf["H3"]["p"]])
     for (k, m), pa in zip(conf.items(), adj, strict=True):
         out[k] = {"p_raw": m["p"], "p_holm": float(pa), "label": est.decide(
             m["lo90"], m["hi90"], float(pa), D[k.lower()], c["inference"]["alpha"])}
-    sec = {"H1": (res["h1"]["main"], D["h1"]), "S1_acs_employment":
-           (res["h2"]["s1_acs_employment"], D["s1"]), "S1_qwi": (res["h1"]["s1_qwi"], D["s1"]),
+    sec = {"H1": (of_record(res["h1"]), D["h1"]), "S1_acs_employment":
+           (res["h2"]["s1_acs_employment"], D["s1"]),
            "S2": ({**res["s2"], "p": res["s2"]["p_wild"]} if "p_wild" in res["s2"]
                   else res["s2"], D["s2"])}
     ok = {k: v for k, v in sec.items() if "p" in v[0]}
@@ -1017,6 +1042,9 @@ def families(c: dict, res: dict) -> dict:
     for (k, (m, d)), qq in zip(ok.items(), q, strict=True):
         out[k] = {"p_raw": m["p"], "q_bh": float(qq), "label": est.decide(
             m["lo90"], m["hi90"], float(qq), d, c["inference"]["bh_level"])}
+    q1 = res["h1"]["s1_qwi"]
+    out["S1_qwi"] = {"p_raw": q1.get("p"), "label": "descriptive (P4-b; no label, not in the "
+                     "secondary family)"}
     return out
 
 
@@ -1123,4 +1151,7 @@ def shape_check(B: int = 19, B_rate: int = 3, R: int = 2) -> dict:
             "B": B, "B_rate": B_rate, "R": R,
             "counts": {"h1_cells": res["h1"].get("n_cells"), "h1_units": res["h1"].get("n_units"),
                        "h1_states": res["h1"].get("n_states"), "h2_cells": res["h2"].get("n_cells"),
-                       "h3_persons": res["h3"].get("main", {}).get("n_obs")}}
+                       "h3_persons": res["h3"].get("main", {}).get("n_obs")},
+            "record_keys": {k: sorted(res[k].get("record", {})) for k in ("h1", "h2")},
+            "record_fits": {k: res[k].get("record", {}).get("n_fits") for k in ("h1", "h2")},
+            "family_keys": sorted(res.get("families", {}))}

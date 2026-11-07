@@ -533,7 +533,10 @@ ACS group is OCC2010 1010 and 1020, two units [D6]; the QWI group NAICS 5415 and
 member", whose randomisation test was over-sized in the dry run), and randomisation inference over
 them. If the dry-run size check of the matched test fails for a source, S1 from that source is
 reported as descriptive (author decision 2026-11-01, fixed before the re-check); none failed
-(sizes 0.064–0.075). **S1's interval** (for its labels) inverts the matched randomisation test:
+(sizes 0.064–0.075) on the simulated layout. On the real layout (2026-11-05) S1 (QWI) failed at
+φ = 1 (size 0.105, inverted-interval coverage 0.885), so **S1 (QWI) is descriptive** (author
+decision P4-b, 2026-11-05, before the freeze): its estimate, p and interval are reported, without a
+label and outside the secondary family, which is H1, S1 (ACS employment) and S2. **S1's interval** (for its labels) inverts the matched randomisation test:
 b0 is kept when the shifted group statistic b<sub>G</sub> − b0 has randomisation p > α against
 the placebo groups, so the 95% (90%) interval is b<sub>G</sub> ± the 50th (100th) largest
 |placebo statistic| of 999; it replaces the group's cluster-robust interval, which covered only
@@ -591,6 +594,17 @@ coverage 0.920–0.964, section 13). S2 is H1 on J2J with ages
   beside it with its size measured in the dry run (0.035 at φ = 1, 0.005 at φ = 3, so
   conservative), and this is disclosed with every H1 result (author decision 2026-11-01, before the
   freeze).
+- **Test of record for H1 and H2 (author decision P4-a, 2026-11-05, before the freeze; it replaces
+  the cluster-robust test of record of the bullet above):** the restricted wild score bootstrap of
+  the S2 bullet below (Kline–Santos 2012, Webb weights, 999 draws, clusters = the units: bridged
+  NAICS units for H1, OCC2010 cells for H2), whose p-value of β = 0 enters the labels, Holm (H2)
+  and BH (H1); the 90% and 95% intervals invert it: b0 is kept when the same test of β = b0
+  (restricted fit with offset b0 x, the same bootstrap draws at every b0) has p ≥ α, the set
+  taken to be an interval around the estimate (`p4_estimators.ppml_wild_record`). The magnitudes
+  and M1 (section 11) use these intervals. The CR1 SE, interval and p and the randomisation p are
+  reported beside it, with the real-layout dry run's CR1 size and coverage (section 12). Reason:
+  on the real layout CR1 was liberal (H1 size 0.11–0.12, H2 coverage 0.898 at +Δ), the wild test
+  was not (section 13). Robustness, placebo and subgroup specifications keep CR1 (section 9).
 - **S2:** about 20 sector clusters: wild cluster restricted bootstrap with Webb weights (ES "Few
   clusters"), in its PPML form, the restricted wild score bootstrap (Kline–Santos 2012) (author decision 2026-10-29, before the freeze).
 - **Confirmatory family:** H2, H3 (Q3). **Holm** over the two raw p-values (different estimators
@@ -758,9 +772,15 @@ real sample persons per occupation and band (the mean over the 12 years), 51 sta
 
 The provisional numbers of the approved draft (from assumptions, not data) were: H1 about
 0.04–0.06, H2 about 0.03 (Holm about 0.034), H3 about 0.015, S1 about 0.3–0.5, S2 about
-0.10–0.15. **Open for the author before the tag** (docs/decisions.md 2026-11-05; config
-`pending`): the test of record of H1 and H2 given the CR1 results above, and S1 (QWI) given its
-φ = 1 result.
+0.10–0.15. **Decided by the author (2026-11-05, before the freeze):** the test of record of H1
+and H2 is the restricted wild score bootstrap with inverted intervals (P4-a, section 7); S1 (QWI)
+is descriptive (P4-b, section 6.4). **Precision under the test of record** (coverage check of
+2026-11-07, section 13; MDE = (z<sub>0.975</sub> + z<sub>0.80</sub>) × the mean effective SE, the
+95% inverted interval's width / (2 z<sub>0.975</sub>), at β = 0): **H1** MDE 0.047 (φ 1) and
+0.046 (φ 3), 1.03–1.05 Δ; power at Δ 0.795 and 0.775; **H2** MDE 0.028 (0.62 Δ), power 0.978.
+The inverted intervals are 3% (H2) and 5–6% (H1) wider than the CR1 intervals (median ratio).
+These replace the CR1 MDE and power of H1 and H2 in the table above as the numbers of record; the
+CR1 numbers stay in the table for comparison. Margins unchanged.
 
 **Stated in advance.** H2 and H3, the confirmatory family, can reach their margins on these assumptions; H1 is at its margin
 and may be inconclusive under a true effect of size Δ, because industry exposure averages over
@@ -830,8 +850,17 @@ wild size (0.06) and coverage; S1's matched test for ACS employment and pay, and
 0.105, coverage 0.885). **Diagnostic for the author** (criterion fixed before it was run, size
 4–6% under the 2-MCSE rule; same simulated outcomes): the restricted wild score bootstrap of
 section 7 (Kline–Santos, Webb, 999 draws, clusters = units) has size 0.06 and 0.05 (H1, φ 1 and 3)
-and 0.054 (H2), power 0.795 (H1) and 0.978 (H2). The choice of the test of record for H1 and H2,
-and of S1 (QWI)'s status, is the author's before the tag. Not re-run on the real layout: check 3
+and 0.054 (H2), power 0.795 (H1) and 0.978 (H2). The author then made it the test of record for H1
+and H2 (P4-a) and S1 (QWI) descriptive (P4-b), 2026-11-05. **Coverage check of the inverted
+intervals (2026-11-07, before the freeze; design.md section 10, criteria committed before the
+run; the same simulated outcomes, every identity check held):** 95% coverage H1 0.940 and 0.930
+(φ 1; β = 0, +Δ), 0.950 and 0.950 (φ 3), R = 200 (MCSE about 1.6–1.8 points); H2 0.946 and 0.926,
+R = 500 (MCSE 1.0–1.2): **pass** in all six cells under the 2-MCSE rule (H2 at +Δ is outside the
+band as written). Size at β = 0 0.060, 0.050 (H1), 0.054 (H2): pass. 90% coverage (reported, no
+criterion was set): H1 0.905, 0.875, 0.865, 0.905; H2 0.884, 0.868, below 0.90 in four of six
+cells. No open endpoint; the interval excluded 0 exactly when p < 0.05 in every replication; the
+shape check of the inverted set found 2 disagreeing points of 41,000 on the H2 grids and none of
+840 on the H1 grids, both within 10<sup>−6</sup> of an endpoint (the root tolerance). Not re-run on the real layout: check 3
 (event study, Rambachan–Roth, the bootstrap-calibrated pre-tests), check 4 (rate step, descriptive
 since 2026-11-02) and the section 15 looks; their designs are unchanged and their simulated-layout
 results stand (cost on the real layout: about 200 s per H1 replication for the Rambachan–Roth part,

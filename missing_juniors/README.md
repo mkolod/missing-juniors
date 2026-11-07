@@ -8,6 +8,10 @@ Freeze prepared 2026-11-05 (not frozen; tag `prereg-p4-v1` on the author's go-ah
 pulled, layout check (`analysis/layout/layout.json`), dry run on the real layout
 (`analysis/dryrun/real_layout/`), loaders, analysis code and the guarded runner
 (`python -m ailabor.analysis.p4_run`, refuses before the tag). No real outcome computed.
+2026-11-07: author decisions P4-a (H1/H2 test of record = restricted wild score bootstrap with
+inverted intervals; coverage checked on the real layout, all cells pass) and P4-b (S1 QWI
+descriptive) implemented; OEWS 2019 file verified against the author's bls.gov download; config
+`pending` empty. Freeze checklist: docs/decisions.md, 2026-11-07 entry.
 
 analysis/: scripts producing tables and figures from data/processed.
 paper/: LaTeX source.
