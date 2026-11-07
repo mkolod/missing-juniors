@@ -16,7 +16,8 @@ matched test size and inverted-interval coverage at beta = 0. The event-study, R
 pre-test and check-4 parts are not re-run here (see docs/decisions.md 2026-11-05).
 
 Commands: python -m ailabor.analysis.p4_realdry time | mc --part P --scenario S [--phi F]
-          [--reps N] [--chunk i --of n] | summarize
+          [--reps N] [--chunk i --of n] | summarize | wildci (same options, plus --grid-reps,
+          --grid-points; the P4-a coverage check, design.md section 10) | summarize_wildci
 """
 from __future__ import annotations
 
@@ -293,6 +294,139 @@ def wild(part: str, scenario: str, phi: float, reps: int, chunk: int = 0, of: in
     return path
 
 
+# ============================================================================ P4-a coverage check
+
+
+def wild_ci_rep(S, part: str, beta: float, phi: float, i: int, scenario: str,
+                grid_points: int = 0) -> dict:
+    """Coverage check of the H1/H2 test of record (author decision P4-a, 2026-11-05; design.md
+    section 10, fixed before the run): on the SAME simulated outcome as the stored replication i
+    (first draw of its stream, as `mc` and `wild_rep`), the PPML estimate and CR1 SE (scale of the
+    search only), then `ppml_wild_record`: the restricted wild score bootstrap p of beta = 0 and
+    the 90/95% intervals inverting it, Webb, B = 999, clusters = units, weights drawn from the
+    stream of `wild_rep` (so p at 0 reproduces the diagnostic's p_wild). With grid_points > 0, the
+    p-value is also evaluated on that many equally spaced b0 over the CR1 estimate +/- 1.5 x the
+    95% half-width of the inverted interval, and the points where {p >= 0.05} disagrees with
+    the interval are counted (shape check of the inverted set)."""
+    rng = np.random.default_rng([SEED, PARTS.index(part), list(SCEN).index(scenario),
+                                 int(phi * 10), i])
+    if part == "h1":
+        y = sim.panel_outcome(S.lay, beta, rng, phi=phi)
+        d = S.lay.cells.assign(y=y)
+        fe, ycol, cl = dr.H1_FE, "y", "unit"
+    else:
+        y = sim.acs_outcome(S.lay, beta, 0.0, rng, replicates=0, persons=False).N
+        d = S.lay.cells.assign(N=y)
+        fe, ycol, cl = dr.H2_FE, "N", "occ"
+    t0 = time.time()
+    m = est.ppml(d, ycol, ["x"], fe, cl)
+    def wrng():
+        return np.random.default_rng([SEED, 99, i, int(phi * 10)])
+    r = est.ppml_wild_record(d, ycol, "x", fe, cl, m["beta"], m["se"], dr.B_WILD, wrng())
+    out = {"rep": i, "true": beta, "beta": m["beta"], "se_cr1": m["se"], "p_wild": r["p"],
+           "t_score": r["t_score"], "G": r["G"], "n_fits": r["n_fits"],
+           **{k: r[k] for k in ("lo90", "hi90", "lo95", "hi95")},
+           **{f"edge_{k}": v for k, v in r["edge"].items()}}
+    if grid_points:
+        half = 0.5 * (r["hi95"] - r["lo95"])
+        grid = np.linspace(m["beta"] - 1.5 * half, m["beta"] + 1.5 * half, grid_points)
+        bad = 0
+        for b0 in grid:
+            p0 = _wild_p_at(d, ycol, fe, cl, b0, r["G"], wrng())
+            bad += int((p0 >= 0.05) != (r["lo95"] <= b0 <= r["hi95"]))
+        out["grid_points"], out["grid_disagree"] = grid_points, bad
+    out["sec"] = time.time() - t0
+    return out
+
+
+def _wild_p_at(d, ycol, fe, cl, b0, G, rng) -> float:
+    W = est.wild_draws(G, dr.B_WILD, rng)
+    xv = d.x.to_numpy(float)
+    dd = d.assign(_off_wild=b0 * xv)
+    pos, mu0 = est.ppml_restricted(dd, ycol, fe, offset="_off_wild")
+    xt = est.partial_out(xv[pos], [dd[f].to_numpy()[pos] for f in fe], mu0)[:, 0]
+    return est.score_wild_crit(xt, dd[ycol].to_numpy(float)[pos] - mu0, dd[cl].to_numpy()[pos],
+                               W)["p_wild"]
+
+
+def wild_ci(part: str, scenario: str, phi: float, reps: int, chunk: int = 0, of: int = 1,
+            grid_reps: int = 0, grid_points: int = 0) -> Path:
+    OUT.mkdir(parents=True, exist_ok=True)
+    if dr.mem_available_gb() < dr.MIN_MEM_GB:
+        raise SystemExit("MemAvailable below 40 GB")
+    dr.start_mem_watchdog()
+    dr.single_thread()
+    S = RealH1() if part == "h1" else RealACS()
+    beta = SCEN[scenario] * DELTA[part]
+    path = OUT / f"wildci_{part}_{scenario}_phi{phi:g}_{chunk}of{of}.parquet"
+    rows, t0 = [], time.time()
+    for i in range(reps):
+        if i % of != chunk:
+            continue
+        rows.append(wild_ci_rep(S, part, beta, phi, i, scenario,
+                                grid_points if i < grid_reps else 0))
+        if len(rows) % 5 == 0:
+            pd.DataFrame(rows).to_parquet(path)
+            print(f"wildci {part} {scenario} phi{phi:g} chunk {chunk}/{of}: {len(rows)} reps "
+                  f"{time.time() - t0:.0f}s mem {dr.mem_available_gb():.0f}GB", flush=True)
+    pd.DataFrame(rows).to_parquet(path)
+    return path
+
+
+def summarize_wild_ci() -> dict:
+    """design.md section 10: per cell, size (beta = 0), power (+Delta), 95% coverage against
+    [0.93, 0.97] under the 2-MCSE rule, 90% coverage (reported), open endpoints, the identity
+    checks against the stored replications (CR1 estimate; diagnostic p_wild) and precision
+    under the test of record (power; MDE from the mean effective SE)."""
+    from scipy import stats as _st
+    out: dict = {"cells": {}, "criteria": "design.md section 10"}
+    groups: dict = {}
+    for f in sorted(OUT.glob("wildci_*.parquet")):
+        _, part, scen, phi = f.stem.split("_")[:4]
+        groups.setdefault((part, scen, phi), []).append(pd.read_parquet(f))
+    z = float(_st.norm.ppf(0.975))
+    for (part, scen, phi), fl in sorted(groups.items()):
+        d = pd.concat(fl).sort_values("rep").reset_index(drop=True)
+        R = len(d)
+        b = d.true.iloc[0]
+        c95 = float(((d.lo95 <= b) & (b <= d.hi95)).mean())
+        c90 = float(((d.lo90 <= b) & (b <= d.hi90)).mean())
+        rej = float((d.p_wild < 0.05).mean())
+        cell = {"R": R, "true": float(b), "reject_5pct": rej,
+                "reject_mcse": float(np.sqrt(rej * (1 - rej) / R)),
+                "cover95": c95, "cover95_mcse": float(np.sqrt(c95 * (1 - c95) / R)),
+                "cover95_ok_2mcse": dr.in_band(c95, 0.93, 0.97, 0.95, R),
+                "cover90": c90, "cover90_mcse": float(np.sqrt(c90 * (1 - c90) / R)),
+                "open_endpoints": int(d.filter(like="edge_").to_numpy().sum()),
+                "interval_test_disagree": int(((d.p_wild < 0.05)
+                                               != ((d.lo95 > 0) | (d.hi95 < 0))).sum()),
+                "median_width95_over_cr1": float(np.median((d.hi95 - d.lo95)
+                                                           / (2 * z * d.se_cr1))),
+                "mean_n_fits": float(d.n_fits.mean()), "sec_per_rep": float(d.sec.mean())}
+        if scen == "null":
+            cell["size_ok_2mcse"] = dr.in_band(rej, 0.04, 0.06, 0.05, R)
+            se_eff = (d.hi95 - d.lo95) / (2 * z)
+            cell["mde_wild_mean_eff_se"] = float((z + _st.norm.ppf(0.8)) * se_eff.mean())
+            cell["mde_cr1_mean_se"] = float((z + _st.norm.ppf(0.8)) * d.se_cr1.mean())
+        if "grid_disagree" in d:
+            g = d.dropna(subset=["grid_disagree"])
+            cell["grid_reps"], cell["grid_disagree_total"] = len(g), int(g.grid_disagree.sum())
+        st = OUT / f"{part}_{scen}_phi{phi[3:]}_0of1.parquet"
+        if st.exists():
+            s0 = pd.read_parquet(st).set_index("rep").reindex(d.rep)
+            cell["max_abs_diff_beta_vs_stored"] = float(np.nanmax(np.abs(
+                s0.beta.to_numpy() - d.beta.to_numpy())))
+        wl = [pd.read_parquet(f) for f in OUT.glob(f"wild_{part}_{scen}_{phi}_*.parquet")]
+        if wl:
+            w = pd.concat(wl).set_index("rep").reindex(d.rep)
+            ok = w.p_wild.notna().to_numpy()
+            cell["p_identical_to_diagnostic"] = f"{int(np.sum(np.abs(w.p_wild.to_numpy()[ok] - d.p_wild.to_numpy()[ok]) < 1e-12))}/{int(ok.sum())}"
+        out["cells"][f"{part}_{phi}_{scen}"] = cell
+    REPORT.mkdir(parents=True, exist_ok=True)
+    (REPORT / "wild_ci_summary.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
+    return out
+
+
 # ============================================================================ driver
 
 
@@ -340,7 +474,7 @@ def summarize() -> dict:
     out: dict = {"layout": {}, "cells": {}, "checks": {}}
     frames: dict = {}
     for f in sorted(OUT.glob("*of*.parquet")):
-        if f.name.startswith("wild_"):
+        if f.name.startswith("wild"):          # wild_ (diagnostic), wildci_ (P4-a check)
             continue
         part, scen, phi = f.stem.split("_")[:3]
         frames.setdefault((part, phi), {}).setdefault(scen, []).append(pd.read_parquet(f))
@@ -402,13 +536,16 @@ def time_parts(reps: int = 2) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["time", "mc", "wild", "summarize"])
+    ap.add_argument("cmd", choices=["time", "mc", "wild", "wildci", "summarize",
+                                    "summarize_wildci"])
     ap.add_argument("--part")
     ap.add_argument("--scenario", default="null")
     ap.add_argument("--phi", type=float, default=1.0)
     ap.add_argument("--reps", type=int)
     ap.add_argument("--chunk", type=int, default=0)
     ap.add_argument("--of", type=int, default=1)
+    ap.add_argument("--grid-reps", type=int, default=0)
+    ap.add_argument("--grid-points", type=int, default=0)
     a = ap.parse_args()
     if a.cmd == "time":
         r = time_parts()
@@ -416,6 +553,11 @@ def main() -> None:
         (REPORT / "timing.json").write_text(json.dumps(r, indent=1, default=float) + "\n")
     elif a.cmd == "wild":
         wild(a.part, a.scenario, a.phi, a.reps or REPS[a.part], a.chunk, a.of)
+    elif a.cmd == "wildci":
+        wild_ci(a.part, a.scenario, a.phi, a.reps or REPS[a.part], a.chunk, a.of, a.grid_reps,
+                a.grid_points)
+    elif a.cmd == "summarize_wildci":
+        print(json.dumps(summarize_wild_ci(), indent=1, default=float))
     elif a.cmd == "mc":
         mc(a.part, a.scenario, a.reps or REPS[a.part], a.phi, a.chunk, a.of)
     else:
