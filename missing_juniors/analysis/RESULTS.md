@@ -35,8 +35,8 @@ larger at the interval's end. On the section 11 counterfactual that is about **1
 (90% interval 65,000 to 260,000) and **$6.1 billion** of junior pay a year (2021 dollars). The pay
 gap moved the other way: juniors' full-time earnings rose relative to seniors' in the same
 occupation where exposure is higher, **H3 = +0.009** (90% interval +0.004 to +0.015), Holm p 0.010,
-label *detected*; the same interval also lies inside ±Δ = ±0.03, so the shift is detectable and
-small. Hiring in the QWI, the disclosed replication of Tucker (2026) and Wu (2026), shows no tilt
+label *detected, and smaller than the practical-size margin* (the interval also lies inside
+±Δ = ±0.03): a detectable and small shift. Hiring in the QWI, the disclosed replication of Tucker (2026) and Wu (2026), shows no tilt
 either way: **H1 = +0.008** (90% interval −0.055 to +0.059), BH q 0.95, *inconclusive*, with an
 interval about twice as wide as the dry run expected. In the levels (S6), the relative fall in
 exposed occupations comes from seniors growing faster there, not from fewer juniors, and in the
@@ -53,10 +53,12 @@ in exposed work.
 | H2 junior employment (ACS) | −0.0378 | −3.7 | [−0.0578, −0.0142] | [−0.0619, −0.0108] | 0.005 | 0.010 | excludes 0; crosses −Δ | 0.045 | 0.028 (0.62 Δ) / 0.978 | detected (negative) |
 | H3 junior–senior pay gap (ACS) | +0.0093 | +0.9 | [+0.0038, +0.0147] | [+0.0028, +0.0157] | 0.005 | 0.010 | excludes 0; inside ±Δ | 0.03 | 0.012 (0.40 Δ) / 1.00 | detected (positive) |
 
-**The H3 label (needs the author's wording).** H3 meets both preregistered conditions: Holm p 0.010
-< 0.05 (*detected*) and a 90% interval inside ±0.03 (*no difference of practical size*). Section 2
-does not say which label wins when both hold; the frozen code (`p4_estimators.decide`) gives
-*detected* precedence, so `findings.yaml` says *detected*. Both conditions are reported here.
+**The H3 label (author decision 2026-11-09: both, in this order).** H3 meets both preregistered
+conditions: Holm p 0.010 < 0.05 (*detected*) and a 90% interval inside ±0.03 (*no difference of
+practical size*). Section 2 does not say which label wins when both hold; the frozen code
+(`p4_estimators.decide`) gives *detected* precedence, so `findings.yaml` says *detected*. H3 is
+reported as **"detected, and smaller than the practical-size margin"**: a small positive relative
+pay gain for juniors.
 
 **H2 in detail.** Test of record: restricted wild score bootstrap (Webb, 999 draws, 475 OCC2010
 clusters), p = 0.005 (5 of 999), inverted intervals above (no open endpoint). Beside it: CR1 se
@@ -144,7 +146,10 @@ teleworkability coefficient is +0.027; adding it moves H2 away from zero, not to
 placebo age band is not zero:** 55–64-year-olds lost about as much ground against 35–54 in exposed
 occupations as the juniors did. Section 8 reads a non-zero placebo-age estimate as a sign of an
 age-composition artefact; together with rows 5a and 5b and the S6 levels below, the contrast is
-driven by the 35–54 band rising in exposed occupations.
+driven by the 35–54 band rising in exposed occupations. **Caveat stated with H2 wherever H2 is
+reported (author decision 2026-11-09):** the placebo age contrast (−0.035 for H2, −0.042 for H1)
+is about the size of H2 itself, so part of the junior gap may be a pattern across age bands
+relative to 35–54 rather than something specific to juniors; H2 keeps its frozen label.
 
 **Exposure measures (section 5; BH q over the 21-test measures family of section 7, which in the
 frozen code also holds the two placebo treatments).**
@@ -547,7 +552,8 @@ employment rate, the lifetime illustration and M1. No stage reported an error.
 4. A **total band** for M1 (bands are by major group).
 5. The two **exploratory** items of section 10 (the US timing test after Lodefalk et al. and the
    QWI event study with 2022Q2–Q4 quarter by quarter) and the other exploratory splits: not run;
-   running them would be a post-freeze exploratory step, the author's call.
+   not run (author decision 2026-11-09: none of items 1–5 is run post-freeze; each is reported
+   as "not computed by the frozen run").
 6. Labels for S1 (ACS pay): it is in no family, so it has none.
 
 **Notes on how the frozen code reads the preregistration** (not changed, reported): the measures
