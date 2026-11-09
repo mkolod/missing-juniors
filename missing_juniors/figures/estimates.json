@@ -1,0 +1,69 @@
+{
+  "figure": "p4_estimates",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 2,
+    "layer2": 1,
+    "layer3": 1,
+    "layer4": 1,
+    "layer5": 1,
+    "layer6": 1,
+    "layer7": 1,
+    "layer8": 1,
+    "layer9": 1,
+    "layer10": 2,
+    "layer11": 1,
+    "layer12": 1,
+    "layer13": 1,
+    "layer14": 1,
+    "layer15": 1,
+    "layer16": 1,
+    "layer17": 1,
+    "layer18": 1,
+    "layer19": 3,
+    "layer20": 1,
+    "layer21": 3,
+    "layer22": 3,
+    "layer23": 3
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 26532,
+  "vector_render_s": 0.137,
+  "final_pdf_bytes": 26532,
+  "final_render_s": 0.137,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 7.2,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "p4_estimates.pdf",
+    "png_light": "p4_estimates-light.png",
+    "png_dark": "p4_estimates-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_estimates-dark.png": {
+      "colors": 256,
+      "bytes_before": 250596,
+      "bytes_after": 107771
+    },
+    "p4_estimates-light.png": {
+      "colors": 256,
+      "bytes_before": 237438,
+      "bytes_after": 106205
+    }
+  }
+}
