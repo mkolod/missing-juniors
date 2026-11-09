@@ -14,6 +14,8 @@ Contents
   onestep_units / ri_*      randomisation inference by permuting exposure over units (one-step
                             score statistic; exact under the sharp null), test inversion, S1 groups
   score_wild_bootstrap      S2: restricted wild score bootstrap (Kline-Santos) with Webb weights
+  ppml_wild_record          H1/H2 test of record (P4-a): that bootstrap's p and inverted intervals
+                            (wild_draws, score_wild_crit, wild_invert)
   wald_pre                  joint pre-trend Wald test; pretrend_gate (section 8)
   rate_sensitivity, two_step_bootstrap   robustness 9 (section 6.5): generated regressor
   holm, bh, decide          section 7 multiplicity and the section 2 labels
@@ -206,6 +208,137 @@ def score_wild_wald(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray, B: 
     lms = np.einsum("bi,bi->b", Ss, np.linalg.solve(Om, Ss[:, :, None])[:, :, 0])
     return {"lm": lm, "p_boot": float(np.mean(lms >= lm * (1 - 1e-12))),
             "p_chi2": float(_st.chi2.sf(lm, k)), "k": k, "G": G}
+
+
+# ---------------------------------------------------------------- H1/H2 test of record (P4-a)
+# Author decision P4-a (docs/decisions.md 2026-11-05): the test of record for H1 and H2 is the
+# restricted wild score bootstrap of section 7 (Kline-Santos 2012, Webb weights, B = 999, clusters
+# = the units: bridged NAICS units for H1, OCC2010 cells for H2), and their intervals invert it.
+
+
+def wild_draws(G: int, B: int, rng: np.random.Generator, weights: str = "webb") -> np.ndarray:
+    """B x G bootstrap weights, drawn exactly as `score_wild_bootstrap` draws them (same rng
+    call), so that one set of draws serves every b0 of a test inversion."""
+    pts = WEBB if weights == "webb" else np.array([-1.0, 1.0])
+    return pts[rng.integers(0, len(pts), (B, G))]
+
+
+def score_wild_crit(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray, W: np.ndarray,
+                    alphas: tuple = (0.05, 0.10)) -> dict:
+    """The statistic of `score_wild_bootstrap` with given weights W (B x G): t = sum S_g /
+    sqrt(sum S_g^2), t*_b = sum w_bg S_g / sqrt(sum w_bg^2 S_g^2), p = mean(|t*| >= |t|).
+    For each alpha the critical value c_alpha is the m-th largest |t*| with m = ceil(alpha B), so
+    that p >= alpha (not rejected) exactly when |t| <= c_alpha (up to ties of measure zero).
+    `crit` maps alpha to c_alpha; f_alpha = |t| - c_alpha is continuous in the null value b0
+    (restricted fit, scores and the order statistics all move continuously), which the
+    inversion uses for root finding."""
+    B, G = W.shape
+    S = np.bincount(cluster, weights=x_tilde * r, minlength=G)
+    if len(S) != G:
+        raise ValueError("cluster codes exceed the columns of W")
+    t = float(S.sum() / np.sqrt(np.sum(S * S)))
+    ts = np.abs(W @ S) / np.sqrt((W * W) @ (S * S))
+    srt = np.sort(ts)[::-1]
+    crit = {a: float(srt[int(np.ceil(a * B - 1e-9)) - 1]) for a in alphas}
+    return {"t_score": t, "p_wild": float(np.mean(ts >= abs(t) - 1e-15)), "crit": crit, "G": G}
+
+
+def wild_invert(stat, b_hat: float, se: float, levels: tuple = (0.90, 0.95), span: float = 6.0,
+                xtol: float = 1e-5, cache: dict | None = None) -> dict:
+    """Confidence intervals by inverting a test: {b0 : p(b0) >= 1 - level}, i.e. the b0 with
+    f(b0) = |t(b0)| - c_alpha(b0) <= 0, where `stat(b0)` returns score_wild_crit's dict for the
+    null beta = b0 (restricted fit at b0, the SAME bootstrap weights at every b0). As Paper 3b's
+    inverted interval, the set is taken to be an interval around the estimate b_hat (where the
+    score is 0, so f < 0), searched on each side out to b_hat +/- span x se (se: the CR1 SE, for
+    scale only); a side whose f stays <= 0 out there is open (endpoint nan, edge True). Each
+    endpoint is the root of f between the nearest evaluated points inside and outside, by Brent's
+    method to xtol (Paper 3b bisected p itself to 1e-4; the set is the same). The first probe on
+    each side is the CR1 Wald endpoint b_hat +/- z se; evaluations are cached and shared across
+    levels and sides. Returns lo/hi per level (keys lo90, hi90, lo95, hi95), edge flags and the
+    number of restricted fits."""
+    from scipy import optimize
+    from scipy import stats as _st
+    cache = {} if cache is None else cache
+
+    def ev(b: float) -> dict:
+        b = float(b)
+        if b not in cache:
+            cache[b] = stat(b)
+        return cache[b]
+
+    def f(b: float, a: float) -> float:
+        r = ev(b)
+        return abs(r["t_score"]) - r["crit"][a]
+
+    out: dict = {"edge": {}}
+    b_hat = float(b_hat)
+    for lev in sorted(levels):
+        a = round(1 - lev, 10)
+        if f(b_hat, a) > 0:
+            raise RuntimeError("the test rejects at the estimate; b_hat is not the PPML estimate")
+        tag = f"{round(100 * lev):d}"
+        z = float(_st.norm.ppf(1 - a / 2))
+        for side, key in ((-1, "lo"), (1, "hi")):
+            def on_side(b, side=side):
+                return side * (b - b_hat) >= 0
+            outside = [b for b in list(cache) if on_side(b) and f(b, a) > 0]
+            far = b_hat + side * span * se
+            step = z * se
+            while not outside:
+                b = b_hat + side * step
+                if side * (b - far) >= 0:
+                    b = far
+                if f(b, a) > 0:
+                    outside = [b]
+                    break
+                if b == far:
+                    break
+                step *= 1.5
+            if not outside:
+                out[f"{key}{tag}"], out["edge"][f"{key}{tag}"] = float("nan"), True
+                continue
+            bo = min(outside, key=lambda b: abs(b - b_hat))
+            inside = [b for b in list(cache) if on_side(b) and abs(b - b_hat) < abs(bo - b_hat)
+                      and f(b, a) <= 0]
+            bi = max(inside, key=lambda b: abs(b - b_hat))
+            root = optimize.brentq(lambda b, a=a: f(b, a), min(bi, bo), max(bi, bo), xtol=xtol)
+            out[f"{key}{tag}"], out["edge"][f"{key}{tag}"] = float(root), False
+    out["n_fits"] = len(cache)
+    return out
+
+
+def ppml_wild_record(df: pd.DataFrame, y: str, x: str, fe: list[str], cluster: str,
+                     b_hat: float, se: float, B: int, rng: np.random.Generator,
+                     levels: tuple = (0.90, 0.95), xtol: float = 1e-5, span: float = 6.0,
+                     weights: str = "webb") -> dict:
+    """H1/H2 test of record (P4-a): the restricted wild score bootstrap p-value of beta = 0 and
+    the 90/95% intervals inverting it. For each b0 the PPML restricted fit has offset b0 x and
+    the fixed effects free (`ppml_restricted`), x is partialled on all fixed effects under
+    weights mu0(b0), r = y - mu0(b0), cluster scores by `cluster` (codes 0..G-1 in df); the
+    B x G Webb weights are drawn once from rng (G = number of cluster codes in df), so the p at
+    b0 = 0 equals `score_wild_bootstrap` with the same rng state when every cluster keeps an
+    observation. b_hat and se: the unrestricted PPML estimate and its CR1 SE (scale only)."""
+    xv = df[x].to_numpy(float)
+    cl_all = df[cluster].to_numpy()
+    G = int(cl_all.max()) + 1
+    W = wild_draws(G, B, rng, weights)
+    alphas = tuple(round(1 - lv, 10) for lv in levels) or (0.05,)
+    codes_all = [df[f].to_numpy() for f in fe]
+
+    def stat(b0: float) -> dict:
+        d = df.assign(_off_wild=b0 * xv)
+        pos, mu0 = ppml_restricted(d, y, fe, offset="_off_wild")
+        xt = partial_out(xv[pos], [k[pos] for k in codes_all], mu0)[:, 0]
+        return score_wild_crit(xt, d[y].to_numpy(float)[pos] - mu0, cl_all[pos], W, alphas)
+
+    s0 = stat(0.0)
+    if not levels:                       # the p-value alone (size checks)
+        return {"beta": float(b_hat), "p": s0["p_wild"], "t_score": s0["t_score"], "G": G,
+                "B": B, "n_fits": 1}
+    inv = wild_invert(stat, b_hat, se, levels, span, xtol, cache={0.0: s0})
+    return {"beta": float(b_hat), "p": s0["p_wild"], "t_score": s0["t_score"], "G": G, "B": B,
+            **{k: v for k, v in inv.items() if k != "n_fits"}, "n_fits": inv["n_fits"],
+            "inference": "restricted wild score bootstrap (Webb), inverted intervals"}
 
 
 def partial_out_on(X: np.ndarray, Z: np.ndarray, codes: list[np.ndarray], w: np.ndarray
