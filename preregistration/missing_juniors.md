@@ -8,7 +8,11 @@ and the dry run (section 0.1). The full dry run (simulated) ran 2026-10-31/11-01
 decisions of 2026-11-01 on its five open items are written into sections 6.4, 6.5, 7, 8 and 13
 and re-checked on the same simulated draws (papers/p4_missing_juniors/analysis/dryrun/design.md
 section 8, fixed before the re-checks). Numbers that the layout check or the dry run must supply are marked
-[layout] or [dry run]. Nothing in this document was chosen after looking at
+[layout] or [dry run]. **Freeze preparation (2026-11-05):** the sources were pulled and the layout
+check was run (section 0.2, "Read at the layout check"); the dry run was repeated on the real
+layout for the precision numbers of section 12; the loaders, the analysis code, the configuration
+and the guarded runner were written. Choices made at the layout step are marked [D1]–[D10] and
+listed in docs/decisions.md (2026-11-05) for the author's confirmation at the tag. Nothing in this document was chosen after looking at
 outcomes of this paper's data; section 0.2 lists everything that has been seen, including
 published results on the same public data (Tucker 2026), which bear on how blind H1 can be (Q2).
 
@@ -178,15 +182,66 @@ has been opened.
   the 2024 PUMS data dictionary; the BLS OEWS FAQ; the BLS NLS access page; Revelio's RPLS
   methodology page; the GitHub metadata (licence) of the Dingel–Neiman repository.
 
+**Read at the layout check (2026-11-05; section 0.1 step 2; `ailabor.analysis.p4_layout`, record
+papers/p4_missing_juniors/analysis/layout/layout.json).** Structure only; no hires, employment,
+separations or earnings value, growth rate, junior–senior ratio or regression was computed, and
+no QWI or J2J value column and no ACS employment status, earnings, hours or weeks were read.
+- QWI R2026Q3 (`sa_f_gs_n4_op_u`, 50 states and DC; md5 of every file checked against the
+  release's md5sum files): column names; the version lines (49 states end 2025Q4, one 2025Q3;
+  Alaska ends 2016Q2 and Michigan 2021Q4, so neither has post-window quarters); codes (sex 0–2;
+  age groups A03–A07 kept; ind_level 4; **ownership A05, "All Private": the `op` files are private
+  ownership, not all ownership** [D8]); 308 NAICS 4-digit codes, **all on NAICS 2022** (5131, 5132,
+  5161, 5162, 5178, 5192, 4551, 4552 present; no 2017-only code); HirN flags 1 (published) and 5
+  (suppressed) only in 2015–2025, plus −1 in a few 2005–2014 cells; the H1 grid of 51 states × 258
+  bridged units × 2 bands × 32 quarters (842,112 cells), of which 15.8% of junior and 17.5% of
+  senior cells are missing (suppressed, outside a state's coverage or absent), by
+  employment-weighted exposure quintile 19.5%, 17.9%, 12.1%, 13.5%, 12.3% of junior cells; 59% of
+  state × unit × band series never missing. 25 QWI industries have no OEWS staffing and drop out of
+  H1 (crop and animal production 111x–112x, forestry 1131–1132, fishing and hunting 1141–1142,
+  1153, private households 8141, public administration 92xx).
+- The firm-age and firm-size files (`sa_fa`, `sa_fs`, NAICS 4-digit): rows, categories 1–5 and the
+  HirN flags of the post window.
+- J2J R2026Q3 (`sa_f_gs_ns_oslp_u`): columns, version lines (2005Q1–2025Q3 in the window used),
+  ownership A00, 20 sector codes (92 without OEWS staffing; 19 with sector exposure), J2JHire flags
+  (all published in the window).
+- ACS 1-year PUMS 2010–2019 and 2021–2024: column names; 80 replicate weights each year; WKW to
+  2018 and WKWN from 2019; RELP to 2018 and RELSHIPP from 2019; occupation codes: 2010 Census codes
+  in 2010–2011, the 2012 revision in 2012–2017 and 2018 codes from 2018 (every code in each year's
+  list; no person with an occupation code left unmapped to OCC2010; 0.7–1.0% of persons on OCC2010
+  codes without exposure, the military codes); the software codes present (1010, 1020 to 2017;
+  1010, 1021, 1022 from 2018; 1005, 1220, 1240 throughout); ADJINC one value per year. **Sample
+  persons with an occupation code** (any employment status), pooled over the 12 years: juniors
+  22–25 median 76 per occupation-year (10th percentile 12, 90th 612; 1,171 of 6,502 occupation-years
+  below 20); seniors 35–54 median 508 (10th 87). Per-year counts were written only to a
+  gitignored file for the dry run's cell sizes, which uses their mean over years.
+- OEWS May 2019 national 4-digit file: 250 industries (20 OEWS aggregates such as 3250A1 or 327000,
+  split to their member codes [D4]), 98.1% of employment in published detailed occupations, 92.4%
+  mapped to OCC2010 through Paper 3's patterns and 5.6% through the broad-group fallback for hybrid
+  codes (e.g. 15-1256) [D5]; 258 bridged units with staffing; sd of E<sub>i</sub> 0.58 across units
+  (0.60 weighted by OEWS employment); shock-level effective number of occupations 1/HHI = 90.6.
+- The NAICS 2017–2022 concordance: connected components at 4 digits [D4]: three multi-code units
+  (retail trade 441–459 except a few, 22 codes; 5131, 5161, 5162, 5192; 5171, 5178); software
+  publishers (5112 → 5132) and 5415 are their own units.
+- Exposure (treatment): 475 OCC2010 cells with Eloundou human beta (one of Paper 3's 476 has no
+  primary score); the software group on OCC2010 is two cells, 1010 (96th percentile) and 1020
+  (75th percentile), because Census 2018 codes 1021 (15-1252) and 1022 (15-1253) both map to OCC2010
+  1020 [D6]; data scientists (15-2051) are in Census code 1240 (OCC2010 1240, other mathematical
+  science occupations); 1220 is operations research analysts. Dingel–Neiman teleworkability
+  covers 452 of the 475 cells.
+- CPS basic monthly (Paper 3b's extract 3): 140 months 2015-01 to 2026-09, October 2025 missing;
+  the variable list. FRED DGS2 (from 1976) and FEDFUNDS (from 1954): date ranges.
+
 **General knowledge of the drafter (from training, not from the data).** That young workers' hiring
 is more cyclical than older workers'; that tech hiring fell in 2022–23; that Section 174
 amortisation of software R&D took effect for tax years from 2022. None is a Paper 4 outcome.
 
 ### 0.3 Not seen
 
-No QWI, J2J, ACS PUMS, CPS basic monthly (other than Paper 3's January files, which were not
-tabulated by age and exposure), OEWS industry-specific or NLSY value has been downloaded or opened
-for Paper 4. No junior–senior contrast of any kind has been computed on any data by the program.
+The QWI, J2J, ACS PUMS and OEWS May 2019 industry files were downloaded on 2026-11-05 and only
+their structure was read (section 0.2). No QWI, J2J or CPS outcome value, no ACS employment
+status, earnings, hours or weeks, and no NLSY value has been opened for Paper 4. No junior–senior
+contrast of any kind has been computed on any data by the program; the dry run on the real layout
+used simulated outcomes only.
 
 ## 1. Question, scope and estimands
 
@@ -229,8 +284,10 @@ currently treats as a scenario.
 - **Software groups (author's, as for Papers 2 and 5):** SOC 15-1252, 15-1251, 15-1253 main;
   15-1221 and 15-2051 reported separately; industries NAICS 5415 and software publishers (5112 in
   NAICS 2017; 513210 in NAICS 2022), with 518 as related. Census occupation codes for the ACS:
-  1010, 1021, 1022 for the main group and 1220 for data scientists [layout: confirm], as in
-  p2_new_work.md §6.3.
+  1010, 1021, 1022 for the main group (on OCC2010: 1010 and 1020, two cells; layout check) and,
+  for data scientists, Census 1240 (OCC2010 1240, which also holds mathematicians and
+  statisticians; 1220 in the draft was operations research analysts) [D6], as in p2_new_work.md
+  §6.3 and Paper 2's decision (a) of 2026-11-05.
 - **Deflator:** CPI-U NSA (FRED CPIAUCNS), annual average for ACS earnings (after ADJINC), as Papers
   2, 3 and 7.
 - **Worker units:** jobs and pay at pre-shock levels (HANDOFF item 2); here the 2019 ACS and QWI
@@ -247,7 +304,9 @@ currently treats as a scenario.
   papers line up. Age is a proxy for career stage; potential experience (age − years of schooling
   − 6 ≤ 3) is a robustness check in the ACS.
 - **Pre and post windows [Q8].** QWI: pre 2015Q1–2019Q4, post 2023Q1 to the last quarter of the
-  release pinned at the freeze (2025Q3 in R2026Q3; 2025Q4 if R2026Q4 is out before the freeze);
+  release pinned at the freeze (**R2026Q3, whose last quarter is 2025Q4** in 49 of 51 state files,
+  so the post window is 2023Q1–2025Q4, 12 quarters [D1]; R2026Q4 had 20 of 51 states at the pull,
+  2026-11-05, and is not used);
   2020Q1–2022Q4 are excluded (COVID and the quarter of the release). ACS: pre 2015–2019; post
   2023, 2024 and 2025 if the 2025 1-year PUMS is released before the freeze (its date is "TBD"
   after a disclosure-avoidance order; section 3); 2020 (experimental), 2021 and 2022 excluded.
@@ -319,21 +378,24 @@ this PR. Nothing has been downloaded for Paper 4 yet (section 0.3).
 
 | Source | Use | Access | Version | Licence / redistribute | Status |
 |---|---|---|---|---|---|
-| LEHD Quarterly Workforce Indicators, state files, sex × age (`sa`), firm-level (`f`), all ownership (`op`), NAICS 4-digit (`n4`), state geography (`gs`); indicators HirN, HirA, Emp, EmpS, Sep, EarnS, EarnHirNS, status flags | H1; S1 (industries); S4 (firm age and size, `fa`/`fs` files) | lehd.ces.census.gov bulk CSV, no login | Pinned release at the freeze (R2026Q3: data to 2025Q3; R2026Q4 expected about December 2026) | US government work; cite the Census Bureau, the LEHD program and the release ID; do not alter the precision of published values (Census API terms) | Not pulled |
-| National QWI (beta) | Not used for estimation (NAICS sectors only, private only); a sector-level consistency check of state sums | as above | R2026Q3 | as above | Not pulled |
-| LEHD Job-to-Job Flows (J2J), `sa` by sector | S2 | as above | R2026Q3: data to 2025Q3 | as above | Not pulled |
-| Census ACS 1-year PUMS, person files, 2010–2019, 2023, 2024 (2025 if released before the freeze) | H2, H3, S1, S5, M1, section 11; placebo date (2010–2017); 80 replicate weights | census.gov, no login | 2024 PUMS released 2025-12-04; 2025 PUMS "TBD" (schedule page updated 2026-10-13) | Public domain; cite the Census Bureau | Not pulled (planned also for Paper 2) |
-| BLS OEWS national industry-specific estimates, May 2019, NAICS 4-digit | Industry exposure (staffing shares) [Q6] | bls.gov, no login | May 2019 (NAICS 2017; hybrid SOC) | Public domain | Not pulled |
+| LEHD Quarterly Workforce Indicators, state files, sex × age (`sa`), firm-level (`f`), private ownership (`op`, code A05 "All Private"; the draft's "all ownership" was a mislabel, layout check [D8]), NAICS 4-digit (`n4`), state geography (`gs`); indicators HirN, HirA, Emp, EmpS, Sep, EarnS, EarnHirNS, status flags | H1; S1 (industries); S4 (firm age and size, `fa`/`fs` files) | lehd.ces.census.gov bulk CSV, no login | R2026Q3 pinned (data to 2025Q4; R2026Q4 had 20 of 51 states on 2026-11-05) | US government work; cite the Census Bureau, the LEHD program and the release ID; do not alter the precision of published values (Census API terms) | Pulled 2026-11-05 (`p4_qwi`, `p4_qwi_firm`) |
+| National QWI (beta) | Not used for estimation (NAICS sectors only, private only); a sector-level consistency check of state sums | as above | R2026Q3 | as above | Pulled 2026-11-05 (`qwi_us_sa_f_gn_ns_op_u`) |
+| LEHD Job-to-Job Flows (J2J), `sa` by sector | S2 | as above | R2026Q3: data to 2025Q3 | as above | Pulled 2026-11-05 (`p4_j2j`; ownership A00) |
+| Census ACS 1-year PUMS, person files, 2010–2019, 2021–2024 (2021–2022 for robustness 7 only; 2025 if released before the freeze) | H2, H3, S1, S5, M1, section 11; placebo date (2010–2017); 80 replicate weights | census.gov, no login | 2024 PUMS released 2025-12-04; 2025 PUMS not released on 2026-11-05 (HTTP 404) | Public domain; cite the Census Bureau | Pulled 2026-11-05 (`p4_acs_pums`) |
+| BLS OEWS national industry-specific estimates, May 2019, NAICS 4-digit | Industry exposure (staffing shares) [Q6] | bls.gov, no login (scripts get HTTP 403; the Internet Archive's copy was pulled, to be verified once by browser) | May 2019 (NAICS 2017; hybrid SOC) | Public domain | Pulled 2026-11-05 (`p4_oews_2019_ind`) |
 | BLS OEWS national, May 2021 | Exposure weights | — | as Papers 2 and 3 | Public domain | Pulled |
 | Eloundou et al. labels | Treatment | GitHub, commit 0471612 | as Paper 3 | MIT | Pulled |
 | AIOE; SML; Webb; Autor–Dorn RTI | Alternative exposure and placebos | as Paper 3 | as Paper 3 | AIOE, Webb, Autor–Dorn: none stated (ask); SML: CC BY 4.0 | Pulled |
-| IPUMS CPS basic monthly, 2015-01 to the last month before the freeze | S3 (timing, entry flows) [Q11] | IPUMS API (author's existing key) | October 2025 was never collected | IPUMS terms: no redistribution of microdata; cite | Not pulled |
-| Dingel–Neiman teleworkability by occupation | Robustness: remote-work co-treatment [Q10] | GitHub `jdingel/DingelNeiman-workathome` | latest commit at the pull | GPL-3.0 (repository licence, read from GitHub metadata 2026-10-28; whether it is meant to cover the scores is not stated) | Not pulled |
-| FRED: 2-year Treasury yield (DGS2), effective federal funds rate | Robustness: rate sensitivity (section 6.5) [Q9] | FRED, no key | to the end of the pre window | Treasury and Board data, public domain; cite FRED | Not pulled |
+| IPUMS CPS basic monthly, 2015-01 to the last month before the freeze | S3 (timing, entry flows) [Q11] | IPUMS API (author's existing key) | October 2025 was never collected; Paper 3b's extract 3 (to 2026-09) is used | IPUMS terms: no redistribution of microdata; cite | Pulled for Paper 3b 2026-11-05 |
+| Dingel–Neiman teleworkability by occupation | Robustness: remote-work co-treatment [Q10] | GitHub `jdingel/DingelNeiman-workathome` | commit 3ebab4f (Paper 3b's pull) | GPL-3.0 (repository licence, read from GitHub metadata 2026-10-28; whether it is meant to cover the scores is not stated) | Pulled for Paper 3b 2026-11-05 |
+| FRED: 2-year Treasury yield (DGS2), effective federal funds rate | Robustness: rate sensitivity (section 6.5) [Q9] | FRED, no key | to the end of the pre window | Treasury and Board data, public domain; cite FRED | Pulled 2026-11-05 (DGS2 Paper 3b's pull; FEDFUNDS `p4_fred`) |
 | CPI-U NSA (CPIAUCNS) | Deflator | FRED | as Paper 3 | Public domain | Pulled |
 | NLSY97 | Not used here; Paper 4b (pre-AI experience–wage profiles) | NLS Investigator (download without an account appears possible, untested) | Rounds 1–21 released 2026-01-23 | BLS; terms to be read at the pull | Not pulled |
 | Résumé and promotion data (Revelio, Lightcast, LinkedIn) | Not used | — | — | Commercial or application-only; Revelio's free RPLS has no age or seniority | The plan's promotion rates have no free source [Q15] |
 | ADP payroll | Not used | — | — | Available only through coauthorship | — |
+
+Also pulled (2026-11-05): the Census NAICS 2017↔2022 concordances (`p4_naics`, for the bridge of
+section 3.2) and the LEHD schema V4.14.0 label files (`p4_lehd_schema`).
 
 **Permissions.** No new source lacks a licence. The rows for AIOE, Webb and Autor–Dorn in
 docs/permissions.md are extended to Paper 4; the QWI and J2J, the ACS PUMS (Paper 4 added), IPUMS
@@ -341,13 +403,19 @@ CPS monthly (Paper 4 added) and Dingel–Neiman (GPL-3.0) go under "attribution 
 
 ### 3.2 Units, cells and vintages
 
-- **QWI cells:** state s × NAICS 4-digit industry i × age band a × quarter t, sexes combined, all
-  ownership. NAICS vintage of the QWI history [layout]: if QWI publishes all quarters on one NAICS
-  vintage, it is used as is; if not, industries changed between vintages are aggregated to the
-  finest consistent set before any value is read (Q12 of Paper 2). Status flags: suppressed cells
-  are missing (PPML drops them); the share of missing junior cells by exposure quintile is reported
-  [layout], and a balanced-panel robustness uses only cells never suppressed.
-- **ACS occupations:** OCC2010 harmonised (2010 Census codes in 2010–2017, 2018 codes from 2018),
+- **QWI cells:** state s × NAICS 4-digit industry i × age band a × quarter t, sexes combined,
+  private ownership (A05, the `op` files [D8]). NAICS vintage of the QWI history (layout check):
+  **every quarter is on NAICS 2022**, so the QWI history needs no bridge of its own; the staffing
+  shares (OEWS May 2019, NAICS 2017) are joined to it through the 2017↔2022 concordance:
+  industries changed between the vintages are aggregated to the finest consistent set, the
+  connected components of the 6-digit concordance at 4 digits (258 units with staffing; three
+  multi-code units) [D4], before any value is read (Q12 of Paper 2). Status flags: values flagged
+  −2, −1, 5 or 11 are missing [D3] (PPML drops them); a band is missing if any of its age groups is,
+  and a bridged unit if any of its industries is; the share of missing junior cells by exposure
+  quintile (layout check) is 19.5%, 17.9%, 12.1%, 13.5% and 12.3% (quintiles 1–5), and a
+  balanced-panel robustness uses only state × unit series never missing.
+- **ACS occupations:** OCC2010 harmonised (2010 Census codes in 2010–2011, their 2012 revision in
+  2012–2017, 2018 codes from 2018; layout check),
   mapped with Paper 3's crosswalks (census2010_to_occ2010, census2018_to_occ2010); about 476
   OCC2010 cells with exposure. Many-to-many splits use 2019 employment shares (ES).
 - **ACS sample:** civilians aged 22–25 and 35–54 (also 26–34 and 22–29 for reporting), not living
@@ -357,7 +425,11 @@ CPS monthly (Paper 4 added) and Dingel–Neiman (GPL-3.0) go under "attribution 
   applied, then CPI to 2021 dollars; enrolled students excluded (SCH = 2, 3).
 - **Industry exposure:** E<sub>i</sub> = Σ<sub>o</sub> s<sub>io</sub> e<sub>o</sub>, with
   s<sub>io</sub> the May 2019 OEWS employment share of occupation o in industry i and
-  e<sub>o</sub> the standardised occupation exposure (section 5) [Q6].
+  e<sub>o</sub> the standardised occupation exposure (section 5) [Q6]. OEWS detailed rows with
+  suppressed employment are left out of the shares; hybrid SOC codes without a Census match take
+  the OEWS-2021-weighted mean exposure of their SOC broad group [D5]; an OEWS aggregate code (e.g.
+  3250A1) contributes its staffing to each member industry with its employment split equally
+  [D4].
 
 ## 4. Outcomes
 
@@ -374,7 +446,8 @@ CPS monthly (Paper 4 added) and Dingel–Neiman (GPL-3.0) go under "attribution 
 
 - **Primary:** Eloundou human beta, standardised as in section 1.3. Occupations: e<sub>o</sub> on
   OCC2010. Industries: E<sub>i</sub> in the same units (not re-standardised; its sd is smaller than
-  1 and is reported [layout]), so β<sub>1</sub> and β<sub>2</sub> are on one scale.
+  1: 0.58 across the 258 units, 0.60 weighted by OEWS employment; layout check), so
+  β<sub>1</sub> and β<sub>2</sub> are on one scale.
 - **Reported alongside, in one table and one figure:** Eloundou GPT-4 beta (the measure of Canaries
   and Tucker, so the comparison in section 16 is like for like) [Q14]; the pre-2022-task
   recomputation; AIOE; SML; Webb AI. Webb robot exposure and RTI are placebo treatments (as Paper 3
@@ -454,12 +527,16 @@ with every H3 result, beside H2; the median gap (RIF regression at the median) i
 S1 replaces e<sub>o</sub> (E<sub>i</sub>) with a software-group indicator, with placebo groups
 drawn from a **size-matched pool**: for each member of the software group, the 20 occupations
 (industries) outside the group nearest to it in log 2019 junior employment (junior hires, QWI);
-each placebo group takes one unit from each member's pool, no unit twice [layout] (author decision
+each placebo group takes one unit from each member's pool, no unit twice (layout check: the
+ACS group is OCC2010 1010 and 1020, two units [D6]; the QWI group NAICS 5415 and 5132) (author decision
 2026-11-01, before the freeze, replacing "2019 junior employment above the software group's median
 member", whose randomisation test was over-sized in the dry run), and randomisation inference over
 them. If the dry-run size check of the matched test fails for a source, S1 from that source is
 reported as descriptive (author decision 2026-11-01, fixed before the re-check); none failed
-(sizes 0.064–0.075). **S1's interval** (for its labels) inverts the matched randomisation test:
+(sizes 0.064–0.075) on the simulated layout. On the real layout (2026-11-05) S1 (QWI) failed at
+φ = 1 (size 0.105, inverted-interval coverage 0.885), so **S1 (QWI) is descriptive** (author
+decision P4-b, 2026-11-05, before the freeze): its estimate, p and interval are reported, without a
+label and outside the secondary family, which is H1, S1 (ACS employment) and S2. **S1's interval** (for its labels) inverts the matched randomisation test:
 b0 is kept when the shifted group statistic b<sub>G</sub> − b0 has randomisation p > α against
 the placebo groups, so the 95% (90%) interval is b<sub>G</sub> ± the 50th (100th) largest
 |placebo statistic| of 999; it replaces the group's cluster-robust interval, which covered only
@@ -504,8 +581,8 @@ coverage 0.920–0.964, section 13). S2 is H1 on J2J with ages
 
 ## 7. Inference and multiple testing
 
-- **Clusters:** NAICS 4-digit industry for H1 (treatment level; about 300 clusters [layout]); OCC2010
-  occupation for H2 and H3 (about 470). CR1 for PPML (CR3 is not available for `fepois`), CR3 for
+- **Clusters:** NAICS 4-digit industry for H1 (treatment level; 258 bridged units, layout check);
+  OCC2010 occupation for H2 and H3 (475). CR1 for PPML (CR3 is not available for `fepois`), CR3 for
   OLS (H3) with pyfixest's CRV3 scaling; R reference fixest (CR1, and the leave-one-occupation-out
   refits for CR3, since clubSandwich's CR3 is singular with effects nested in the clusters) (author decision 2026-10-29, before the freeze). ACS replicate-weight (SDR, 80 replicates) SEs are
   computed for H2 and H3 and the cluster-robust SE is checked to be at least as large (ES).
@@ -517,6 +594,17 @@ coverage 0.920–0.964, section 13). S2 is H1 on J2J with ages
   beside it with its size measured in the dry run (0.035 at φ = 1, 0.005 at φ = 3, so
   conservative), and this is disclosed with every H1 result (author decision 2026-11-01, before the
   freeze).
+- **Test of record for H1 and H2 (author decision P4-a, 2026-11-05, before the freeze; it replaces
+  the cluster-robust test of record of the bullet above):** the restricted wild score bootstrap of
+  the S2 bullet below (Kline–Santos 2012, Webb weights, 999 draws, clusters = the units: bridged
+  NAICS units for H1, OCC2010 cells for H2), whose p-value of β = 0 enters the labels, Holm (H2)
+  and BH (H1); the 90% and 95% intervals invert it: b0 is kept when the same test of β = b0
+  (restricted fit with offset b0 x, the same bootstrap draws at every b0) has p ≥ α, the set
+  taken to be an interval around the estimate (`p4_estimators.ppml_wild_record`). The magnitudes
+  and M1 (section 11) use these intervals. The CR1 SE, interval and p and the randomisation p are
+  reported beside it, with the real-layout dry run's CR1 size and coverage (section 12). Reason:
+  on the real layout CR1 was liberal (H1 size 0.11–0.12, H2 coverage 0.898 at +Δ), the wild test
+  was not (section 13). Robustness, placebo and subgroup specifications keep CR1 (section 9).
 - **S2:** about 20 sector clusters: wild cluster restricted bootstrap with Webb weights (ES "Few
   clusters"), in its PPML form, the restricted wild score bootstrap (Kline–Santos 2012) (author decision 2026-10-29, before the freeze).
 - **Confirmatory family:** H2, H3 (Q3). **Holm** over the two raw p-values (different estimators
@@ -551,8 +639,10 @@ coverage 0.920–0.964, section 13). S2 is H1 on J2J with ages
   2019→2023 step bounded by M̄ × 4 (ACS) or M̄ × 13 (QWI quarters), later steps by M̄.** The
   bound is finite but wide (median M̄ = 1 width about 10Δ for H2, 6Δ for H3, 117Δ for H1 without
   a pre-trend). **H1's bound uses annual averages of its quarterly event-study coefficients**
-  (2015–2018; 2023, 2024, and 2025 from three quarters; reference 2019; the 2019→2023 step
-  bounded by M̄ × 4; the target still the average of the 11 quarterly post coefficients) (author
+  (2015–2018; 2023, 2024, and 2025, each from four quarters now that the post window ends 2025Q4
+  [D1]; reference 2019; the 2019→2023 step
+  bounded by M̄ × 4; the target still the average of the quarterly post coefficients, 12 with
+  R2026Q3) (author
   decision 2026-11-02, before the freeze; the quarterly bound's steps were noisy single quarters
   and its gap 13 steps). Dry run: coverage 100% in both cells, median M̄ = 1 width 26Δ without a
   pre-trend (117Δ quarterly). In every dry-run replication the M̄ = 1 interval contained 0, so the
@@ -631,8 +721,9 @@ occupations (2021 dollars). The sign is not presumed: a positive β gives "addit
 same formula. Intervals come from the coefficient's interval. **Rough scale, from assumptions, not
 data:** about 12 million employed 22–25-year-olds, of whom about half in occupations above mean
 exposure, with mean e<sub>o</sub> of about 0.8 among them, so β = −0.045 corresponds to roughly
-200,000 junior jobs, and at about $40,000 a year to about $8 billion a year of junior pay [layout
-replaces these with ACS 2019 values]. These numbers are not used for any choice.
+200,000 junior jobs, and at about $40,000 a year to about $8 billion a year of junior pay. These
+numbers are not used for any choice. They were not replaced at the layout check, because the ACS
+2019 values are employment and earnings by exposure; the run computes them (as Paper 3b).
 
 **Who loses.** S5's groups, and whether the missing juniors are absent from employment or employed
 elsewhere: the employment rate of 22–25s overall (ACS) is shown beside H2, since a relative fall in
@@ -652,26 +743,44 @@ missing juniors if nothing else adjusts:
 \Delta S_{o,\,y+9} = \pi_o\, \Delta J_{o,y},\qquad \pi_o = \frac{N_{o,\,31\text{–}34,\,2019}}{N_{o,\,22\text{–}25,\,2010}}
 ```
 
-π<sub>o</sub> is a synthetic-cohort ratio from ACS 2010 and 2019 (both pre-AI; the occupation-code vintage of ACS 2010 [layout]), not a retention
+π<sub>o</sub> is a synthetic-cohort ratio from ACS 2010 and 2019 (both pre-AI; ACS 2010 carries 2010 Census occupation codes, layout check), not a retention
 probability; it can exceed 1 where people enter at later ages, and is reported by major occupation
 group. ΔJ<sub>o,y</sub> uses β<sub>2</sub> and its interval. The projection is shown as a band
 (β's 90% and 95% intervals crossed with π's sampling uncertainty from the replicate weights) for
 2032–2034, without a label and with the caveat that it ignores re-entry, mid-career entry from other
-occupations and any change in π. The calibrated model that relaxes this is Paper 4b.
+occupations and any change in π. The calibrated model that relaxes this is Paper 4b. Projected years are y + 9 for the post years
+2023 and 2024 (2032, 2033); 2034 joins with ACS 2025.
 
 ## 12. Precision: margins, MDE and power
 
 Margins are fixed above and do not change. MDEs (80% power, 5% two-sided) are computed in the dry
-run from the real layout with simulated outcomes; the numbers below are **rough, provisional, from
-assumptions stated here, not from data**, and are replaced at the dry run.
+run from the real layout with simulated outcomes. **Numbers of record (dry run on the real layout,
+2026-11-05; `ailabor.analysis.p4_realdry`, papers/p4_missing_juniors/analysis/dryrun/real_layout/
+summary.json):** MDE = (z<sub>0.975</sub> + z<sub>0.80</sub>) × mean standard error at β = 0, with
+the Monte Carlo sd version beside it; power = rejection rate at +Δ. The real layout: 51 states ×
+258 bridged NAICS units × 32 quarters (QWI), 475 OCC2010 cells with their real exposure and the
+real sample persons per occupation and band (the mean over the 12 years), 51 states × 19 sectors
+(J2J); every outcome and every other cell size simulated as in the first dry run.
 
-| | Δ | Provisional MDE | Assumptions |
-|---|---|---|---|
-| H1 (secondary) | 0.045 | about 0.04–0.06 | about 300 industries, effective about 150 after size weighting; residual sd of the pre–post change in the log junior–senior hires gap 0.10 across industries; sd of E<sub>i</sub> 0.4–0.6 in occupation-sd units |
-| H2 | 0.045 | about 0.03 (Holm worst case about 0.034) | about 470 occupations, effective about 150; residual sd 0.13 (ACS sampling noise with about 100 sample juniors per occupation-year in the median occupation, plus true shocks of sd 0.10) |
-| H3 | 0.03 | about 0.015 | as H2, residual sd 0.06 |
-| S1 (secondary) | 0.10 | about 0.3–0.5 | one group; placebo-group dispersion 0.10–0.20 (a guess) |
-| S2 (secondary) | 0.045 | about 0.10–0.15 | about 20 sectors; sector exposure sd about 0.3 |
+| | Δ | MDE (mean SE) | MDE (MC sd) | Power at Δ | Notes |
+|---|---|---|---|---|---|
+| H1 (secondary) | 0.045 | 0.046 (φ 1), 0.045 (φ 3): 1.00–1.03 Δ | 0.061, 0.055 (1.21–1.36 Δ) | 0.78, 0.785 (CR1) | CR1 is liberal on the real layout: size 0.11–0.12, 95% coverage 0.88–0.895 (fails 13.1); RI size 0.11 (φ 1, fails), 0.075 (φ 3); the restricted wild score bootstrap has size 0.06 and 0.05, power 0.795 (diagnostic, section 13) |
+| H2 | 0.045 | 0.027 (0.61 Δ); Holm worst case 0.030 (0.66 Δ) | 0.029 | 0.97 | CR1 size 0.076, 95% coverage 0.924 at β = 0 and 0.898 at +Δ (the latter fails 13.2); RI size 0.048; wild score bootstrap size 0.054, power 0.978 |
+| H3 | 0.03 | 0.012 (0.40 Δ); Holm worst case 0.013 (0.44 Δ) | 0.012 | 1.00 | passes 13.2 (coverage 0.934, 0.94; CR3 size 0.066; RI 0.058) |
+| S1 (secondary) | 0.10 | ACS employment 0.23, ACS pay 0.10, QWI 0.20–0.22 (2.8 × MC sd of the group statistic) | | | matched test: size 0.030 (ACS employment), 0.060 (pay), 0.105 / 0.060 (QWI φ 1 / 3); inverted-interval coverage 0.968, 0.94, 0.885 / 0.94 (QWI φ 1 fails) |
+| S2 (secondary) | 0.045 | 0.066 (1.48 Δ) | 0.074 | 0.41 | wild score bootstrap size 0.06; coverage 0.905, 0.915 |
+
+The provisional numbers of the approved draft (from assumptions, not data) were: H1 about
+0.04–0.06, H2 about 0.03 (Holm about 0.034), H3 about 0.015, S1 about 0.3–0.5, S2 about
+0.10–0.15. **Decided by the author (2026-11-05, before the freeze):** the test of record of H1
+and H2 is the restricted wild score bootstrap with inverted intervals (P4-a, section 7); S1 (QWI)
+is descriptive (P4-b, section 6.4). **Precision under the test of record** (coverage check of
+2026-11-07, section 13; MDE = (z<sub>0.975</sub> + z<sub>0.80</sub>) × the mean effective SE, the
+95% inverted interval's width / (2 z<sub>0.975</sub>), at β = 0): **H1** MDE 0.047 (φ 1) and
+0.046 (φ 3), 1.03–1.05 Δ; power at Δ 0.795 and 0.775; **H2** MDE 0.028 (0.62 Δ), power 0.978.
+The inverted intervals are 3% (H2) and 5–6% (H1) wider than the CR1 intervals (median ratio).
+These replace the CR1 MDE and power of H1 and H2 in the table above as the numbers of record; the
+CR1 numbers stay in the table for comparison. Margins unchanged.
 
 **Stated in advance.** H2 and H3, the confirmatory family, can reach their margins on these assumptions; H1 is at its margin
 and may be inconclusive under a true effect of size Δ, because industry exposure averages over
@@ -730,6 +839,37 @@ bootstrap-calibrated pre-tests have size 0.042 (H2, MCSE 0.9) and 0.072 (H3, MCS
 (H3 outside the band as written), rejection 1.000 under the planted trend; S1's inverted
 randomisation interval covers 0.932–0.964 (ACS employment, all five cells), 0.920 and 0.925 (QWI,
 MCSE 1.9; outside the band as written) and 0.932 (ACS pay): pass. No fallback triggered.
+
+**Dry run on the real layout (2026-11-05, before the freeze; simulated outcomes only).** Checks 1,
+2 and 5 re-run on the real cells (section 12 has the layout and the numbers): H1 200 replications
+per cell (β ∈ {0, +Δ}, φ ∈ {1, 3}), H2 and H3 500, S2 200, the first run's simulation parameters
+unchanged. **Passes:** bias in every cell; H3 everything; H2's randomisation size (0.048); S2's
+wild size (0.06) and coverage; S1's matched test for ACS employment and pay, and for QWI at φ = 3.
+**Fails:** H1's CR1 coverage (0.88–0.895) and size (0.11–0.12), and its randomisation size at
+φ = 1 (0.11); H2's CR1 coverage at +Δ (0.898; 0.924 at β = 0, size 0.076); S1 (QWI) at φ = 1 (size
+0.105, coverage 0.885). **Diagnostic for the author** (criterion fixed before it was run, size
+4–6% under the 2-MCSE rule; same simulated outcomes): the restricted wild score bootstrap of
+section 7 (Kline–Santos, Webb, 999 draws, clusters = units) has size 0.06 and 0.05 (H1, φ 1 and 3)
+and 0.054 (H2), power 0.795 (H1) and 0.978 (H2). The author then made it the test of record for H1
+and H2 (P4-a) and S1 (QWI) descriptive (P4-b), 2026-11-05. **Coverage check of the inverted
+intervals (2026-11-07, before the freeze; design.md section 10, criteria committed before the
+run; the same simulated outcomes, every identity check held):** 95% coverage H1 0.940 and 0.930
+(φ 1; β = 0, +Δ), 0.950 and 0.950 (φ 3), R = 200 (MCSE about 1.6–1.8 points); H2 0.946 and 0.926,
+R = 500 (MCSE 1.0–1.2): **pass** in all six cells under the 2-MCSE rule (H2 at +Δ is outside the
+band as written). Size at β = 0 0.060, 0.050 (H1), 0.054 (H2): pass. 90% coverage (reported, no
+criterion was set): H1 0.905, 0.875, 0.865, 0.905; H2 0.884, 0.868, below 0.90 in four of six
+cells. No open endpoint; the interval excluded 0 exactly when p < 0.05 in every replication; the
+shape check of the inverted set found 2 disagreeing points of 41,000 on the H2 grids and none of
+840 on the H1 grids, both within 10<sup>−6</sup> of an endpoint (the root tolerance). Not re-run on the real layout: check 3
+(event study, Rambachan–Roth, the bootstrap-calibrated pre-tests), check 4 (rate step, descriptive
+since 2026-11-02) and the section 15 looks; their designs are unchanged and their simulated-layout
+results stand (cost on the real layout: about 200 s per H1 replication for the Rambachan–Roth part,
+docs/decisions.md 2026-11-05). **Shape check (check 7), 2026-11-05:** `p4_analysis.shape_check`
+ran every stage of `run_all` once on the real files with every outcome column redrawn (QWI and J2J
+values, ACS ESR, WAGP, WKHP, WKW/WKWN, CPS EMPSTAT), B = 19, 3 rate resamples, 2 SDR replicates:
+no code-path error; 842,112 H1 cells (51 states, 258 units), 6,650 H2 cells; 20 minutes on one
+core including the build. Projected real run with B = 999, 199 rate resamples and 80 replicates:
+about 3 hours on one core, dominated by the 80 H3 replicate refits.
 
 **Tests to build** (CLAUDE.md): tests/estimators/test_p4_ppml_ddd.py (known β<sub>1</sub>,
 β<sub>2</sub> with three-way fixed effects), test_p4_wage_gap.py (β<sub>3</sub> with CR3),
@@ -880,6 +1020,11 @@ developers" of Canaries is not used.
 The calibrated OLG model and policy counterfactuals (Paper 4b) [Q1]; promotion rates (no free
 source) [Q15]; firm-level adoption; causal effects on displaced workers (Paper 3); new titles and
 tasks (Paper 2); learning under AI (taken from the experiments, not estimated).
+
+**Program token rule (docs/decisions.md 2026-11-05, PR #142): not engaged.** Paper 4 uses neither
+Paper 1's per-task cost levels nor its rates, and not the AEI human-with-AI time; its treatment is
+occupation exposure (section 5). No token-source dimension, unit statement or limitation sentence
+is needed.
 
 ## Appendix A. Author items (Q1–Q17), all decided 2026-10-28
 

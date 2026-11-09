@@ -519,3 +519,48 @@ M̄ values (400: 1.1 core-hours); H2 pre-test about 1 s (1,000: 0.3); H3 about 2
 and 12 GB a process (1,000: 0.6); S1 re-runs 1.1. About 3–4 core-hours, under 1 h wall. Cores 5–9
 and 0–1 (the slow Cortex-A725 pair) only, at most 7 processes, at most two H3 processes at once,
 the guard and memory watchdog as before; nothing left running.
+
+## 10. Author decision P4-a (2026-11-05): coverage check of the H1/H2 test of record (fixed before the run)
+
+The author made the restricted wild score bootstrap of section 7 (Kline–Santos, Webb six-point
+weights, B = 999, clusters = the units: 258 bridged NAICS units for H1, 475 OCC2010 cells for H2)
+the test of record for H1 and H2, with intervals that invert it, their coverage checked on the real
+layout before the tag. Written 2026-11-07, committed before any replication of this check was run.
+
+- **Interval (`p4_estimators.ppml_wild_record`).** For a null value b0 the PPML restricted fit
+  has offset b0 x and every fixed effect free; x is partialled on all fixed effects under the
+  restricted means; t(b0) = Σ S<sub>g</sub> / √(Σ S<sub>g</sub>²) from the cluster scores; the
+  same B × G weights at every b0. b0 is kept when p(b0) ≥ α, i.e. |t(b0)| ≤ c<sub>α</sub>(b0),
+  the ⌈αB⌉-th largest |t*| (the 50th of 999 for 95%, the 100th for 90%). The set is taken to be an
+  interval around the PPML estimate (where t = 0), as Paper 3b's inverted interval; each endpoint is
+  the root of |t| − c<sub>α</sub> by Brent's method to 10<sup>−5</sup>, bracketed by probes that
+  start at the CR1 Wald endpoint and grow by 1.5× out to ±6 CR1 SE (beyond that the side is open
+  and reported as such). The test's p is p(0) with the same draws, so the 95% interval excludes 0
+  exactly when p < 0.05.
+- **Draws.** The real-layout dry run's simulated outcomes, replayed (the outcome is the first
+  draw of replication i's stream, as `p4_realdry.mc` and the 2026-11-05 diagnostic `wild_rep`);
+  bootstrap weights from the diagnostic's stream, so p(0) must reproduce its p_wild. Cells: H1
+  β ∈ {0, +Δ} × φ ∈ {1, 3}, 200 replications each (the diagnostic had no φ = 3, +Δ cell; it is
+  added here); H2 β ∈ {0, +Δ}, 500 each. Nothing else is simulated and no setting is chosen by
+  the result.
+- **Criterion (section 13 as written, 2-MCSE rule):** 95% coverage of the true β in 93–97% in
+  every cell: [0.899, 1.001] at R = 200 (H1), [0.910, 0.990] at R = 500 (H2). Size at β = 0 in
+  4–6% under the same rule is re-reported (it is the diagnostic's, which passed). Bias is a
+  property of the PPML estimate, unchanged and already passed.
+- **Reported, no criterion:** 90% coverage with its MCSE (section 13 sets no band for it); power
+  at +Δ; open endpoints; the median width relative to the CR1 interval; and, for precision under
+  the test of record (section 12 is recomputed under it, author decision P4-a), the MDE
+  (z<sub>0.975</sub> + z<sub>0.80</sub>) × the mean effective SE, the effective SE being the 95%
+  inverted interval's width / (2 z<sub>0.975</sub>) at β = 0, beside the CR1 version.
+- **Shape check of the inverted set (reported):** for every H2 replication and the first 10
+  replications of each H1 cell, p(b0) on 41 (H2) or 21 (H1) equally spaced b0 over the estimate ±
+  1.5 × the 95% half-width; points where {p ≥ 0.05} disagrees with the interval are counted.
+- **Identity checks (must hold; a failure is a code error, fixed and the check re-run):** the
+  PPML estimate equals the stored replication's; p(0) equals the diagnostic's p_wild.
+- **If a cell fails:** the choice returns to the author (options listed in docs/decisions.md);
+  no other interval or setting is tried first.
+- **Compute (estimate before the run):** H1 about 20 restricted fits a replication at about
+  2.4 s plus the full fit, about 55 s; 800 replications ≈ 12 core-hours plus about 0.4 for the
+  shape check; H2 about 2 s a replication with its 41-point check, 1,000 ≈ 0.6 core-hours. Ten
+  H1 workers on cores 5–9 and 15–19, H2 on cores 0 and 1, one BLAS thread each, tmux, logs
+  logs/p4_wildci_*; MemAvailable ≥ 40 GB guard and watchdog as before; about 1.3 h wall.

@@ -1,0 +1,75 @@
+{
+ "build_s": 66.5,
+ "timing_s": {
+  "h1": 75.0,
+  "h1_robustness": 134.0,
+  "s4_qwi": 65.9,
+  "h2": 13.2,
+  "h2_robustness": 80.7,
+  "h3": 129.8,
+  "h3_robustness": 457.1,
+  "s2": 0.7,
+  "s3": 2.0,
+  "s4_acs": 2.1,
+  "s5": 204.7,
+  "s6": 1.6,
+  "magnitudes": 0.4,
+  "families": 0.0
+ },
+ "errors": [],
+ "B": 19,
+ "B_rate": 3,
+ "R": 2,
+ "counts": {
+  "h1_cells": 842112,
+  "h1_units": 258,
+  "h1_states": 51,
+  "h2_cells": 6650,
+  "h3_persons": 1718899
+ },
+ "record_keys": {
+  "h1": [
+   "B",
+   "G",
+   "beta",
+   "edge",
+   "hi90",
+   "hi95",
+   "inference",
+   "lo90",
+   "lo95",
+   "n_fits",
+   "p",
+   "t_score"
+  ],
+  "h2": [
+   "B",
+   "G",
+   "beta",
+   "edge",
+   "hi90",
+   "hi95",
+   "inference",
+   "lo90",
+   "lo95",
+   "n_fits",
+   "p",
+   "t_score"
+  ]
+ },
+ "record_fits": {
+  "h1": 15,
+  "h2": 16
+ },
+ "family_keys": [
+  "H1",
+  "H2",
+  "H3",
+  "S1_acs_employment",
+  "S1_qwi",
+  "S2"
+ ],
+ "total_s": 1234.0,
+ "date": "2026-11-07",
+ "note": "re-run after P4-a (wild record) and P4-b code; keys, shapes, timings and errors only"
+}
