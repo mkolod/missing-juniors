@@ -235,3 +235,28 @@ gate turned on the pre-test alone.
 0.26, ACS pay 0.15; 90% coverage 0.876–0.932 (ACS), 0.860 and 0.880 (QWI), 0.892 (pay). The
 group's one-step estimate is unbiased within simulation error in every cell except ACS +2Δ
 (+0.011, MCSE 0.004).
+
+## Coverage check of the H1/H2 test of record (author decision P4-a; 2026-11-07)
+
+Design and criteria: design.md section 10 (committed before the run, 5dc6435). Real layout,
+simulated outcomes replayed from the 2026-11-05 real-layout dry run; restricted wild score
+bootstrap (Webb, 999, clusters = units), intervals by inversion (`ppml_wild_record`). Numbers:
+real_layout/wild_ci_summary.json. MCSE at the nominal rate: 1.5 points (R = 200), 1.0 (R = 500).
+
+| Cell | R | Reject at 5% | 95% coverage | Pass (93–97%, 2 MCSE) | 90% coverage (reported) | Width / CR1 (median) |
+|---|---|---|---|---|---|---|
+| H1 φ 1, β = 0 | 200 | 0.060 | 0.940 | yes | 0.905 | 1.055 |
+| H1 φ 1, β = +Δ | 200 | 0.795 | 0.930 | yes | 0.875 | 1.056 |
+| H1 φ 3, β = 0 | 200 | 0.050 | 0.950 | yes | 0.865 | 1.057 |
+| H1 φ 3, β = +Δ | 200 | 0.775 | 0.950 | yes | 0.905 | 1.055 |
+| H2, β = 0 | 500 | 0.054 | 0.946 | yes | 0.884 | 1.027 |
+| H2, β = +Δ | 500 | 0.978 | 0.926 | yes (outside the band as written) | 0.868 | 1.027 |
+
+Size at β = 0 passes in all three null cells. MDE under the test of record (mean effective SE at
+β = 0): H1 0.047 (φ 1), 0.046 (φ 3); H2 0.028 (CR1: 0.046, 0.045, 0.027). Identity checks: PPML
+estimates equal the stored replications' in every cell; p(0) equals the 2026-11-05 diagnostic's
+p_wild in all 1,600 replications it had. No open endpoint; interval and test agree in every
+replication; inverted-set shape check: 2 of 41,000 H2 grid points and 0 of 840 H1 points
+disagree, all within 10⁻⁶ of an endpoint. About 20 restricted fits per replication; H1 65–100 s,
+H2 about 6 s a replication (with the grids) on one core. 90% coverage, for which no criterion
+was set, is below 0.90 in four of six cells (lowest 0.865 and 0.868).
