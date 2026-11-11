@@ -1,4 +1,5 @@
-% Paper 4, manuscript draft v1 (2026-11-10), main text.
+% Paper 4, manuscript draft v2 (2026-11-11; v1 2026-11-10), main text. v2 rewrites the abstract and the
+% introduction's opening (author request 2026-11-11); no number or analysis changed.
 % Render (from this directory):
 %   python make_tables.py
 %   ~/.local/bin/tectonic -k supplement.tex && ~/.local/bin/tectonic -k paper.tex
@@ -39,7 +40,7 @@
 
 \title{Fewer juniors, or more seniors? Entry-level employment, pay and hiring\\
 in AI-exposed US occupations, 2015--2025\\[4pt]
-\large Draft v1, not for circulation (third-party exposure scores pending permission)}
+\large Draft v2, not for circulation (third-party exposure scores pending permission)}
 \author{Marek Kolodziej\thanks{Preregistration \texttt{preregistration/p4\_missing\_juniors.md},
 frozen as tag \texttt{prereg-p4-v1} (on commit 2a0f027, the merge of 8 November 2026; tag logged
 9 November 2026; an internal code freeze, not a public time-stamped registration); frozen real run of
@@ -49,42 +50,41 @@ github.com/mkolod/ai-labor-program, \texttt{papers/p4\_missing\_juniors/}; Zenod
 not for publication until his permission is obtained; the AIOE and routine-task rows use scores
 without a stated licence (permission not yet asked). AI disclosure: the author used an AI assistant
 (Claude, Anthropic) for coding and drafting, and reviewed all content, for which he is responsible.}}
-\date{Version 1 (draft), 10 November 2026}
+\date{Version 2 (draft), 11 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Where US occupations are more exposed to generative AI, employment of 22--25-year-olds
-fell relative to 35--54-year-olds after 2022: by \HtwoPct\% per standard deviation of exposure
-between 2015--2019 and 2023--2024 (90\% interval \HtwoPctNinety\%; Holm $p=\HtwoHolm$), about
-\JobsK{} junior jobs at 2019 levels. The gap is less about juniors than it looks: junior employment
-in the most exposed occupations grew as fast as in the least exposed, mid-career employment grew
-faster, and 55--64-year-olds lost almost as much ground against 35--54 (\PAtwoPct\% per sd, 90\%
-\PAtwoPctNinety\%), so part of the gap may be an age pattern rather than something specific to
-entrants. Juniors' pay did not fall behind: the within-occupation junior--senior earnings gap moved
-slightly in their favour (\HthreePct\% per sd, 90\% \HthreePctNinety\%; Holm $p=\HthreeHolm$),
-detected and smaller than the 3\% margin fixed in advance. A preregistered replication in Census
-hiring data finds no tilt (\HonePct\% per sd, 90\% \HonePctNinety\%), an inconclusive result. By
-the rule written before the data were opened, fewer juniors without a relative pay loss weakens the
-case that AI substitutes for junior work. An accounting projection puts the persisting shortfall at
-\MoneThirtyTwo{} fewer 31--34-year-olds in exposed occupations in 2032.
+\noindent Is generative AI cutting the bottom rung of the career ladder? In US public data through
+2025, not in a way that looks like AI replacing young workers. In AI-exposed occupations,
+22--25-year-olds lost ground against 35--54-year-olds after 2022, about 3.7\% per standard deviation
+of exposure or some \JobsK{} jobs, but their own numbers held level: mid-career employment grew
+faster. Their pay did not fall behind; it rose slightly, about 0.9\%. Census hiring data are
+inconclusive: no tilt against young hires, but too uncertain to rule out the fall others report.
+Young people were about as likely to have a job in 2024 as in 2019 (84\%). For employers, policy
+makers, educators and young workers, the rung is narrower relative to mid-career competition, not
+closed; the signal to watch is hiring into exposed occupations. The main caveat: 55--64-year-olds
+lost nearly as much ground against the same mid-career band, so part of the gap may be a shift in
+the age mix of these occupations, not something specific to entrants.
 \end{abstract}
 
 %==================================================================================================
 \section{Introduction}\label{sec:intro}
 
-The career ladder starts with junior work: drafting, checking, summarising, the first pass at code.
-That is exactly the work today's language models do well, which has prompted a worry with a long
-tail: if firms stop hiring juniors because AI does their tasks, the experienced workers of the 2030s
-are never trained \citep{garicano2025,afrouzi2026}. Payroll data have already been read as an early
-warning: employment of 22--25-year-olds in the most exposed occupations fell after 2022 relative to
-older workers \citep{canaries2025}, and hiring of 22--24-year-olds fell in the most exposed
-industries \citep{tucker2026}.
+Is generative AI cutting the bottom rung of the career ladder? Junior work (drafting, checking,
+summarising, the first pass at code) is how experts are made, and it is exactly the work today's
+language models do well; if firms stop hiring juniors because AI does their tasks, the experienced
+workers of the 2030s are never trained \citep{garicano2025,afrouzi2026}. Payroll data have been read
+as an early warning \citep{canaries2025,tucker2026}. Our answer, from US public data with a design
+fixed before the data were opened, is: not in a way that looks like AI replacing young workers.
+Young workers lost ground against mid-career workers in exposed occupations, but because mid-career
+employment there grew, not because the young shrank; their pay held up, and their hiring shows no
+clear tilt. The entry rung into exposed work is narrower relative to mid-career competition, not
+closed, and the main caveat is that the oldest workers lost ground too.
 
-This paper asks the same question of US public data, with a design fixed before any of the data
-were opened, and gets a more mixed answer. Juniors did lose ground relative to mid-career workers
+In numbers: juniors did lose ground relative to mid-career workers
 where exposure is higher: about \HtwoPct\% per standard deviation (sd) of occupation exposure, a
 gap of the size the payroll evidence suggested. But three things in the same frozen record change
 how that number reads. First, the juniors did not shrink; mid-career employment grew. Second, the
