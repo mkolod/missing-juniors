@@ -53,7 +53,7 @@ fig_levels <- function(mode) {
     scale_x_continuous(breaks = 2:5, labels = c("2nd", "3rd", "4th", "5th\n(most exposed)"),
                        limits = c(1.7, 6.1)) +
     scale_y_continuous(labels = pc) +
-    labs(title = "Mid-career employment grew in exposed jobs; juniors held level",
+    labs(title = "Mid-career employment grew faster in exposed jobs; young workers' growth did not differ clearly",
          subtitle = "Employment growth, 2015–19 to 2023–24, relative to the least exposed fifth of jobs",
          x = "fifth of jobs by AI exposure", y = "growth relative to least exposed",
          caption = paste("Census American Community Survey, employment by occupation.", NOTE, sep = "\n")) +

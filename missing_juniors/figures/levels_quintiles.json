@@ -38,9 +38,9 @@
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 25904,
+  "vector_pdf_bytes": 26381,
   "vector_render_s": 0.079,
-  "final_pdf_bytes": 25904,
+  "final_pdf_bytes": 26381,
   "final_render_s": 0.079,
   "thresholds": {
     "max_marks": 30000,
@@ -66,13 +66,13 @@
   "png_quantized": {
     "p4_levels_quintiles-dark.png": {
       "colors": 256,
-      "bytes_before": 128890,
-      "bytes_after": 56994
+      "bytes_before": 130204,
+      "bytes_after": 57364
     },
     "p4_levels_quintiles-light.png": {
       "colors": 256,
-      "bytes_before": 125006,
-      "bytes_after": 56473
+      "bytes_before": 125984,
+      "bytes_after": 56887
     }
   }
 }

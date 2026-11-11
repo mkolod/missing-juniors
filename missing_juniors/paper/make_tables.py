@@ -193,6 +193,15 @@ def main() -> None:
              RateTwoHat=f(r2["r9_rate_descriptive"]["rho_hat"]["beta"]),
              RateTwoTilde=f(r2["r9_rate_descriptive"]["rho_tilde_split"]["beta"]))
 
+    # post-freeze audit (2026-11-11, logged deviation 2): the 22-25 employment rate with the
+    # preregistered denominator (all non-group-quarters persons 22-25), beside the frozen value
+    aud = HERE.parent / "analysis" / "audit_employment_rate.json"
+    if aud.exists():
+        import json
+        A = json.loads(aud.read_text())
+        for y, nm in (("2019", "Nineteen"), ("2023", "TwentyThree"), ("2024", "TwentyFour"), ("2010", "Ten")):
+            M["ErCorr" + nm] = f"{100*A[y]['corrected_all_nongq']:.1f}"
+            M["ErOccShare" + nm] = f"{100*A[y]['share_nongq_with_occ_code']:.1f}"
     write("macros.tex", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
 
     # ---- Table: the preregistered hypotheses --------------------------------------------------------
@@ -227,7 +236,7 @@ def main() -> None:
         ("Median gap (RIF)", None, h3["r13a_median_rif"]),
         ("Hourly wage", None, r3["r13b_hourly"]),
         ("\\addlinespace Placebo date (2015--17 vs 2010--13)", r2["placebo_date"], r3["placebo_date"]),
-        ("\\textbf{Placebo age (55--64 vs 35--54)}", pa2, pa3),
+        ("\\textbf{Older-age contrast (55--64 vs 35--54)}", pa2, pa3),
     ]
     def cell(r):
         if r is None:
@@ -268,7 +277,7 @@ def main() -> None:
             ("r7a_pre_from_2012", "Pre window from 2012"), ("r7b_pre_with_2022q1_q3", "Pre window with 2022Q1--Q3"),
             ("r8_post_from_2023q3", "Post window from 2023Q3"), ("r10_telework", "$+$ teleworkability $\\times$ Post $\\times$ junior"),
             ("r11_acs_staffing", "Industry exposure from ACS 2019 staffing"), ("r17_hirns", "Stable new hires (HirNS)"),
-            ("placebo_date", "Placebo date (2015--17 vs 2010--14)"), ("placebo_age_55_64", "Placebo age (55--64 vs 35--54)")]
+            ("placebo_date", "Placebo date (2015--17 vs 2010--14)"), ("placebo_age_55_64", "Older-age contrast (55--64 vs 35--54)")]
     rows = [f"Main estimate (test of record) & {f(H1r['beta'], 3, True)} & & {ci(H1r['lo90'], H1r['hi90'])} & {ci(H1r['lo95'], H1r['hi95'])} & {pval(H1r['p'])} \\\\"]
     for k, nm in labs:
         x = r1[k]

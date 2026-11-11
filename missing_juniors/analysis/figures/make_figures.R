@@ -153,7 +153,7 @@ panel_lv <- function(src, mode) {
 fig_levels <- function(mode) {
   (panel_lv("QWI new hires (H1 cells)", mode) | panel_lv("ACS employment (H2 cells)", mode)) +
     plot_annotation(
-      title = "S6: junior and senior levels by exposure quintile, post vs pre, relative to Q1",
+      title = "S6: junior and senior growth by exposure quintile, post vs pre, relative to Q1",
       caption = cap(
         "Junior and senior: PPML of each band's level on quintile × Post (Q1 the reference) with unit and time effects (S6).",
         "Junior − senior: the binned triple difference of section 5 (same effects as H1 / H2). The separate level fits",

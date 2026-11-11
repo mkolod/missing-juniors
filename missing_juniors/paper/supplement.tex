@@ -1,4 +1,4 @@
-% Paper 4, manuscript draft v3 (2026-11-11; opening paragraph rewritten in v3), supplement. Render with paper.tex (see its header).
+% Paper 4, manuscript draft v4 (2026-11-11; opening rewritten in v3; v4 adds deviation 2), supplement. Render with paper.tex (see its header).
 % Every number from ../analysis/findings.yaml through tables/ (make_tables.py), or quoted from
 % ../analysis/RESULTS.md, the preregistration (sections 12 and 13) and docs/decisions.md.
 \documentclass[11pt]{article}
@@ -32,23 +32,24 @@
 \newcommand{\verify}{\textsuperscript{[verify]}}
 
 \title{Supplement to ``Fewer juniors, or more seniors? Entry-level employment, pay and hiring in
-AI-exposed US occupations, 2015--2025''\\[4pt]\large Draft v3, not for circulation}
+AI-exposed US occupations, 2015--2025''\\[4pt]\large Draft v4, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 3 (draft), 11 November 2026}
+\date{Version 4 (draft), 11 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
 
-\noindent The main text asks whether generative AI is cutting the entry-level rung and answers: not
-in a way that looks like replacement. Young workers lost ground relative to mid-career workers in
-exposed occupations because mid-career employment grew; their numbers and pay held, hiring is
-inconclusive, and 55--64-year-olds lost ground too. This supplement documents the evidence behind
-that answer: how the samples were built (\ref{sec:data}), how the answer holds under other exposure
-measures (\ref{sec:measures}), the full hiring results (\ref{sec:h1full}), where the gap sits
-(\ref{sec:s1}, \ref{sec:s5}), the pipeline projection by group (\ref{sec:m1}), the robustness
-figures (\ref{sec:robfig}), how the methods were chosen before the data (\ref{sec:dryrun}), and
-the run (\ref{sec:run}).
+\noindent The main text asks whether generative AI is cutting entry-level employment in exposed
+occupations. It finds that young workers lost employment relative to mid-career workers; separate
+age-group estimates point to stronger mid-career growth as a main source; relative pay among employed
+juniors did not fall; hiring is inconclusive; and 55--64-year-olds lost similar ground. AI's causal
+role is not identified. This supplement documents the evidence: how the samples were built
+(\ref{sec:data}), other exposure measures (\ref{sec:measures}), the full hiring results
+(\ref{sec:h1full}), where the gap sits (\ref{sec:s1}, \ref{sec:s5}), the scenario by group
+(\ref{sec:m1}), robustness figures (\ref{sec:robfig}), how the methods were chosen before real
+outcomes were analysed (\ref{sec:dryrun}), and the run, including the employment-rate audit
+(\ref{sec:run}).
 
 \tableofcontents
 
@@ -220,7 +221,7 @@ The preregistration asked for jobs and pay gaps by group; the frozen run stores 
 coefficients only, so these are not computed.
 
 %==================================================================================================
-\section{Pipeline projection by group}\label{sec:m1}
+\section{The illustrative next-stage scenario by group}\label{sec:m1}
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -314,6 +315,46 @@ the cause. The author approved a loader fix (text outcome columns to numbers, bl
 other text raises) and a runner change accepting a diff from the tag only if its hash is logged. The
 third launch ran to the end under the same cap and guard, which never fired. 2014 enters only the
 robustness row ``pre window from 2012'' and the 2014 employment rate.
+
+\paragraph{Deviation 2: the 22--25 employment rate (post-run audit, 11 November 2026).} A reviewer
+noted that the stored rate (84.0\% in 2019) is high beside BLS 2024 employment--population ratios of
+66.3\% at ages 20--24 and 78.9\% at 25--29. The audit (\texttt{analysis/audit\_employment\_rate.py},
+output \texttt{audit\_employment\_rate.json}) read the frozen code: the rate is computed from every
+person 22--25 not in group quarters, current employment status (ESR 1, 2, 4, 5), person weights, but
+after the line that keeps only people with a mapped occupation code. The ACS assigns an occupation
+only to people who worked in the past five years, so the frozen denominator excluded about a tenth
+of the age group. The preregistration (section 11) asks for the rate of 22--25s overall, so this is
+a bug. The audit reproduces the frozen numbers exactly and recomputes the rate with the
+preregistered denominator from the same extracts; nothing else changes and no estimate is affected.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Employment rate of 22--25-year-olds (\%, person-weighted, ACS). Frozen: denominator restricted
+to people with an occupation code (as stored). Corrected: all persons not in group quarters (used in
+the main text). Also shown: civilians only (ESR 1, 2 over persons not in the armed forces), and
+including group quarters; last column, share of the non-group-quarters population with an occupation
+code.}\label{tab:er}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Year & Frozen & Corrected & Civilian & Incl.\ group quarters & With occupation code \\
+\midrule
+2010 & 75.3 & 68.9 & 68.6 & 67.3 & 91.5 \\
+2011 & 75.6 & 68.8 & 68.6 & 67.4 & 91.1 \\
+2012 & 76.8 & 69.9 & 69.6 & 68.4 & 91.0 \\
+2013 & 78.0 & 70.5 & 70.3 & 69.0 & 90.3 \\
+2014 & 79.6 & 71.7 & 71.5 & 70.2 & 90.0 \\
+2015 & 80.9 & 73.1 & 72.9 & 71.6 & 90.3 \\
+2016 & 82.1 & 74.3 & 74.1 & 72.8 & 90.5 \\
+2017 & 82.5 & 74.8 & 74.6 & 73.4 & 90.6 \\
+2018 & 83.3 & 75.8 & 75.6 & 74.4 & 91.0 \\
+2019 & 84.0 & 76.8 & 76.5 & 75.5 & 91.4 \\
+2021 & 80.2 & 73.7 & 73.4 & 72.6 & 91.9 \\
+2022 & 83.4 & 76.9 & 76.6 & 75.8 & 92.2 \\
+2023 & 84.0 & 77.5 & 77.2 & 76.4 & 92.3 \\
+2024 & 83.6 & 77.0 & 76.7 & 76.0 & 92.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Log warnings.} 624 ``divide by zero in log'' warnings come from step 1 of the descriptive
 rate control: 29 unit-quarters with zero national junior or senior hires in two low-exposure
