@@ -1,10 +1,10 @@
-% Paper 4, plain-language version, draft v2 (11 November 2026; standfirst and opening rewritten), in the format of the Paper 1 and
+% Paper 4, plain-language version, draft v3 (11 November 2026; v2 standfirst and opening, v3 full narrative pass), in the format of the Paper 1 and
 % Paper 3b plain-language versions. Every number comes from the manuscript (../paper/paper.tex),
 % whose numbers come from ../analysis/findings.yaml; nothing here is a new analysis. Percent is
 % 100(e^b - 1) of the stored log-point estimates and interval ends, rounded.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v2_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v3_popsci.pdf. PDFs are never committed.
 % Figures: ../analysis/figures/make_popsci_figures.R (presentation only), from the tidy CSVs that
 % ../paper/make_tables.py writes to figures/data/.
 \documentclass[11pt]{article}
@@ -42,7 +42,7 @@
 workers' numbers and pay in AI-exposed jobs held up and hiring shows no clear tilt; what grew there
 was mid-career staff\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 2 (draft), 11 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 3 (draft), 11 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Fewer juniors, or more seniors? Entry-level
 employment, pay and hiring in AI-exposed US occupations, 2015--2025}. Draft, not for circulation.\par}
 
@@ -76,8 +76,10 @@ and Chen) found that employment of 22- to 25-year-olds in the most AI-exposed oc
 2022 relative to older workers, and a Census Bureau study (Tucker, 2026) found a drop in hiring of
 young workers in the most exposed industries.
 
-This study asks the same question of public US government data, with every method and every
-threshold written down before the data were opened.
+This study asks whether AI is cutting that bottom rung, using public US government data, with every
+method and every threshold written down before the data were opened. If AI were replacing young
+workers, three things should show up in exposed jobs: fewer young workers, lower young pay compared
+with older colleagues, and fewer young hires. The study checks all three.
 
 \begin{center}
 \fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
@@ -102,7 +104,7 @@ all occupations would not show up.
 \end{center}
 
 %-------------------------------------------------------------------------------------------------
-\section*{Fewer juniors, relatively}
+\section*{Check one: young workers lost ground, relatively}
 
 For each step of AI exposure, employment of 22- to 25-year-olds fell by about 3.7\% relative to
 35- to 54-year-olds between 2015--2019 and 2023--2024. The 90\% uncertainty range runs from about
@@ -116,7 +118,7 @@ year of young people's pay. These are not jobs lost to unemployment. The share o
 relatively less often in the most exposed occupations.
 
 %-------------------------------------------------------------------------------------------------
-\section*{Or more mid-career workers?}
+\section*{But their numbers held: mid-career jobs grew}
 
 A relative change can come from either side. So the study also looked at each age group on its own,
 by how exposed their occupations are.
@@ -131,8 +133,8 @@ workers grew faster in the more exposed occupations.}
 
 The young workers held level. Their employment in the most exposed occupations grew by about as much
 as in the least exposed. It was the 35- to 54-year-olds who grew faster where exposure was high, by
-roughly 12\% to 24\% more in the upper three fifths of occupations. The ``missing juniors'' are,
-mostly, extra mid-career workers.
+roughly 12\% to 24\% more in the upper three fifths of occupations. The young workers are not
+missing; the gap is, mostly, extra mid-career workers.
 
 The study also included a check that has nothing to do with juniors: workers aged 55 to 64 against
 the same mid-career group. If AI were shutting out newcomers, there is no reason the oldest workers
@@ -151,7 +153,7 @@ more valuable there, whether remote work kept them in place, or whether somethin
 age mix of those jobs.
 
 %-------------------------------------------------------------------------------------------------
-\section*{Pay held up}
+\section*{Check two: pay held up}
 
 If AI were doing junior tasks while making senior judgement more valuable, young workers' pay should
 fall behind their mid-career colleagues' in the same occupation. It did not. Among full-time, year-round
@@ -162,25 +164,31 @@ would rise for that reason alone. Most of the shift also disappears once the stu
 which jobs can be done from home.
 
 %-------------------------------------------------------------------------------------------------
-\section*{Hiring: no clear tilt}
+\section*{Check three: hiring is too uncertain to call}
 
 The Census Bureau's Quarterly Workforce Indicators count new hires by age, industry and quarter. Two
 earlier studies used them and found that exposed industries hired relatively fewer young people.
 This study repeated the comparison with its own fixed design, through the end of 2025. It finds no
 tilt: about 0.8\% more young hires per step, with a 90\% range from about 5.4\% fewer to 6.1\% more.
 That range is twice as wide as the study expected, so it can neither confirm nor rule out the earlier
-finding. It agrees with the smaller of the two published estimates.
+finding. It agrees with the smaller of the two published estimates. Hiring is where a narrower
+rung would show first, so it is the number to watch as new data arrive.
 
 %-------------------------------------------------------------------------------------------------
 \section*{What it means}
 
-The study wrote down in advance how to read this combination. Fewer juniors relative to mid-career
-workers, with no relative pay loss, \emph{weakens} the story that AI is replacing junior work: that
-story predicts both. What fits better is employers hiring fewer people into exposed occupations
-while keeping their experienced staff, or a hiring freeze tied to the business cycle; interest rates
-rose sharply in 2022 and hit the same industries.
+So is AI cutting the bottom rung? Not in a way that looks like replacement. The study wrote down in
+advance how to read this combination: fewer juniors relative to mid-career workers, with no relative
+pay loss, \emph{weakens} the story that AI is replacing junior work, which predicts both. What fits
+better is employers keeping and adding experienced staff while holding back on entry hiring, or a
+hiring freeze tied to the business cycle; interest rates rose sharply in 2022 and hit the same
+industries.
 
-If the relative shortfall persisted and nothing else changed, the occupations most exposed to AI
+For young workers and the schools that train them, the rung into AI-exposed work is narrower, not
+closed: young people kept their numbers and their pay there. For employers and policy makers, the
+evidence does not show entrants already displaced by AI; the thing to watch is hiring into these jobs.
+
+If the relative gap persisted and nothing else changed, the occupations most exposed to AI
 would have roughly 380,000 fewer workers aged 31 to 34 in 2032, mostly in computer, business,
 management and office jobs. That is arithmetic, not a forecast: people also enter these occupations
 later, from other jobs, and many already do.
