@@ -1,0 +1,317 @@
+"""Paper 4 v6 post-freeze exploratory analyses (E1-E3), specified in docs/decisions.md on
+2026-11-12 before this script was run. No label, no test of record; frozen code called unchanged.
+
+Run from this worktree, whose data/raw is the pinned view (cut-off = the frozen real run):
+  cd <worktree> && PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py STAGE
+STAGE in {e1, e2acs, e2qwi, e3acs, e3qwi}. Outputs in papers/p4_missing_juniors/analysis/exploratory_v6/.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+import yaml
+
+from ailabor.analysis import p4_analysis as A
+from ailabor.analysis import p4_estimators as est
+from ailabor.analysis import p4_load as L
+
+OUT = Path(__file__).resolve().parent / "exploratory_v6"
+PRE, POST = [2015, 2016, 2017, 2018, 2019], [2023, 2024]
+SEED, B = 20261112, 999
+
+
+def cfg() -> dict:
+    return yaml.safe_load(open(L.io.ROOT / "config" / "p4_prereg.yaml"))
+
+
+def save(name: str, obj) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    json.dump(obj, open(OUT / name, "w"), indent=1, default=float)
+
+
+def strip(m: dict) -> dict:
+    return {k: m[k] for k in ("beta", "se", "p", "lo90", "hi90", "lo95", "hi95", "n_obs")}
+
+
+# ---------------------------------------------------------------- ACS persons (frozen H2 rules)
+def persons(c: dict, y: int, occ_ix: pd.Series, ftfy: bool = False) -> pd.DataFrame:
+    a = c["acs"]
+    p = L.acs_extract(c, y)
+    names = pq.read_schema(p).names
+    rel = "RELP" if y < 2019 else "RELSHIPP"
+    want = ["AGEP", "ESR", "PWGTP", "OCCP", rel]
+    if ftfy:
+        want += ["WKHP", "WKW", "WKWN", "WAGP", "COW", "SCH"]
+    d = L.numeric_outcomes(pq.read_table(p, columns=[k for k in want if k in names]).to_pandas())
+    gqv = a["group_quarters"]["relp_before_2019" if y < 2019 else "relshipp_from_2019"]
+    d = d[~d[rel].isin(gqv)]
+    d["occp"] = L.occp_code(d.OCCP)
+    d["occ2010"] = L.map_occ2010(d.OCCP, y)
+    d = d[d.occ2010.notna()].copy()
+    d["occ"] = d.occ2010.astype(int).map(occ_ix)
+    emp = d.ESR.isin(a["employed_esr"])
+    mil = d.occp.astype(float).between(*a["military_occp"])
+    d = d[emp & ~mil & d.occ.notna()].copy()
+    d["occ"] = d.occ.astype(int)
+    d["year"] = y
+    if ftfy:
+        full_year = (d.WKW == a["full_year_wkw_before_2019"]) if y < 2019 else (
+            d.WKWN >= a["full_year_wkwn_from_2019"])
+        d["ftfy"] = ((d.WKHP >= a["full_time_hours"]) & full_year & (d.WAGP > 0)
+                     & d.COW.isin(a["wage_salary_cow"]) & ~d.SCH.isin(a["enrolled_sch"]))
+    return d
+
+
+def setup(years, ftfy=False):
+    c = cfg()
+    ex = L.exposure_occ(c)
+    occ_ix = pd.Series(np.arange(len(ex)), index=ex.occ2010.to_numpy())
+    p = pd.concat([persons(c, y, occ_ix, ftfy) for y in years], ignore_index=True)
+    return c, ex, p
+
+
+def quintile_bins(e, w):
+    b = est.weighted_quantile_bins(e, np.nan_to_num(w) + 1e-12, 5)
+    return b + (1 if b.min() == 0 else 0)
+
+
+# ---------------------------------------------------------------- E1
+def wls(y, x, w):
+    xm, ym = np.average(x, weights=w), np.average(y, weights=w)
+    return float(np.sum(w * (x - xm) * (y - ym)) / np.sum(w * (x - xm) ** 2))
+
+
+def e1() -> None:
+    c, ex, p = setup(PRE + POST)
+    inp = {"ex": ex}
+    res = {}
+    cells = A.acs_cells(c, inp, PRE + POST, persons=p)
+    res["ppml_all"] = strip(A.ppml_fit(cells, ["x"], A.H2_FE, "occ", y="N"))
+    res["n_cells_all"] = int(len(cells))
+    b = c["bands"]["acs"]
+    p["band"] = np.where(p.AGEP.between(*b["junior"]), "J", np.where(p.AGEP.between(*b["senior"]), "S", ""))
+    q = p[p.band != ""].groupby(["occ", "band", "year"]).PWGTP.sum()
+    full = pd.MultiIndex.from_product([range(len(ex)), ["J", "S"], PRE + POST])
+    q = q.reindex(full, fill_value=0.0)
+    pre = q[q.index.get_level_values(2).isin(PRE)].groupby(level=[0, 1]).mean().unstack()
+    post = q[q.index.get_level_values(2).isin(POST)].groupby(level=[0, 1]).mean().unstack()
+    ok = ((pre > 0).all(axis=1) & (post > 0).all(axis=1)).to_numpy()
+    keep = np.flatnonzero(ok)
+    sub = cells[cells.occ.isin(keep)]
+    res["ppml_455"] = strip(A.ppml_fit(sub, ["x"], A.H2_FE, "occ", y="N"))
+    e = ex.e.to_numpy()
+    g = (np.log(post.iloc[keep]) - np.log(pre.iloc[keep]))
+    gJ, gS, ek = g.J.to_numpy(), g.S.to_numpy(), e[keep]
+    wJ, wS = pre.J.to_numpy()[keep], pre.S.to_numpy()[keep]
+    major = ex.major.to_numpy()[keep]
+
+    def comps(w, ix=None):
+        ix = np.arange(len(ek)) if ix is None else ix
+        bJ, bS = wls(gJ[ix], ek[ix], w[ix]), wls(gS[ix], ek[ix], w[ix])
+        return {"junior": bJ, "midcareer": -bS, "relative": bJ - bS}
+    wC = wJ + wS
+    res["components_common"] = comps(wC)
+    res["components_junior_weights"] = comps(wJ)
+    res["components_midcareer_weights"] = comps(wS)
+    res["components_equal_weights"] = comps(np.ones_like(wC))
+    loo = {}
+    for m in sorted(pd.unique(major)):
+        ix = np.flatnonzero(major != m)
+        loo[str(m)] = comps(wC, ix)
+    res["leave_one_major_out"] = loo
+    rel = {k: v["relative"] for k, v in loo.items()}
+    mid = {k: v["midcareer"] for k, v in loo.items()}
+    res["loo_relative_range"] = [min(rel.values()), max(rel.values())]
+    res["loo_midcareer_range"] = [min(mid.values()), max(mid.values())]
+    res["loo_junior_range"] = [min(v["junior"] for v in loo.values()), max(v["junior"] for v in loo.values())]
+    base = res["components_common"]["relative"]
+    res["loo_most_influential"] = max(rel, key=lambda k: abs(rel[k] - base))
+    top5 = np.argsort(-wC)[:5]
+    res["drop_top5_occ2010"] = [int(x) for x in ex.occ2010.to_numpy()[keep][top5]]
+    res["components_drop_top5"] = comps(wC, np.setdiff1d(np.arange(len(ek)), top5))
+    rng = np.random.default_rng(SEED)
+    n = len(ek)
+    draws = []
+    for _ in range(B):
+        ix = rng.integers(0, n, n)
+        draws.append([wls(gJ[ix], ek[ix], wC[ix]), wls(gS[ix], ek[ix], wC[ix])])
+    draws = np.array(draws)
+    brel = draws[:, 0] - draws[:, 1]
+    share = -draws[:, 1] / brel
+    res["ratio"] = {"share_point": -wls(gS, ek, wC) / base,
+                    "frac_brel_ge0": float(np.mean(brel >= 0)),
+                    "frac_abs_brel_lt_0.01": float(np.mean(np.abs(brel) < 0.01)),
+                    "share_pct90": [float(np.quantile(share, .05)), float(np.quantile(share, .95))],
+                    "share_pct95": [float(np.quantile(share, .025)), float(np.quantile(share, .975))],
+                    "share_median": float(np.median(share)),
+                    "method": "percentile interval over the 999 pairs-bootstrap draws (seed 20261112)"}
+    for nm, v in (("junior", draws[:, 0]), ("midcareer", -draws[:, 1]), ("relative", brel)):
+        res[f"{nm}_90"] = [float(np.quantile(v, .05)), float(np.quantile(v, .95))]
+        res[f"{nm}_95"] = [float(np.quantile(v, .025)), float(np.quantile(v, .975))]
+    exc = np.flatnonzero(~ok)
+    tot = (pre.J + pre.S).to_numpy()
+    res["excluded"] = {"n": int(len(exc)), "occ2010": [int(x) for x in ex.occ2010.to_numpy()[exc]],
+                       "base_employment_share": float(tot[exc].sum() / tot.sum()),
+                       "exposure_quantiles": [float(np.quantile(e[exc], qq)) for qq in (0, .25, .5, .75, 1)],
+                       "included_exposure_quantiles": [float(np.quantile(e[keep], qq)) for qq in (0, .25, .5, .75, 1)]}
+    bins = quintile_bins(e, ex.w.to_numpy())
+    rows = []
+    for label, occs in (("all", np.arange(len(ex))), ("455", keep)):
+        qq = q[q.index.get_level_values(0).isin(occs)].reset_index()
+        qq.columns = ["occ", "band", "year", "N"]
+        qq["quintile"] = bins[qq.occ.to_numpy()]
+        lv = qq.groupby(["band", "quintile", "year"]).N.sum().unstack()
+        idx = lv.div(lv[PRE].mean(axis=1), axis=0) * 100
+        for (band, qn), r in idx.iterrows():
+            rows.append({"sample": label, "band": band, "quintile": int(qn),
+                         **{str(y): float(r[y]) for y in PRE + POST}})
+    pd.DataFrame(rows).to_csv(OUT / "e1_levels.csv", index=False)
+    save("e1.json", res)
+    print(json.dumps({k: res[k] for k in ("ppml_all", "ppml_455", "components_common", "ratio",
+                                          "loo_relative_range", "loo_most_influential",
+                                          "components_drop_top5", "excluded")}, indent=1, default=float))
+
+
+# ---------------------------------------------------------------- PPML drop classification
+def iterative_drop(d: pd.DataFrame, y: str, fe: list[str]) -> np.ndarray:
+    """Rows surviving iterated removal of fixed-effect groups whose outcomes are all zero (pyfixest's
+    fepois drops these; it does not drop singletons by default, so singletons are kept, a correction
+    to the 2026-11-12 specification logged in decisions.md)."""
+    keep = np.ones(len(d), bool)
+    yv = d[y].to_numpy()
+    while True:
+        changed = False
+        for f in fe:
+            g = d[f].to_numpy()
+            s = pd.DataFrame({"g": g[keep], "y": yv[keep]}).groupby("g").y.agg(["size", "sum"])
+            bad = s.index[s["sum"] == 0]
+            m = keep & np.isin(g, bad)
+            if m.any():
+                keep &= ~m
+                changed = True
+        if not changed:
+            return keep
+
+
+def e2acs() -> None:
+    c, ex, p = setup(PRE + POST, ftfy=True)
+    cells = A.acs_cells(c, {"ex": ex}, PRE + POST, persons=p)
+    keep = iterative_drop(cells, "N", A.H2_FE)
+    zero = (cells.N == 0).to_numpy()
+    m = A.ppml_fit(cells, ["x"], A.H2_FE, "occ", y="N")
+    res = {"cells": int(len(cells)), "zero": int(zero.sum()), "used_pyfixest": int(m["n_obs"]),
+           "dropped_iterative": int((~keep).sum()), "dropped_and_zero": int((~keep & zero).sum()),
+           "dropped_nonzero": int((~keep & ~zero).sum()), "zero_retained": int((keep & zero).sum()),
+           "residual_other_drops": int(keep.sum() - m["n_obs"])}
+    bins = quintile_bins(ex.e.to_numpy(), ex.w.to_numpy())
+    b = c["bands"]["acs"]
+    p["band"] = np.where(p.AGEP.between(*b["junior"]), "22-25", np.where(p.AGEP.between(*b["senior"]), "35-54", ""))
+    p = p[p.band != ""]
+    p["quintile"] = bins[p.occ.to_numpy()]
+    g = p.groupby(["band", "quintile", "year"])
+    t = pd.DataFrame({"weighted": g.apply(lambda s: np.average(s.ftfy, weights=s.PWGTP), include_groups=False),
+                      "unweighted": g.ftfy.mean(), "n": g.size()}).reset_index()
+    t.to_csv(OUT / "e2_ftfy.csv", index=False)
+    save("e2_acs.json", res)
+    print(json.dumps(res, indent=1))
+    print(t.pivot_table(index=["band", "quintile"], columns="year", values="weighted").round(3))
+
+
+def qwi_inputs(c):
+    ex = L.exposure_occ(c)
+    st = L.oews_staffing(c, ex)
+    E_u = pd.Series(st["E"], index=st["units"])
+    qwi = L.qwi_frame(c, "f", values=["HirN"], real=True, sexes=(0,))
+    return {"ex": ex, "st": st, "E_unit": E_u, "qwi": qwi}
+
+
+def e2qwi() -> None:
+    c = cfg()
+    inp = qwi_inputs(c)
+    cells = A.h1_cells(c, inp)
+    miss = cells.y.isna().to_numpy()
+    d = cells[~miss]
+    keep = np.zeros(len(cells), bool)
+    keep[np.flatnonzero(~miss)] = iterative_drop(d, "y", A.H1_FE)
+    m = A.ppml_fit(cells, ["x"], A.H1_FE, "unit")
+    pos, _ = est.ppml_restricted(cells, "y", A.H1_FE)   # pyfixest's own kept rows (y ~ 1 | fe)
+    used = np.zeros(len(cells), bool)
+    used[pos] = True
+    status = np.where(miss, "missing", np.where(used, "used", np.where(keep, "separation or other",
+                                                                          "all-zero FE group")))
+    other = int(keep.sum() - m["n_obs"])
+    Eu = A._E_vec(cells, inp["E_unit"])
+    w_u = pd.Series(inp["st"]["emp"], index=inp["st"]["units"]).reindex(cells.attrs["units"]).to_numpy()
+    ok = np.isfinite(Eu)
+    qb = np.zeros(len(Eu), int)
+    qb[ok] = est.weighted_quantile_bins(Eu[ok], np.nan_to_num(w_u[ok]) + 1e-12, 5)
+    qb = qb + (1 if qb[ok].min() == 0 else 0)
+    t = pd.DataFrame({"band": np.where(cells.age == 1, "22-24", "35-54"),
+                      "quintile": qb[cells.unit.to_numpy()], "period": np.where(cells.post == 1, "post", "pre"),
+                      "status": status, "hires": cells.y.fillna(0).to_numpy(),
+                      "state": np.asarray(cells.attrs["states"], dtype=object)[cells.state.to_numpy()]})
+    tab = t.groupby(["band", "quintile", "period", "status"]).agg(cells=("hires", "size"), hires=("hires", "sum")).reset_index()
+    tab.to_csv(OUT / "e2_qwi_flow.csv", index=False)
+    res = {"cells": int(len(cells)), "missing": int(miss.sum()), "nonmissing": int((~miss).sum()),
+           "dropped_allzero_fe_group": int((~miss & ~keep).sum()), "survive_iterative": int(keep.sum()),
+           "used_pyfixest": int(m["n_obs"]), "used_restricted_fit": int(used.sum()),
+           "used_not_in_iterative": int((used & ~keep).sum()),
+           "dropped_other_separation": other,
+           "hires_in_separation_drops": float(np.nansum(cells.y.to_numpy()[keep & ~used])),
+           "beta_check": m["beta"],
+           "hires_total_nonmissing": float(t.hires[~miss].sum()),
+           "hires_in_dropped": float(t.hires[(~miss) & (~keep)].sum())}
+    sts = pd.Series(t.state.astype(str))
+    for s in sorted(set(sts)):
+        if s.lower() in ("ak", "mi"):
+            mk = (sts == s).to_numpy()
+            res[f"state_{s}"] = {"cells": int(mk.sum()), "missing": int((mk & miss).sum()),
+                                 "survive": int((mk & keep).sum()), "used": int((mk & used).sum()),
+                                 "used_post": int((mk & used & (cells.post == 1).to_numpy()).sum()),
+                                 "post_nonmissing": int((mk & ~miss & (cells.post == 1).to_numpy()).sum())}
+    res["states_seen"] = sorted(set(sts))[:60]
+    save("e2_qwi.json", res)
+    print(json.dumps({k: v for k, v in res.items() if k != "states_seen"}, indent=1, default=float))
+    print(tab.groupby(["period", "status"]).agg(cells=("cells", "sum"), hires=("hires", "sum")))
+
+
+# ---------------------------------------------------------------- E3
+def e3acs() -> None:
+    years = PRE + [2021, 2022] + POST
+    c, ex, p = setup(years)
+    inp = {"ex": ex}
+    cells = A.acs_cells(c, inp, years, persons=p)
+    cols = est.event_columns(cells, "year", 2019, exposure="e")
+    m = A.ppml_fit(cells, cols, A.H2_FE, "occ", y="N")
+    V = m["_vcov"]
+    es = {k: {"beta": float(m["coef"][k]), "se": float(np.sqrt(V.loc[k, k]))} for k in cols}
+    c19 = A.acs_cells(c, inp, [2019] + POST, persons=p)
+    base19 = strip(A.ppml_fit(c19, ["x"], A.H2_FE, "occ", y="N"))
+    save("e3_acs.json", {"event_study_ref2019": es, "baseline2019_pooled": base19})
+    print(json.dumps(es, indent=1), json.dumps(base19, indent=1))
+
+
+def e3qwi() -> None:
+    c = cfg()
+    inp = qwi_inputs(c)
+    pre = L.qrange("2015Q1", "2019Q4")
+    post = L.qrange("2020Q1", "2025Q4")
+    cells = A.h1_cells(c, inp, pre=pre, post=post, post_from="2020Q1")
+    cols = est.event_columns(cells, "year", 2019, exposure="E")
+    m = A.ppml_fit(cells, cols, A.H1_FE, "unit")
+    V = m["_vcov"]
+    es = {k: {"beta": float(m["coef"][k]), "se": float(np.sqrt(V.loc[k, k]))} for k in cols}
+    c19 = A.h1_cells(c, inp, pre=L.qrange("2019Q1", "2019Q4"), post=L.qrange("2023Q1", "2025Q4"))
+    base19 = strip(A.ppml_fit(c19, ["x"], A.H1_FE, "unit"))
+    save("e3_qwi.json", {"event_study_ref2019": es, "baseline2019_pooled": base19,
+                         "n_obs_es": int(m["n_obs"])})
+    print(json.dumps(es, indent=1), json.dumps(base19, indent=1))
+
+
+if __name__ == "__main__":
+    {"e1": e1, "e2acs": e2acs, "e2qwi": e2qwi, "e3acs": e3acs, "e3qwi": e3qwi}[sys.argv[1]]()

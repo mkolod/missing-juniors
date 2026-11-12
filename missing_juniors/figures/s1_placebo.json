@@ -14,9 +14,9 @@
   "rasterised_layers": [],
   "raster_dpi": null,
   "vector_pdf_bytes": 30493,
-  "vector_render_s": 0.069,
+  "vector_render_s": 0.079,
   "final_pdf_bytes": 30493,
-  "final_render_s": 0.069,
+  "final_render_s": 0.079,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -37,17 +37,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "p4_s1_placebo-dark.png": {
-      "colors": 256,
-      "bytes_before": 130321,
-      "bytes_after": 56336
-    },
-    "p4_s1_placebo-light.png": {
-      "colors": 256,
-      "bytes_before": 123752,
-      "bytes_after": 56507
-    }
   }
 }

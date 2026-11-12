@@ -1,0 +1,48 @@
+{
+  "figure": "p4_timing",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 1,
+    "layer2": 1,
+    "layer3": 1,
+    "layer4": 8,
+    "layer5": 8,
+    "layer6": 8,
+    "layer7": 1,
+    "layer8": 1,
+    "layer9": 1,
+    "layer10": 1,
+    "layer11": 10,
+    "layer12": 10,
+    "layer13": 10,
+    "layer14": 1
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 26272,
+  "vector_render_s": 0.076,
+  "final_pdf_bytes": 26272,
+  "final_render_s": 0.076,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 3.8,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "p4_timing.pdf",
+    "png_light": "p4_timing-light.png",
+    "png_dark": "p4_timing-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

@@ -202,8 +202,8 @@ fig_estimates <- function(mode) {
         "Labels follow the preregistered rule (prereg. §2): detected = adjusted p < 0.05 (BH q < 0.10); no difference of practical size =",
         "90% interval inside ±Δ; else inconclusive. The frozen code gives detected precedence (H3 meets both conditions).",
         "H1, H2: wild score bootstrap test of record, inverted 90/95% intervals (no 50%). H3: CR3, t(473), 50/90/95%. S1: matched",
-        "randomisation test, inverted 90/95%. S2: wild score bootstrap p, CR1 interval. No-power statement (prereg. §2): S1 and S2 have",
-        "MDEs several times their margins, so inconclusive is their expected outcome even under an effect of size Δ.", POST),
+        "randomisation test, inverted 90/95%. S2: wild score bootstrap p, CR1 interval. No-power statement (prereg. §2): simulated",
+        "MDEs above the margins (S2 1.48 × Δ; S1 about 1–2.3 × Δ), so inconclusive was the expected outcome even at an effect of Δ.", POST),
       theme = theme_ailabor(mode))
 }
 ail_save(fig_estimates, "p4_estimates", out, height = 7.2)
