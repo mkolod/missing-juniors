@@ -1,4 +1,5 @@
-% Paper 4, manuscript draft v6 (2026-11-12; v6 adds the reconciliation, selection, timing and manifest; v4 adds deviation 2; v5 adds the decomposition, sample flow,
+% Paper 4, manuscript draft v7 (2026-11-12; v7 adds the archival accounting translations, the full prior-work table,
+% ACS coverage and the hiring support sensitivity; v6 adds the reconciliation, selection, timing and manifest; v4 adds deviation 2; v5 adds the decomposition, sample flow,
 % frozen gate record and the next-stage scenario moved from the main text), supplement. Render with paper.tex (see its header).
 % Every number from ../analysis/findings.yaml through tables/ (make_tables.py), or quoted from
 % ../analysis/RESULTS.md, the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -32,10 +33,10 @@
 \newcommand{\supp}[1]{Section~\ref{#1}}
 \newcommand{\verify}{\textsuperscript{[verify]}}
 
-\title{Supplement to ``Fewer juniors, or more mid-career workers? Entry-level employment, pay and
-hiring in AI-exposed US occupations, 2015--2025''\\[4pt]\large Draft v6, not for circulation}
+\title{Supplement to ``Fewer juniors, or more mid-career workers? In accounting terms, mostly more
+mid-career workers''\\[4pt]\large Draft v7, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 6 (draft), 12 November 2026}
+\date{Version 7 (draft), 12 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
@@ -169,7 +170,26 @@ often) and slightly higher in the post period. Alaska and Michigan have no post-
 enter the fit with pre-period cells only (\QAkUsed{} and \QMiUsed{} cells used), where they help
 estimate the fixed effects but carry no post-period contrast. The balanced-panel robustness row,
 which uses only never-suppressed series, gives a coefficient close to the headline
-(Table~\ref{tab:h1rob}).
+(Table~\ref{tab:h1rob}). Dropping Alaska and Michigan and keeping only state--industry pairs with
+data for both bands in both periods (\BalPairs{} of \BalPairsTot{} pairs, \BalN{} cells) gives
+\BalB{} (90\% \BalNinety, CR1; exploratory), identical to the frozen CR1 fit: cells without
+post-period data are absorbed by the state $\times$ industry $\times$ quarter effects and carry no
+identifying contrast.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{ACS employment cells by band, exposure quintile and period (exploratory): zero-count cells
+and cells dropped by the PPML fit (all-zero fixed-effect groups). The two coincide almost exactly and
+are concentrated in the least exposed quintiles, with near-identical counts for both bands and
+periods.}\label{tab:acscov}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Band & Quintile & Period & Cells & Zero & Dropped \\
+\midrule
+\tabinput{tables/supp_acs_cov.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 %==================================================================================================
 \section{Selection into the pay sample}\label{sec:selection}
@@ -446,6 +466,52 @@ SOC major group & $\pi$ & 2032 & range (90\% inputs) & range (95\% inputs) & 203
 \end{table}
 
 %==================================================================================================
+\section{Benchmark-equivalent quantities (archival)}\label{sec:acct}
+
+These translate the frozen employment gradient into benchmark-equivalent jobs and pay at 2019 levels,
+under a chosen benchmark in which occupations above the employment-weighted mean exposure moved like
+the mean. They are not measured, AI-caused or earnings losses, and they presume the relative gap is a
+junior shortfall, which the decomposition does not support at the point estimate. With $\beta$ the
+gradient, $e_o$ exposure, $N_{o,J,2019}$ junior employment and $\bar w_{o,J,2019}$ mean junior
+earnings:
+\[
+\text{jobs}=\sum_{o:\,e_o>0}\big(1-e^{\beta e_o}\big)N_{o,J,2019},\qquad
+\text{wage bill}=\sum_{o:\,e_o>0}\big(1-e^{\beta e_o}\big)N_{o,J,2019}\,\bar w_{o,J,2019}.
+\]
+Benchmark-equivalent quantities at the test-of-record estimate: about 170,000 junior jobs and about
+\$6 billion a year in 2021 dollars; the ranges (about 65,000 to 260,000 jobs and \$2.3 to \$9.2
+billion, from the coefficient's 90\% interval) propagate coefficient uncertainty only, not uncertainty
+about the benchmark or the mechanism. A separate scenario: for an entrant who starts in lower-paying
+work, a 5\% initial earnings loss fading linearly to zero over ten years costs about \$\LifeFive{} in
+present value at 3\% (9\%: \$\LifeNine), at the 2019 mean earnings of employed 22--25-year-olds,
+\$\Earn \citep{kahn2010,oreopoulos2012,schwandt2019}.
+
+%==================================================================================================
+\section{Prior work: the full comparison}\label{sec:prior}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\caption{Studies not in the main-text table. Readings compare signs; none is harmonised with our
+estimates, and this is not a test of agreement.}\label{tab:priorfull}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+Study & Their finding & Ours & Reading \\
+\midrule
+\citet{humlum2025} (Denmark) & Early-career share in exposed occupations down; adoption explains little & employment $<0$ & Same sign; adoption not testable here \\
+\citet{lodefalk2026} (Sweden) & 22--25 in high-exposure occupations $-5.5\%$ within employers & employment $<0$ & Same sign; not directly comparable in level \\
+\citet{atkinson2026}; \citet{massenkoff2026} & Exposed young employment share down; job-finding into exposed occupations $\approx-14\%$ & CPS employment \SthreeE; entries \SthreeN & Same sign for employment; entries not directly comparable \\
+\citet{fairlie2026} & No relative rise in recent-graduate unemployment & 22--25 employment rate \ErCorrNineteen\% (2019), \ErCorrTwentyFour\% (2024) & Same direction (no overall fall); not harmonised \\
+\citet{palladino2026} (France) & Hires of 21--29 in the top quintile $-28\%$ vs $-8\%$ & hiring \HoneB & Not directly comparable (country, band, measure) \\
+\citet{kharazian2026} & Entry-level headcount $+12\%$ at high AI spenders & hiring \HoneB & Not directly comparable (firm spending) \\
+\citet{bhatta2026} & No shift in developers' CPS age composition & software \SoneE & Zero inside our wide interval \\
+\citet{perezpadauy2026} (Spain) & Over-50 share of hires up in exposed occupations & QWI mid-career hires $+0.02$ to $+0.08$ in Q3--Q5 & Same sign; not directly comparable \\
+\citet{rodgers2026} & Young adults' slowdown read as business-cycle & 22--25 employment rate flat & Context \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%==================================================================================================
 \section{Robustness figures}\label{sec:robfig}
 
 \begin{figure}[!htbp]
@@ -514,6 +580,11 @@ error (20 minutes on one core).
 
 %==================================================================================================
 \section{The run and what the record lacks}\label{sec:run}
+
+\paragraph{Provenance.} The analysis plan (\texttt{preregistration/p4\_missing\_juniors.md}) was
+frozen as git tag \texttt{prereg-p4-v1} on commit 2a0f027 (the merge of 8 November 2026), with the tag
+logged on 9 November 2026: an internal code freeze, not a public time-stamped registration; no
+archive has been deposited yet.
 
 \paragraph{Run.} \texttt{python -m ailabor.analysis.p4\_run}, 9 November 2026, from commit 09bd861
 (the tag plus deviation 1); the runner refused to start unless the tag existed, the frozen files were

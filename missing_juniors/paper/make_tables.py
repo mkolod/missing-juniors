@@ -305,6 +305,33 @@ def main() -> None:
             f"{r['band'].replace('J','juniors 22--25').replace('S','mid-career 35--54')} & Q{r['quintile']} & "
             + " & ".join(f"{float(r[str(y)]):.1f}" for y in (2015, 2016, 2017, 2018, 2019, 2023, 2024)) + " \\\\"
             for r in lv if r["sample"] == "455") + "\n")
+    if (xd / "e4_increment.json").exists():
+        import json
+        I4 = json.loads((xd / "e4_increment.json").read_text())
+        B4 = json.loads((xd / "e4_balanced.json").read_text())
+        for key, nm in (("mean2324_minus_2022", "IncAcs"), ("2023_minus_2022", "IncAcsA"), ("2024_minus_2022", "IncAcsB")):
+            r = I4["acs"][key]
+            M[nm] = f(r["estimate"]); M[nm + "NinetyFive"] = ci(r["lo95"], r["hi95"]); M[nm + "P"] = pval(r["p"])
+        for key, nm in (("mean232425_minus_2022", "IncQwi"), ("2025_minus_2022", "IncQwiC")):
+            r = I4["qwi"][key]
+            M[nm] = f(r["estimate"]); M[nm + "NinetyFive"] = ci(r["lo95"], r["hi95"]); M[nm + "P"] = pval(r["p"])
+        bs = B4["balanced_support"]
+        M.update(BalB=f(bs["beta"], 4, True), BalNinety=ci(bs["lo90"], bs["hi90"]),
+                 BalPairs=f"{bs['n_state_unit_pairs']:,}", BalPairsTot=f"{B4['n_state_unit_pairs_total']:,}",
+                 BalN=f"{bs['n_obs']:,}")
+        e3q = json.loads((xd / "e3_qwi.json").read_text())["baseline2019_pooled"]
+        M["BaseQwiNinetyFive"] = ci(e3q["lo95"], e3q["hi95"])
+        ft = list(csv.DictReader(open(xd / "e2_ftfy.csv")))
+        sel = {(r["band"], int(r["quintile"]), int(r["year"])): float(r["weighted"]) for r in ft}
+        write("main_ftfy.tex", "\n".join(
+            f"{b} & Q{q} & " + " & ".join(f"{100*sel[(b, q, y)]:.1f}" for y in (2015, 2019, 2024))
+            + f" & {100*(sel[(b, q, 2024)] - sel[(b, q, 2015)]):+.1f}".replace("-", "$-$") + " \\\\"
+            for b in ("22-25", "35-54") for q in (1, 3, 5)) + "\n")
+    aud = HERE.parent / "analysis" / "audit_employment_rate.json"
+    if aud.exists():
+        import json
+        A_ = json.loads(aud.read_text())
+        M.update(ErCivNineteen=f"{100*A_['2019']['civilian_nongq']:.1f}", ErCivTwentyFour=f"{100*A_['2024']['civilian_nongq']:.1f}")
     M["HoneDropped"] = f"{h1['n_cells'] - h1['n_missing'] - h1['main']['n_obs']:,}"
     M["HoneNonMissing"] = f"{h1['n_cells'] - h1['n_missing']:,}"
     M["HtwoDropped"] = f"{h2['n_cells'] - h2['main']['n_obs']:,}"

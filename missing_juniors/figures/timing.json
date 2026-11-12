@@ -48,13 +48,13 @@
   "png_quantized": {
     "p4_timing-dark.png": {
       "colors": 256,
-      "bytes_before": 108449,
-      "bytes_after": 48721
+      "bytes_before": 48721,
+      "bytes_after": 48712
     },
     "p4_timing-light.png": {
       "colors": 256,
-      "bytes_before": 104122,
-      "bytes_after": 48373
+      "bytes_before": 48373,
+      "bytes_after": 48368
     }
   }
 }

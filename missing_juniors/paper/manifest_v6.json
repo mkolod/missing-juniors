@@ -35,11 +35,32 @@
   "e3qwi": {
    "file": "analysis/exploratory_v6/e3_qwi.json",
    "sha256": "0ddd96ed451169106f243bd26981eef3a70e3d4a9c338c22e3d09816458d08e2"
+  },
+  "e4inc": {
+   "file": "analysis/exploratory_v6/e4_increment.json",
+   "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+  },
+  "e4bal": {
+   "file": "analysis/exploratory_v6/e4_balanced.json",
+   "sha256": "7d8f724e37896da7e455f52d6fbdf5c1c511693f9bb0a46040498dff25246bad"
   }
  },
  "items": [
   {
-   "item": "Main Table 1 (preregistered estimates)",
+   "item": "Main Table 1 (analysis status)",
+   "output": "paper.tex",
+   "script": "hand-written",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "documentation",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main Table 2 (preregistered estimates)",
    "output": "tables/hypotheses.tex",
    "script": "make_tables.py",
    "inputs": {
@@ -52,7 +73,24 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 2 (robustness)",
+   "item": "Main Table 3 (decomposition across weights)",
+   "output": "tables/macros.tex",
+   "script": "decomposition_v5.py, exploratory_v6.py e1",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    },
+    "e1": {
+     "file": "analysis/exploratory_v6/e1.json",
+     "sha256": "ff1dca3815b5e027bb51ba82b0da95ebdaf5f3b7a88c28bf22657d226782f399"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Main Table 4 (robustness)",
    "output": "tables/robustness.tex",
    "script": "make_tables.py",
    "inputs": {
@@ -65,7 +103,45 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 3 (hiring vs published)",
+   "item": "Main Table 5 (pay-sample selection)",
+   "output": "tables/main_ftfy.tex",
+   "script": "exploratory_v6.py e2acs",
+   "inputs": {
+    "e2acs": {
+     "file": "analysis/exploratory_v6/e2_acs.json",
+     "sha256": "f2222316aede4aea454b14e51190b028b45835c0733b805c993c9ecdf630c3ea"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Main Table 6 (hiring baseline panel)",
+   "output": "tables/macros.tex",
+   "script": "make_tables.py; exploratory_v6.py e3qwi, e4inc, e4bal",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "e3qwi": {
+     "file": "analysis/exploratory_v6/e3_qwi.json",
+     "sha256": "0ddd96ed451169106f243bd26981eef3a70e3d4a9c338c22e3d09816458d08e2"
+    },
+    "e4inc": {
+     "file": "analysis/exploratory_v6/e4_increment.json",
+     "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    },
+    "e4bal": {
+     "file": "analysis/exploratory_v6/e4_balanced.json",
+     "sha256": "7d8f724e37896da7e455f52d6fbdf5c1c511693f9bb0a46040498dff25246bad"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Main Table 7 (hiring vs published)",
    "output": "paper.tex",
    "script": "hand-written from macros",
    "inputs": {
@@ -78,7 +154,7 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 4 (prior work)",
+   "item": "Main Table 8 (prior work)",
    "output": "paper.tex",
    "script": "hand-written from macros",
    "inputs": {
@@ -108,20 +184,7 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
-   "item": "Main Figure 2 (decomposition)",
-   "output": "../figures/p4_decomposition.pdf",
-   "script": "make_decomposition_figure.R",
-   "inputs": {
-    "decomp": {
-     "file": "analysis/decomposition_v5/decomposition_v5.json",
-     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
-    }
-   },
-   "status": "post-freeze",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R"
-  },
-  {
-   "item": "Main Figure 3 (employment and pay event studies)",
+   "item": "Main Figure 2 (employment and pay event studies)",
    "output": "../figures/p4_es_h2_h3.pdf",
    "script": "make_figures.R",
    "inputs": {
@@ -134,7 +197,7 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
-   "item": "Main Figure 4 (timing, yearly)",
+   "item": "Main Figure 3 (timing, yearly)",
    "output": "../figures/p4_timing.pdf",
    "script": "make_timing_figure.R",
    "inputs": {
@@ -151,6 +214,19 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R"
   },
   {
+   "item": "Main Figure 4 (decomposition)",
+   "output": "../figures/p4_decomposition.pdf",
+   "script": "make_decomposition_figure.R",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    }
+   },
+   "status": "post-freeze",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R"
+  },
+  {
    "item": "Main Figure 5 (hiring event study)",
    "output": "../figures/p4_es_h1.pdf",
    "script": "make_figures.R",
@@ -162,6 +238,19 @@
    },
    "status": "frozen",
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+  },
+  {
+   "item": "Post-2022 increments (text, Table 6)",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v6.py e4inc",
+   "inputs": {
+    "e4inc": {
+     "file": "analysis/exploratory_v6/e4_increment.json",
+     "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Employment rate 22-25 (text, deviation 2)",
@@ -181,22 +270,9 @@
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
   },
   {
-   "item": "Appendix B accounting translations",
-   "output": "tables/macros.tex",
-   "script": "make_tables.py",
-   "inputs": {
-    "findings": {
-     "file": "analysis/findings.yaml",
-     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
-    }
-   },
-   "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
-  },
-  {
-   "item": "Supp. sample flow and QWI drop reasons",
-   "output": "tables/supp_qwi_flow.tex",
-   "script": "exploratory_v6.py e2qwi",
+   "item": "Supp. sample flow, QWI drop reasons, ACS coverage",
+   "output": "tables/supp_qwi_flow.tex; tables/supp_acs_cov.tex",
+   "script": "exploratory_v6.py e2qwi, e4acscov",
    "inputs": {
     "findings": {
      "file": "analysis/findings.yaml",
@@ -212,7 +288,7 @@
     }
    },
    "status": "frozen counts + post-freeze classification",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi}"
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. selection rates (FTFY)",
@@ -225,7 +301,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi}"
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. decomposition and reconciliation",
@@ -242,7 +318,7 @@
     }
    },
    "status": "post-freeze",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi}"
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. exposure measures",
@@ -297,7 +373,20 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Supp. next-stage scenario (archival)",
+   "item": "Supp. benchmark-equivalent quantities (archival)",
+   "output": "tables/macros.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. next-stage calculation (archival)",
    "output": "tables/supp_m1.tex",
    "script": "make_tables.py",
    "inputs": {
