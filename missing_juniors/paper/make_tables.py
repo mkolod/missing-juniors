@@ -48,7 +48,11 @@ def pval(p: float) -> str:
 
 
 def ci(lo: float, hi: float, d: int = 3) -> str:
-    return f"[{f(lo, d)}, {f(hi, d)}]"
+    # an endpoint that rounds to zero is shown with one more significant digit, so whether the
+    # interval includes zero is visible (v5 review: median-pay endpoint)
+    fl = f(lo, d + 1) if lo != 0 and abs(lo) < 0.5 * 10 ** -d else f(lo, d)
+    fh = f(hi, d + 1) if hi != 0 and abs(hi) < 0.5 * 10 ** -d else f(hi, d)
+    return f"[{fl}, {fh}]"
 
 
 def pct(b: float) -> str:
@@ -202,6 +206,30 @@ def main() -> None:
         for y, nm in (("2019", "Nineteen"), ("2023", "TwentyThree"), ("2024", "TwentyFour"), ("2010", "Ten")):
             M["ErCorr" + nm] = f"{100*A[y]['corrected_all_nongq']:.1f}"
             M["ErOccShare" + nm] = f"{100*A[y]['share_nongq_with_occ_code']:.1f}"
+    # post-freeze descriptive decomposition (docs/decisions.md 2026-11-12, specified before running)
+    dec = HERE.parent / "analysis" / "decomposition_v5" / "decomposition_v5.json"
+    if dec.exists():
+        import json
+        D = json.loads(dec.read_text())
+        M.update(DecJ=f(D["junior_component"], 3, True), DecJNinety=ci(*D["junior_component_90"]),
+                 DecM=f(D["midcareer_component"], 3, True), DecMNinety=ci(*D["midcareer_component_90"]),
+                 DecR=f(D["b_relative"], 3, True), DecRNinety=ci(*D["b_relative_90"]),
+                 DecShare=f"{D['midcareer_share']:.2f}",
+                 DecShareNinety=f"{D['midcareer_share_90'][0]:.2f} to {D['midcareer_share_90'][1]:.2f}",
+                 DecCorr=f"{D['corr_bJ_bS']:.2f}", DecN=str(D["n_occupations_used"]),
+                 DecExcl=str(D["n_excluded_zero_count"]))
+        import csv
+        rows = list(csv.DictReader(open(dec.parent / "decomposition_levels.csv")))
+        piv: dict = {}
+        for r in rows:
+            piv.setdefault((r["band"], int(r["quintile"])), {})[int(r["year"])] = float(r["index"])
+        yrs = [2015, 2016, 2017, 2018, 2019, 2023, 2024]
+        write("supp_decomp_levels.tex", "\n".join(
+            f"{b} & Q{q} & " + " & ".join(f"{v[y]:.1f}" for y in yrs) + " \\\\"
+            for (b, q), v in sorted(piv.items())) + "\n")
+    M["HoneDropped"] = f"{h1['n_cells'] - h1['n_missing'] - h1['main']['n_obs']:,}"
+    M["HoneNonMissing"] = f"{h1['n_cells'] - h1['n_missing']:,}"
+    M["HtwoDropped"] = f"{h2['n_cells'] - h2['main']['n_obs']:,}"
     write("macros.tex", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
 
     # ---- Table: the preregistered hypotheses --------------------------------------------------------
@@ -211,7 +239,7 @@ def main() -> None:
                     f"{pval(p)} & {adj} & {delta} & {pos} & {lab} \\\\")
     rows.append(r"\multicolumn{10}{@{}l}{\emph{Confirmatory family (Holm over two)}}\\")
     hrow("Junior employment, ACS (H2)", H2r["beta"], H2r, H2r["p"], pval(fam["H2"]["p_holm"]), "0.045", "excludes 0; crosses $-\\Delta$", "detected")
-    hrow("Junior--senior pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
+    hrow("Junior--mid-career pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
     rows.append(r"\addlinespace\multicolumn{10}{@{}l}{\emph{Secondary family (Benjamini--Hochberg at 10\%)}}\\")
     hrow("Junior new hires, QWI (H1)", H1r["beta"], H1r, H1r["p"], pval(fam["H1"]["q_bh"]), "0.045", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
     hrow("Software group, ACS employment (S1)", s1e["beta"], s1e, s1e["p"], pval(fam["S1_acs_employment"]["q_bh"]), "0.10", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
@@ -223,7 +251,7 @@ def main() -> None:
         ("Main estimate", h2["main"], H3m),
         ("Juniors 22--29", r2["r4_wide_junior_22_29"], r3["r4_wide_junior_22_29"]),
         ("Next rung 26--34 in place of 22--25", r2["r4_rung_26_34"], r3["r4_rung_26_34"]),
-        ("Seniors 35--44 only", r2["r5a_seniors_35_44"], r3["r5a_seniors_35_44"]),
+        ("Mid-career 35--44 only", r2["r5a_seniors_35_44"], r3["r5a_seniors_35_44"]),
         ("All non-juniors 26--54", r2["r5b_nonjuniors_26_54"], r3["r5b_nonjuniors_26_54"]),
         ("Potential experience $\\le 3$ in place of age", r2["r6_potential_experience"], r3["r6_potential_experience"]),
         ("Pre window from 2012", r2["r7a_pre_from_2012"], r3["r7a_pre_from_2012"]),
@@ -273,7 +301,7 @@ def main() -> None:
     # ---- Supplement: H1 robustness -----------------------------------------------------------------
     labs = [("r1_hira", "All hires (HirA) in place of new hires"), ("r2_balanced", "Balanced panel (never-suppressed series)"),
             ("r3_national", "National sums of state cells"), ("r4_rung_25_34", "Next rung 25--34 in place of 22--24"),
-            ("r5a_seniors_35_44", "Seniors 35--44 only"), ("r5b_nonjuniors_25_54", "All non-juniors 25--54"),
+            ("r5a_seniors_35_44", "Mid-career 35--44 only"), ("r5b_nonjuniors_25_54", "All non-juniors 25--54"),
             ("r7a_pre_from_2012", "Pre window from 2012"), ("r7b_pre_with_2022q1_q3", "Pre window with 2022Q1--Q3"),
             ("r8_post_from_2023q3", "Post window from 2023Q3"), ("r10_telework", "$+$ teleworkability $\\times$ Post $\\times$ junior"),
             ("r11_acs_staffing", "Industry exposure from ACS 2019 staffing"), ("r17_hirns", "Stable new hires (HirNS)"),

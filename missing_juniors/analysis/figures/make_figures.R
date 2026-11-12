@@ -59,11 +59,12 @@ fig_es_h1 <- function(mode) {
     scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
     scale_y_continuous(labels = function(x) num(x, 2)) +
     coord_cartesian(ylim = c(-0.14, 0.09)) +
-    labs(title = "H1 (secondary; replication of Tucker 2026): junior–senior new-hires gap by exposure",
+    labs(title = "Junior hiring (secondary): junior–mid-career new-hires gap by exposure",
          subtitle = sprintf(paste0("Quarterly coefficients, reference 2019 (×). Pre-trend test (bootstrap, of record) %s;\n",
-                                   "asymptotic Wald %s; Rambachan–Roth M̄ = 1 interval %s; gate: %s"),
+                                   "asymptotic Wald %s; Rambachan–Roth M̄ = 1 interval %s;\n",
+                                   "reported as association; frozen gate in supplement"),
                             peq(m1$pretest_p_boot), peq(m1$wald_pre_p_asymptotic),
-                            ci(m1$rm1_lb, m1$rm1_ub), m1$gate),
+                            ci(m1$rm1_lb, m1$rm1_ub)),
          x = NULL, y = "log points per sd of exposure") +
     theme_ailabor(mode) +
     labs(caption = cap(
@@ -98,16 +99,16 @@ panel_es_acs <- function(h, delta, title, mode, ylim) {
     scale_x_continuous(breaks = 2015:2024) +
     scale_y_continuous(labels = function(x) num(x, 2)) +
     coord_cartesian(ylim = ylim) +
-    labs(subtitle = sprintf("%s\npre-trend test (bootstrap) %s\nRM M̄ = 1 %s; gate: %s", title,
-                            peq(m$pretest_p_boot), ci(m$rm1_lb, m$rm1_ub), m$gate),
+    labs(subtitle = sprintf("%s\npre-trend test (bootstrap) %s\nRM M̄ = 1 %s\nreported as association; frozen gate in supplement", title,
+                            peq(m$pretest_p_boot), ci(m$rm1_lb, m$rm1_ub)),
          x = NULL, y = "log points per sd") +
     theme_ailabor(mode)
 }
 fig_es_acs <- function(mode) {
   (panel_es_acs("H2", 0.045, "H2 junior employment (Δ = 0.045)", mode, c(-0.08, 0.06)) |
-     panel_es_acs("H3", 0.03, "H3 junior–senior pay gap (Δ = 0.03)", mode, c(-0.042, 0.035))) +
+     panel_es_acs("H3", 0.03, "H3 junior–mid-career pay gap (Δ = 0.03)", mode, c(-0.042, 0.035))) +
     plot_annotation(
-      title = "Confirmatory H2 and H3: event studies, reference 2019 (×)",
+      title = "Junior employment and pay gap (confirmatory): event studies, reference 2019 (×)",
       caption = cap(
         "ACS 1-year PUMS 2015–19 vs 2023–24, 475 OCC2010 occupations; ages 22–25 vs 35–54. H2: PPML on weighted counts,",
         "CR1 by occupation, normal; H3: WLS on log FTFY earnings, CR3 by occupation, t(473). Intervals 50/90/95%.",
@@ -120,7 +121,7 @@ ail_save(fig_es_acs, "p4_es_h2_h3", out, height = 4.2)
 # ---- 3. Levels by exposure quintile (S6) --------------------------------------------------------
 lv <- rd("levels_quintiles.csv")
 lv$reference <- lv$reference %in% c("True", "TRUE", TRUE)
-series <- c("junior", "senior", "junior − senior (triple difference)")
+series <- c("junior", "senior", "junior − senior (triple difference)")  # data labels; shown as mid-career
 off <- c(-0.2, 0, 0.2)
 cols <- c(blue, verm, green)
 lv$x <- lv$quintile + off[match(lv$series, series)]
@@ -139,8 +140,8 @@ panel_lv <- function(src, mode) {
   for (i in seq_along(yy)[-1]) yy[i] <- max(yy[i], yy[i - 1] + gap)
   lab$y <- yy
   lab$x <- 5.45
-  lab$label <- c(junior = "juniors", senior = "seniors",
-                 "junior − senior (triple difference)" = "junior − senior")[lab$series]
+  lab$label <- c(junior = "juniors", senior = "mid-career",
+                 "junior − senior (triple difference)" = "difference")[lab$series]
   p + geom_point(data = d[d$reference, ], aes(x = x, y = estimate), shape = 4, size = 1.4,
                  colour = ink_mix(mode, 0.6)) +
     ail_end_labels(lab, size_pt = 8) +
@@ -148,16 +149,16 @@ panel_lv <- function(src, mode) {
                        limits = c(0.7, 6.2)) +
     scale_y_continuous(labels = function(x) num(x, 2)) +
     labs(subtitle = src, x = "employment-weighted exposure quintile", y = "post − pre, log points") +
-    theme_ailabor(mode) + theme(plot.margin = margin(6, 30, 6, 6))
+    theme_ailabor(mode) + theme(plot.margin = margin(6, 62, 6, 6))
 }
 fig_levels <- function(mode) {
   (panel_lv("QWI new hires (H1 cells)", mode) | panel_lv("ACS employment (H2 cells)", mode)) +
     plot_annotation(
-      title = "S6: junior and senior growth by exposure quintile, post vs pre, relative to Q1",
+      title = "Junior and mid-career growth by AI exposure, relative to the least exposed fifth (Q1)",
       caption = cap(
-        "Junior and senior: PPML of each band's level on quintile × Post (Q1 the reference) with unit and time effects (S6).",
-        "Junior − senior: the binned triple difference of section 5 (same effects as H1 / H2). The separate level fits",
-        "weight cells differently and need not add up to it. Intervals 50/90/95%, CR1 by unit, normal.", POST),
+        "Juniors 22–24 (QWI) or 22–25 (ACS), mid-career 35–54. Each band: PPML of its level on quintile × Post (Q1 the",
+        "reference), unit and time effects. Difference: junior − mid-career, the binned triple difference. All series are relative to Q1,",
+        "not absolute change; the separate fits weight cells differently and need not add up. Intervals 50/90/95%, CR1, normal.", POST),
       theme = theme_ailabor(mode))
 }
 ail_save(fig_levels, "p4_levels_quintiles", out, height = 4.2)
@@ -296,7 +297,7 @@ panel_s5 <- function(h, delta, title, mode) {
 }
 fig_s5 <- function(mode) {
   (panel_s5("H2", 0.045, "H2 junior employment by group (Δ = 0.045)", mode) /
-     panel_s5("H3", 0.03, "H3 junior–senior pay gap by group (Δ = 0.03)", mode)) +
+     panel_s5("H3", 0.03, "H3 junior–mid-career pay gap by group (Δ = 0.03)", mode)) +
     plot_annotation(
       title = "S5, who loses: H2 and H3 within groups",
       caption = cap(
@@ -327,7 +328,7 @@ fig_m1 <- function(mode) {
   }
   (panel(2032) | (panel(2033) + theme(axis.text.y = element_blank()))) +
     plot_annotation(
-      title = "M1: next-stage workers implied by the missing juniors, by major group (accounting, no label)",
+      title = "Illustrative scenario: next-stage workers if the relative junior gap persisted (accounting, no label)",
       caption = cap(
         "ΔS = π · ΔJ, π = N(31–34, 2019) / N(22–25, 2010) by occupation, ΔJ from β₂ of record for occupations above mean exposure.",
         "Bands: β₂'s 90% and 95% intervals crossed with π's replicate-weight (SDR) uncertainty; no 50% band. Groups at 0 have no",

@@ -1,11 +1,12 @@
-% Paper 4, plain-language version, draft v4 (11 November 2026; title, subtitle and opening from the v3 review;
+% Paper 4, plain-language version, draft v5 (12 November 2026; matched to the v5 paper; title, subtitle
+% and opening from the v3 review;
 % the 2032 scenario dropped by author decision), in the format of the Paper 1 and
 % Paper 3b plain-language versions. Every number comes from the manuscript (../paper/paper.tex),
 % whose numbers come from ../analysis/findings.yaml; nothing here is a new analysis. Percent is
 % 100(e^b - 1) of the stored log-point estimates and interval ends, rounded.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v4_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v5_popsci.pdf. PDFs are never committed.
 % Figures: ../analysis/figures/make_popsci_figures.R (presentation only), from the tidy CSVs that
 % ../paper/make_tables.py writes to figures/data/.
 \documentclass[11pt]{article}
@@ -42,8 +43,8 @@
 {\Large\color{muted} Public US data show a widening age gap. They do not yet establish whether AI is
 reducing opportunities for newcomers\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 4 (draft), 11 November 2026}\\[2pt]
-{\small\color{muted} A plain-language version of \emph{Fewer juniors, or more seniors? Entry-level
+{\large Marek Kolodziej}\quad{\color{muted}Version 5 (draft), 12 November 2026}\\[2pt]
+{\small\color{muted} A plain-language version of \emph{Fewer juniors, or more mid-career workers? Entry-level
 employment, pay and hiring in AI-exposed US occupations, 2015--2025}. Draft, not for circulation.\par}
 
 \vspace{4pt}
@@ -72,7 +73,8 @@ Chandar and Chen) found that employment of 22- to 25-year-olds in the most AI-ex
 fell after 2022 relative to older workers, and a Census Bureau study (Tucker, 2026) found weaker
 early-career employment and hiring in the most exposed industries.
 
-This study looks at the same question in public US government data. The analysis plan was fixed and
+This study looks at the same question in public US government data: employment and pay through
+2024, hiring through 2025 and a monthly survey into 2026. The internally frozen analysis plan was fixed and
 tested on simulated outcomes before real outcomes were analysed. It examines three signals:
 employment, pay among people in work, and hiring. Together they help describe the change, but none
 can settle its cause on its own.
@@ -128,8 +130,13 @@ employment grew faster in the more exposed occupations.}
 The study found no clear difference in young workers' employment growth between more- and
 less-exposed occupations; their estimates are positive but uncertain. Mid-career employment grew
 faster in the more-exposed groups, by roughly 12\% to 24\% more in the upper three fifths of
-occupations. The two sets of estimates are separate calculations, not an exact split of the
-headline gap, but they point to stronger mid-career growth as a main source of it.
+occupations. These two sets of estimates are separate calculations, not a split of the headline gap.
+So the study added a calculation, specified before it was run, that does split it: on that measure,
+faster mid-career growth accounts for all of the gap at the central estimate, but the uncertainty
+still allows young workers' growth to have been somewhat weaker in exposed occupations. The evidence
+is consistent with stronger mid-career growth as the main source of the gap; it does not rule out a
+smaller junior part. In plain levels, young workers' employment in the more exposed occupations was
+3\% to 6\% higher in 2023--24 than in 2015--19, while mid-career employment rose as much as 18\%.
 
 Older workers also lost ground relative to the mid-career group: workers aged 55 to 64, by about
 3.4\% per step, almost as much as the young. That makes this more than a story about newcomers,
@@ -169,8 +176,9 @@ This study repeated the comparison with its own fixed design, through the end of
 range runs from about 5.4\% fewer to 6.1\% more young hires per exposure step: no statistically clear
 tilt, and too wide to rule out a meaningful decline. The answer also depends on the baseline: young
 hiring was already rising relative to older hiring before 2020, and after 2022 it sat below its 2019
-level, even though the average against all of 2015--2019 is close to zero. The result is compatible
-with the smaller of the two published estimates (Wu, 2026). The Census study (Tucker, 2026) reports
+level, even though the average against all of 2015--2019 is close to zero. The earlier studies use
+different exposure scores and age groups, so only the direction of the results can be compared. The
+Census study (Tucker, 2026) reports
 that the young \emph{hiring rate} recovered by early 2025 while hire counts stayed depressed; this
 study measures counts.
 
@@ -189,9 +197,10 @@ reasons unrelated to AI are all possible explanations.
 \section*{How sure are we?}
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{The plan came first.} The analysis plan was fixed and tested on simulated outcomes
+\item \textbf{The plan came first.} The internally frozen analysis plan was fixed and tested on simulated outcomes
 before real outcomes were analysed. The plan is
-recorded in the project's code repository, which is not an independent time-stamped registry.
+recorded in the project's code repository, which is not an independent time-stamped registry. The simulations that chose the methods were not rerun with fresh draws to check them, so how well
+the uncertainty ranges are calibrated has not been independently tested.
 \item \textbf{Ranges, not verdicts.} The ranges describe the method's uncertainty; a 90\% range is not
 a 90\% chance that the truth is inside this particular one.
 \item \textbf{Other things changed at the same time.} Interest rates, the end of the pandemic tech
