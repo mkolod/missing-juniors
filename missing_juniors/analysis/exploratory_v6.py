@@ -313,5 +313,73 @@ def e3qwi() -> None:
     print(json.dumps(es, indent=1), json.dumps(base19, indent=1))
 
 
+# ---------------------------------------------------------------- E4 (v7, specified 2026-11-12)
+def lincomb(m, w: dict) -> dict:
+    from scipy import stats
+    V = m["_vcov"]
+    ks = list(w)
+    b = float(sum(w[k] * m["coef"][k] for k in ks))
+    var = float(sum(w[a] * w[c] * V.loc[a, c] for a in ks for c in ks))
+    se = var ** 0.5
+    return {"estimate": b, "se": se, "lo90": b - 1.6449 * se, "hi90": b + 1.6449 * se,
+            "lo95": b - 1.96 * se, "hi95": b + 1.96 * se, "p": float(2 * stats.norm.sf(abs(b / se)))}
+
+
+def e4inc() -> None:
+    years = PRE + [2021, 2022] + POST
+    c, ex, p = setup(years)
+    cells = A.acs_cells(c, {"ex": ex}, years, persons=p)
+    cols = est.event_columns(cells, "year", 2019, exposure="e")
+    m = A.ppml_fit(cells, cols, A.H2_FE, "occ", y="N")
+    res = {"acs": {"mean2324_minus_2022": lincomb(m, {"es_2023": .5, "es_2024": .5, "es_2022": -1}),
+                   "2023_minus_2022": lincomb(m, {"es_2023": 1, "es_2022": -1}),
+                   "2024_minus_2022": lincomb(m, {"es_2024": 1, "es_2022": -1})}}
+    del cells, p
+    inp = qwi_inputs(c)
+    qc = A.h1_cells(c, inp, pre=L.qrange("2015Q1", "2019Q4"), post=L.qrange("2020Q1", "2025Q4"),
+                    post_from="2020Q1")
+    qcols = est.event_columns(qc, "year", 2019, exposure="E")
+    mq = A.ppml_fit(qc, qcols, A.H1_FE, "unit")
+    res["qwi"] = {"mean232425_minus_2022": lincomb(mq, {"es_2023": 1/3, "es_2024": 1/3, "es_2025": 1/3, "es_2022": -1}),
+                  **{f"{y}_minus_2022": lincomb(mq, {f"es_{y}": 1, "es_2022": -1}) for y in (2023, 2024, 2025)}}
+    save("e4_increment.json", res)
+    print(json.dumps(res, indent=1))
+
+
+def e4bal() -> None:
+    c = cfg()
+    inp = qwi_inputs(c)
+    cells = A.h1_cells(c, inp)
+    st = np.asarray(cells.attrs["states"], dtype=object)[cells.state.to_numpy()]
+    res = {}
+    a = cells[~np.isin(st, ["ak", "mi"])]
+    res["drop_ak_mi"] = strip(A.ppml_fit(a, ["x"], A.H1_FE, "unit"))
+    ok = a[a.y.notna()]
+    g = ok.groupby(["state", "unit", "age", "post"]).size().unstack(["age", "post"], fill_value=0)
+    full = g[(g > 0).all(axis=1)].index
+    key = pd.MultiIndex.from_frame(a[["state", "unit"]])
+    b = a[key.isin(full)]
+    res["balanced_support"] = strip(A.ppml_fit(b, ["x"], A.H1_FE, "unit"))
+    res["balanced_support"]["n_state_unit_pairs"] = int(len(full))
+    res["n_state_unit_pairs_total"] = int(a.groupby(["state", "unit"]).ngroups)
+    save("e4_balanced.json", res)
+    print(json.dumps(res, indent=1))
+
+
+def e4acscov() -> None:
+    c, ex, p = setup(PRE + POST)
+    cells = A.acs_cells(c, {"ex": ex}, PRE + POST, persons=p)
+    keep = iterative_drop(cells, "N", A.H2_FE)
+    bins = quintile_bins(ex.e.to_numpy(), ex.w.to_numpy())
+    t = pd.DataFrame({"band": np.where(cells.age == 1, "22-25", "35-54"), "quintile": bins[cells.occ.to_numpy()],
+                      "period": np.where(cells.post == 1, "post", "pre"), "zero": (cells.N == 0).to_numpy(),
+                      "dropped": ~keep})
+    tab = t.groupby(["band", "quintile", "period"]).agg(cells=("zero", "size"), zero=("zero", "sum"),
+                                                        dropped=("dropped", "sum")).reset_index()
+    tab.to_csv(OUT / "e4_acs_coverage.csv", index=False)
+    print(tab)
+
+
 if __name__ == "__main__":
-    {"e1": e1, "e2acs": e2acs, "e2qwi": e2qwi, "e3acs": e3acs, "e3qwi": e3qwi}[sys.argv[1]]()
+    {"e1": e1, "e2acs": e2acs, "e2qwi": e2qwi, "e3acs": e3acs, "e3qwi": e3qwi,
+     "e4inc": e4inc, "e4bal": e4bal, "e4acscov": e4acscov}[sys.argv[1]]()

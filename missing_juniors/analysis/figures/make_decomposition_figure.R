@@ -33,7 +33,7 @@ fig <- function(mode) {
     ail_end_labels(lab, size_pt = 8) +
     scale_x_continuous(breaks = 1:5, labels = c("Q1\n(least)", "Q2", "Q3", "Q4", "Q5\n(most)"),
                        limits = c(0.7, 6.4)) +
-    labs(subtitle = "Employment in 2023–24, index 2015–19 = 100\n(absolute, not relative to Q1; no intervals)",
+    labs(subtitle = "Employment in 2023–24, index 2015–19 = 100\n(absolute; 475 occupations; no intervals)",
          x = "exposure quintile", y = "index") +
     theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
   b <- ggplot() +
@@ -41,14 +41,14 @@ fig <- function(mode) {
     ail_pointintervals(cp, green, mode, x = "row", horizontal = TRUE, levels = c(0.9, 0.95)) +
     scale_y_continuous(breaks = cp$row, labels = cp$label, expand = expansion(add = 0.6)) +
     scale_x_continuous(labels = function(x) num(x)) +
-    labs(subtitle = "Common-weight decomposition of the relative\ngradient (log points per sd of exposure)",
+    labs(subtitle = "Common-weight decomposition of the relative\ngradient (log points per sd; 455 occupations)",
          x = "log points per sd", y = NULL) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
   (a | b) + plot_layout(widths = c(1.1, 1)) +
     plot_annotation(
       title = "Post-freeze decomposition: junior and mid-career components of the relative gap",
       caption = paste(
-        "ACS 2015–19 vs 2023–24, employed persons, 455 occupations. Components: weighted least-squares slopes of each band's",
+        "ACS 2015–19 vs 2023–24, employed persons. Left: all 475 occupations; right: the 455 with positive counts. Components: WLS slopes of each band's",
         "log growth on exposure, common base-period weights; they sum exactly to the relative slope. 90/95% intervals from an",
         "occupation pairs bootstrap (999 draws). Descriptive, specified before running (decisions 2026-11-12); not the frozen PPML estimate.",
         sep = "\n"),

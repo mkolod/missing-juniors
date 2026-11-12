@@ -53,7 +53,7 @@ fig_es_h1 <- function(mode) {
                linetype = "22") +
     annotate("text", x = CHATGPT, y = -0.135, label = "ChatGPT, 30 Nov 2022", hjust = -0.05,
              size = 8, size.unit = "pt", family = ail_font(), colour = ink_mix(mode, 0.6)) +
-    ail_pointintervals(e, blue, mode, x = "date", levels = LV3, point_size = 1.3) +
+    ail_pointintervals(e, blue, mode, x = "date", levels = LV2, point_size = 1.3) +
     geom_point(data = r, aes(x = date, y = estimate), shape = 4, size = 1.4,
                colour = ink_mix(mode, 0.6)) +
     scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
@@ -69,7 +69,7 @@ fig_es_h1 <- function(mode) {
     theme_ailabor(mode) +
     labs(caption = cap(
       "QWI R2026Q3, 51 states × 258 bridged NAICS 4-digit units, ages 22–24 vs 35–54, HirN, PPML.",
-      "Intervals 50/90/95% (thick to thin), CR1 by industry, normal. The 2020 NBER recession lies inside the excluded years.",
+      "Intervals 90% (thick) and 95% (thin), CR1 by industry, normal. The 2020 NBER recession lies inside the excluded years.",
       paste(DELTA_NOTE, "Δ = 0.045 applies to the pooled estimate; shown for scale."), POST))
 }
 ail_save(fig_es_h1, "p4_es_h1", out, height = 4.2)
@@ -93,7 +93,7 @@ panel_es_acs <- function(h, delta, title, mode, ylim) {
              size.unit = "pt", family = ail_font(), colour = ink_mix(mode, 0.6)) +
     geom_vline(xintercept = dec_year(CHATGPT), colour = ink_mix(mode, 0.6), linewidth = 0.3,
                linetype = "22") +
-    ail_pointintervals(e, blue, mode, x = "year", levels = LV3) +
+    ail_pointintervals(e, blue, mode, x = "year", levels = LV2) +
     geom_point(data = r, aes(x = year, y = estimate), shape = 4, size = 1.6,
                colour = ink_mix(mode, 0.6)) +
     scale_x_continuous(breaks = 2015:2024) +
@@ -111,7 +111,7 @@ fig_es_acs <- function(mode) {
       title = "Junior employment and pay gap (confirmatory): event studies, reference 2019 (×)",
       caption = cap(
         "ACS 1-year PUMS 2015–19 vs 2023–24, 475 OCC2010 occupations; ages 22–25 vs 35–54. H2: PPML on weighted counts,",
-        "CR1 by occupation, normal; H3: WLS on log FTFY earnings, CR3 by occupation, t(473). Intervals 50/90/95%.",
+        "CR1 by occupation, normal; H3: WLS on log FTFY earnings, CR3 by occupation, t(473). Intervals 90% (thick), 95% (thin).",
         "Dashed: ChatGPT (30 Nov 2022); shaded: NBER recessions (2020, inside the excluded years).",
         paste(DELTA_NOTE, "Δ applies to the pooled estimate; shown for scale."), POST),
       theme = theme_ailabor(mode))
@@ -130,7 +130,7 @@ panel_lv <- function(src, mode) {
   p <- ggplot() + ail_margin(0, mode)
   for (i in seq_along(series)) {
     e <- d[d$series == series[i] & !d$reference, ]
-    p <- p + ail_pointintervals(e, cols[i], mode, x = "x", levels = LV3, point_size = 1.4)
+    p <- p + ail_pointintervals(e, cols[i], mode, x = "x", levels = LV2, point_size = 1.4)
   }
   lab <- d[d$quintile == 5 & !d$reference, ]
   lab$colour <- vapply(lab$series, function(s) ail_col(cols[match(s, series)], mode), "")
@@ -158,7 +158,7 @@ fig_levels <- function(mode) {
       caption = cap(
         "Juniors 22–24 (QWI) or 22–25 (ACS), mid-career 35–54. Each band: PPML of its level on quintile × Post (Q1 the",
         "reference), unit and time effects. Difference: junior − mid-career, the binned triple difference. All series are relative to Q1,",
-        "not absolute change; the separate fits weight cells differently and need not add up. Intervals 50/90/95%, CR1, normal.", POST),
+        "not absolute change; the separate fits weight cells differently and need not add up. Intervals 90/95%, CR1, normal.", POST),
       theme = theme_ailabor(mode))
 }
 ail_save(fig_levels, "p4_levels_quintiles", out, height = 4.2)
