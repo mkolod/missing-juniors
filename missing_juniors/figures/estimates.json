@@ -53,5 +53,17 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_estimates-dark.png": {
+      "colors": 256,
+      "bytes_before": 255795,
+      "bytes_after": 108916
+    },
+    "p4_estimates-light.png": {
+      "colors": 256,
+      "bytes_before": 242009,
+      "bytes_after": 107565
+    }
   }
 }

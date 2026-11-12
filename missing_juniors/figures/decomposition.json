@@ -42,13 +42,13 @@
   "png_quantized": {
     "p4_decomposition-dark.png": {
       "colors": 256,
-      "bytes_before": 113938,
-      "bytes_after": 51899
+      "bytes_before": 51899,
+      "bytes_after": 51868
     },
     "p4_decomposition-light.png": {
       "colors": 256,
-      "bytes_before": 108951,
-      "bytes_after": 51489
+      "bytes_before": 51489,
+      "bytes_after": 51487
     }
   }
 }

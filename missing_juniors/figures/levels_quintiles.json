@@ -62,5 +62,17 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_levels_quintiles-dark.png": {
+      "colors": 256,
+      "bytes_before": 133991,
+      "bytes_after": 59126
+    },
+    "p4_levels_quintiles-light.png": {
+      "colors": 256,
+      "bytes_before": 129615,
+      "bytes_after": 58274
+    }
   }
 }

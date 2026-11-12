@@ -38,5 +38,17 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_m1_projection-dark.png": {
+      "colors": 256,
+      "bytes_before": 199917,
+      "bytes_after": 85275
+    },
+    "p4_m1_projection-light.png": {
+      "colors": 256,
+      "bytes_before": 191888,
+      "bytes_after": 85372
+    }
   }
 }

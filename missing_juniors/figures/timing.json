@@ -44,5 +44,17 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_timing-dark.png": {
+      "colors": 256,
+      "bytes_before": 108449,
+      "bytes_after": 48721
+    },
+    "p4_timing-light.png": {
+      "colors": 256,
+      "bytes_before": 104122,
+      "bytes_after": 48373
+    }
   }
 }

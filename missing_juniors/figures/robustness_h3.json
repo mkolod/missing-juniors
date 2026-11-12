@@ -48,5 +48,17 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_robustness_h3-dark.png": {
+      "colors": 256,
+      "bytes_before": 233021,
+      "bytes_after": 96942
+    },
+    "p4_robustness_h3-light.png": {
+      "colors": 256,
+      "bytes_before": 223581,
+      "bytes_after": 95484
+    }
   }
 }

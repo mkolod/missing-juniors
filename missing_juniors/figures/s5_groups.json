@@ -42,5 +42,17 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "p4_s5_groups-dark.png": {
+      "colors": 256,
+      "bytes_before": 239759,
+      "bytes_after": 97377
+    },
+    "p4_s5_groups-light.png": {
+      "colors": 256,
+      "bytes_before": 230052,
+      "bytes_after": 95821
+    }
   }
 }
