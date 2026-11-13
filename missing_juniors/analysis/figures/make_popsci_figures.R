@@ -21,18 +21,15 @@ ag$row <- rev(seq_len(nrow(ag)))
 fig_ages <- function(mode) {
   m <- ail_mode(mode)
   ggplot() +
-    geom_rect(data = ag, aes(xmin = -4.5, xmax = 4.5, ymin = row - 0.45, ymax = row + 0.45),
-              fill = ail_mix(m$ink, m$paper, 0.09), colour = NA) +
     geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
-    ail_pointintervals(ag, blue, mode, x = "row", horizontal = TRUE, levels = LV2, point_size = 2.2) +
+    ail_pointintervals(ag, blue, mode, x = "row", horizontal = TRUE, levels = c(0.95), point_size = 2.2) +
     scale_y_continuous(breaks = ag$row, labels = paste0("ages ", ag$band), expand = expansion(add = 0.6)) +
     scale_x_continuous(labels = pc, breaks = seq(-6, 4, 2)) + coord_cartesian(xlim = c(-7, 5)) +
-    labs(title = "Ages 55–64 lost about as much ground as the young",
+    labs(title = "The estimated declines were similar for young and older workers",
          subtitle = "Change in employment against ages 35–54, per step of AI exposure, 2015–19 to 2023–24",
          x = "relative change per step of exposure", y = NULL,
-         caption = paste("Grey: about ±4.5%, the size this study chose in advance as large enough to matter for this analysis.",
-                         "Ranges 90% (thick) and 95% (thin): ages 22–25 from the study's main test; 26–34 and 55–64 from a simpler",
-                         "(cluster-robust) method. Each point compares that age group with ages 35–54.", sep = "\n")) +
+         caption = paste("Bars: 95% ranges. Ages 22–25 from the study's main test; 26–34 and 55–64 from a simpler (cluster-robust) method.",
+                         "Each point compares that age group with ages 35–54; the 26–34 estimate is close to zero, though uncertain.", sep = "\n")) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
 }
 ail_save(fig_ages, "popsci_ages", out, height = 3.0)
@@ -55,12 +52,12 @@ fig_levels <- function(mode) {
     scale_x_continuous(breaks = 1:5, labels = c("1st\n(least exposed)", "2nd", "3rd", "4th", "5th\n(most exposed)"),
                        limits = c(0.6, 6.1)) +
     scale_y_continuous(labels = function(x) paste0(formatC(x, format = "f", digits = 0))) +
-    labs(title = "Young workers' employment grew in exposed jobs; mid-career employment grew more",
+    labs(title = "Young employment grew in the four more-exposed groups; mid-career grew faster in the top three",
          subtitle = "Employment in 2023–24, where 100 = the same group's 2015–19 level",
          x = "fifth of jobs by AI exposure", y = "index (2015–19 = 100)",
-         caption = paste("Census American Community Survey; counts of each age group, not the same people followed over time.",
-                         "Growth can still fall short of what would have happened otherwise. Post-freeze tabulation (12 Nov 2026).",
-                         sep = "\n")) +
+         caption = paste("Descriptive survey estimates (American Community Survey); uncertainty not shown. Fifths: occupations ranked by",
+                         "exposure and split into five groups with roughly equal employment. Counts of each age group, not the same people",
+                         "followed over time; growth can still fall short of what would have happened otherwise.", sep = "\n")) +
     theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
 }
 ail_save(fig_levels, "popsci_levels", out, height = 3.6)

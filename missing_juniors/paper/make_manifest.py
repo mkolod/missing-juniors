@@ -35,6 +35,7 @@ CMD = {
     "decompfig": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R",
     "expl": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}",
     "timing": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R",
+    "popsci": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R",
 }
 ITEMS = [
     ("Main Table 1 (analysis status)", "paper.tex", "hand-written", ["findings"], "documentation", "tables"),
@@ -63,6 +64,9 @@ ITEMS = [
     ("Supp. next-stage calculation (archival)", "tables/supp_m1.tex", "make_tables.py", ["findings"], "frozen", "tables"),
     ("Supp. robustness figures", "../figures/p4_estimates.pdf; ../figures/p4_robustness_h2.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
     ("Supp. employment-rate audit table", "supplement.tex", "audit_employment_rate.py", ["audit"], "corrected", "audit"),
+    ("Popsci Figure 1 (levels index)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
+    ("Popsci Figure 2 (age contrasts, percent)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
+    ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc"], "frozen + post-freeze", "tables"),
 ]
 
 
