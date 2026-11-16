@@ -1,4 +1,4 @@
-% Paper 4, manuscript draft v7 (2026-11-12; v7 adds the archival accounting translations, the full prior-work table,
+% Paper 4, manuscript draft v8 (2026-11-16; v8 points the archival next-stage section to the planned Paper 4b and uses American spelling, no new analysis; v7 adds the archival accounting translations, the full prior-work table,
 % ACS coverage and the hiring support sensitivity; v6 adds the reconciliation, selection, timing and manifest; v4 adds deviation 2; v5 adds the decomposition, sample flow,
 % frozen gate record and the next-stage scenario moved from the main text), supplement. Render with paper.tex (see its header).
 % Every number from ../analysis/findings.yaml through tables/ (make_tables.py), or quoted from
@@ -34,9 +34,9 @@
 \newcommand{\verify}{\textsuperscript{[verify]}}
 
 \title{Supplement to ``Fewer juniors, or more mid-career workers? In accounting terms, mostly more
-mid-career workers''\\[4pt]\large Draft v7, not for circulation}
+mid-career workers''\\[4pt]\large Draft v8, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 7 (draft), 12 November 2026}
+\date{Version 8 (draft), 16 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
@@ -53,7 +53,7 @@ the sample flow and selection (\ref{sec:data}, \ref{sec:flow}, \ref{sec:selectio
 (\ref{sec:decomp}), other exposure measures (\ref{sec:measures}), the full hiring results
 (\ref{sec:h1full}), where the gap sits (\ref{sec:s1}, \ref{sec:s5}), the next-stage accounting
 scenario (\ref{sec:m1}), robustness figures (\ref{sec:robfig}), how the methods were chosen before
-real outcomes were analysed (\ref{sec:dryrun}), and the run, including the frozen wording gate and
+real outcomes were analyzed (\ref{sec:dryrun}), and the run, including the frozen wording gate and
 the employment-rate correction (\ref{sec:run}).
 
 \tableofcontents
@@ -76,7 +76,7 @@ staffing. Three units are multi-code: 5171+5178; 5131+5161+5162+5192; and the re
 industries have no OEWS staffing and are omitted: crop and animal production (1111--1129), forestry
 (1131, 1132), fishing and hunting (1141, 1142), support for forestry (1153), private households
 (8141) and public administration (9211--9281). Their share of hires was not computed.
-\emph{Staffing shares.} For each industry, shares are renormalised to sum to one over the detailed
+\emph{Staffing shares.} For each industry, shares are renormalized to sum to one over the detailed
 occupation rows with a published count that map to an OCC2010 cell, plus hybrid codes assigned to
 their SOC broad group's occupations by OEWS-2021 weights; suppressed detailed rows (2,518) and
 unmatched occupation mass are dropped from the denominator. At the national level 98.1\% of detailed
@@ -109,12 +109,12 @@ the current job; weights: final person weights WTFINL. Employment cells are quar
 divided by three. Entries: a person (CPSIDP) not employed in month $m-1$ and employed in month $m$,
 linked month to month on CPSIDP only (no age, sex or race consistency check beyond IPUMS's own
 linking), weighted by the month-$m$ WTFINL; no link spans October 2025. Persons appear in up to
-eight months; repeated observations are not modelled beyond clustering by occupation, and attrition
+eight months; repeated observations are not modeled beyond clustering by occupation, and attrition
 between rotation months is not adjusted (unlinked months simply produce no entry record).
 
 \paragraph{Exposure.} Occupation exposure is the human-rated $\beta$ of \citet{eloundou2024} at
 commit 0471612, aggregated from O*NET-SOC to SOC and OCC2010 with May 2021 OEWS weights and
-standardised to mean 0 and sd 1 across occupations weighted by May 2021 OEWS employment. Industry
+standardized to mean 0 and sd 1 across occupations weighted by May 2021 OEWS employment. Industry
 exposure is $E_i=\sum_o s_{io}e_o$ with the shares above; its sd is 0.58 across the 258 units (0.60
 employment-weighted). Teleworkability: \citet{dingel2020}. Alternative measures and placebos as in
 \citet{p3b}.
@@ -226,7 +226,7 @@ exactly. \DecExcl{} of 475 occupations have a zero mean count in some band and p
 (\ExclShare\% of base-period employment; median exposure \ExclMed{} against \InclMed{} for the
 \DecN{} used). Bootstrap: resample the \DecN{} occupations with replacement (a drawn occupation enters
 with its growth, exposure and weight as many times as drawn), recompute all three slopes on each draw;
-exposure standardisation and weights are fixed, not re-estimated; 999 draws, seed 20261112; percentile
+exposure standardization and weights are fixed, not re-estimated; 999 draws, seed 20261112; percentile
 intervals.
 
 \begin{table}[!htbp]
@@ -274,7 +274,7 @@ common-weight point estimate.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Normalised employment by band and exposure quintile, index 2015--2019 mean $=100$; absolute
+\caption{Normalized employment by band and exposure quintile, index 2015--2019 mean $=100$; absolute
 levels, not relative to Q1; repeated cross-sectional counts, not cohorts. Quintiles: occupations
 ranked by exposure and cut into five groups of equal May 2021 OEWS employment (the binning of the
 frozen level estimates). Top: all 475 occupations (the main-text figure); bottom: the \DecN{}
@@ -353,7 +353,7 @@ $\bar M=2$ \HoneRMTwo.}\label{tab:h1es}
 \paragraph{Leave one sector out} ($\beta$ (se) without the NAICS sector named):
 \input{tables/supp_loso.tex}
 
-\paragraph{Rate and base.} The two rows labelled ``separate fit'' are not a decomposition of the
+\paragraph{Rate and base.} The two rows labeled ``separate fit'' are not a decomposition of the
 headline. Headline: PPML of HirN on \HoneUsed{} cells. Rate: PPML of HirN with $\ln$ EmpS as an
 offset, on cells with EmpS $>0$ and HirN non-missing (583,153 used). Base: PPML of EmpS on cells with
 EmpS non-missing (683,695 used). All use the H1 effects, CR1 by unit and equal cell weights. Because
@@ -398,7 +398,7 @@ Software is OCC2010 1010 and 1020 in the ACS and NAICS 5415 and 5132 in the QWI.
 one unit from each member's pool of the 20 nearest units in log 2019 junior employment (hires).
 Placebo quantiles (2.5, 5, 50, 95, 97.5\%): QWI $-0.266$, $-0.233$, $+0.080$, $+0.268$, $+0.280$;
 ACS employment $-0.300$, $-0.268$, $+0.014$, $+0.343$, $+0.563$; ACS pay $-0.119$, $-0.101$,
-$+0.001$, $+0.035$, $+0.039$. Section 174 amortisation applies to every software result.
+$+0.001$, $+0.035$, $+0.039$. Section 174 amortization applies to every software result.
 
 %==================================================================================================
 \section{Who: groups, sexes, regions, firms}\label{sec:s5}
@@ -446,10 +446,14 @@ a cohort of juniors missing from exposed occupations, and nothing else adjusted,
 (\ref{sec:decomp}) does not support that premise at the point estimate. The calculation multiplies the
 junior shortfall in each major group by the synthetic-cohort ratio
 $\pi_o=N_{o,31\text{--}34,2019}/N_{o,22\text{--}25,2010}$, which is not a retention probability. The
-group centres sum to \MoneThirtyTwo{} fewer 31--34-year-olds in 2032 and \MoneThirtyThree{} in 2033.
+group centers sum to \MoneThirtyTwo{} fewer 31--34-year-olds in 2032 and \MoneThirtyThree{} in 2033.
 The ranges below come from crossing the input intervals (the junior estimate's 90\% or 95\% interval
 and the replicate-weight range of $\pi$); they have no stated output coverage, and no aggregate
 interval exists.
+The calculation holds fixed the margins on which the pipeline question of the main text turns
+(\main{sec:interp}): entry at later ages or from other occupations, how juniors learn when AI does part
+of their work, and the demand for experienced workers. The planned companion Paper~4b \citep{p4b}, a
+preregistration draft not yet frozen or run, is designed to model these margins; it reports no results.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -492,7 +496,7 @@ present value at 3\% (9\%: \$\LifeNine), at the 2019 mean earnings of employed 2
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.08}
-\caption{Studies not in the main-text table. Readings compare signs; none is harmonised with our
+\caption{Studies not in the main-text table. Readings compare signs; none is harmonized with our
 estimates, and this is not a test of agreement.}\label{tab:priorfull}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
 \toprule
@@ -501,7 +505,7 @@ Study & Their finding & Ours & Reading \\
 \citet{humlum2025} (Denmark) & Early-career share in exposed occupations down; adoption explains little & employment $<0$ & Same sign; adoption not testable here \\
 \citet{lodefalk2026} (Sweden) & 22--25 in high-exposure occupations $-5.5\%$ within employers & employment $<0$ & Same sign; not directly comparable in level \\
 \citet{atkinson2026}; \citet{massenkoff2026} & Exposed young employment share down; job-finding into exposed occupations $\approx-14\%$ & CPS employment \SthreeE; entries \SthreeN & Same sign for employment; entries not directly comparable \\
-\citet{fairlie2026} & No relative rise in recent-graduate unemployment & 22--25 employment rate \ErCorrNineteen\% (2019), \ErCorrTwentyFour\% (2024) & Same direction (no overall fall); not harmonised \\
+\citet{fairlie2026} & No relative rise in recent-graduate unemployment & 22--25 employment rate \ErCorrNineteen\% (2019), \ErCorrTwentyFour\% (2024) & Same direction (no overall fall); not harmonized \\
 \citet{palladino2026} (France) & Hires of 21--29 in the top quintile $-28\%$ vs $-8\%$ & hiring \HoneB & Not directly comparable (country, band, measure) \\
 \citet{kharazian2026} & Entry-level headcount $+12\%$ at high AI spenders & hiring \HoneB & Not directly comparable (firm spending) \\
 \citet{bhatta2026} & No shift in developers' CPS age composition & software \SoneE & Zero inside our wide interval \\
@@ -551,7 +555,7 @@ margin of 0.10), job-to-job 0.066 (1.48$\Delta$; power 0.41).
 \paragraph{Checks and outcomes.}
 \begin{enumerate}
 \item Hiring (PPML, 200 replications per cell, overdispersion 1 and 3): bias passed; CR1 coverage
-0.88--0.895 and size 0.11--0.12 failed; randomisation size 0.11 at overdispersion 1 failed (0.075
+0.88--0.895 and size 0.11--0.12 failed; randomization size 0.11 at overdispersion 1 failed (0.075
 at 3). Wild score bootstrap: size 0.06 and 0.05; adopted (author decision P4-a).
 \item Employment and pay (500 replications): pay passed everything (coverage 0.934, 0.94; CR3 size
 0.066). Employment CR1 coverage 0.924 at 0 and 0.898 at $+\Delta$ (the latter failed); wild bootstrap

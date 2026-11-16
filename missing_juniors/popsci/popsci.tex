@@ -1,4 +1,6 @@
-% Paper 4, plain-language version, draft v7 (12 November 2026; opening matched to the v7 abstract and timing; five-part structure from the v5 critique; title, subtitle
+% Paper 4, plain-language version, draft v8 (16 November 2026; v8 frames the opening, section 3 and
+% section 5 around the junior-to-senior pipeline question and points to the planned Paper 4b, no new numbers;
+% v7 opening matched to the v7 abstract and timing; five-part structure from the v5 critique; title, subtitle
 % and opening from the v3 review;
 % the 2032 scenario dropped by author decision), in the format of the Paper 1 and
 % Paper 3b plain-language versions. Every number comes from the manuscript (../paper/paper.tex),
@@ -6,7 +8,7 @@
 % 100(e^b - 1) of the stored log-point estimates and interval ends, rounded.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v7_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v8_popsci.pdf. PDFs are never committed.
 % Figures: ../analysis/figures/make_popsci_figures.R (presentation only), from the tidy CSVs that
 % ../paper/make_tables.py writes to figures/data/.
 \documentclass[11pt]{article}
@@ -43,7 +45,7 @@
 {\Large\color{muted} Public US data show a widening age gap. They do not yet establish whether AI is
 reducing opportunities for newcomers\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 7 (draft), 12 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 8 (draft), 16 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Fewer juniors, or more mid-career workers? In accounting terms,
 mostly more mid-career workers}. Draft, not for circulation.\par}
 
@@ -59,12 +61,17 @@ caused the change or whether young people now face fewer opportunities than they
 Hiring data remain too uncertain to settle that question, and the pay results describe only young
 people who already have full-time, year-round jobs.
 
+Why it matters: today's young workers are the experienced workers of around 2040. If fewer of them
+start out in the jobs AI is changing, where will those fields find their experienced people later? This
+study raises that question but cannot answer it, and a companion study is planned to take it up.
+
 %-------------------------------------------------------------------------------------------------
 \section*{1. The question, and two kinds of change}
 
 Junior work is how experts are made. New lawyers check documents, new analysts build spreadsheets,
 new programmers fix small bugs, and in doing so they learn the trade. Those are tasks today's AI
-systems do well, so a natural worry is that employers will stop hiring juniors. Payroll records
+systems do well, so a natural worry is that employers will stop hiring juniors, and that in 15 or
+20 years there will be too few experienced lawyers, analysts and programmers. Payroll records
 studied at Stanford (Brynjolfsson, Chandar and Chen) found that employment of 22- to 25-year-olds in
 the most AI-exposed occupations fell after 2022 relative to older workers.
 
@@ -129,6 +136,12 @@ related measure of the gap. At its central estimate, faster mid-career growth ex
 uncertainty still allows weaker growth among young workers too, and the split depends somewhat on how
 occupations are weighted; under every version tried, mid-career growth is the larger part.
 
+This matters for the future. If the gap comes mainly from more mid-career workers, it is not by itself a
+sign that fewer young people are getting started in these fields. If it comes partly from fewer young
+workers, which the uncertainty allows, then relatively fewer young people are getting early experience
+in exactly the fields where AI is changing the work, and they are the experienced workers of the 2040s. The data count age groups, not the same people over time,
+so they cannot tell these two stories apart.
+
 %-------------------------------------------------------------------------------------------------
 \section*{4. Why pay and hiring do not settle it}
 
@@ -157,6 +170,16 @@ available years with the same pre-pandemic baseline; the monthly Current Populat
 runs into 2026, suggests the gap was still widening then. Interest rates, the end of the pandemic
 tech boom, a 2022 tax change for software spending and remote work all hit the same occupations at
 about the same time.
+
+\textbf{The bigger question: who will be senior in 2040?} Even a clear drop in young workers would not
+settle whether these fields will run short of experienced people. Census counts suggest that many people enter fields like
+management, law and computing in their late twenties or thirties, or move in from other jobs. AI may
+change how much young workers learn on the job, and it may raise or lower how many experienced workers
+employers need. None of that is measured here. A companion study, ``Who will be senior in 2040?'', is
+planned to tackle it: it will build a model of how people move from junior to senior jobs, project the
+number and pay of senior workers by field to 2045, and fix in advance a test on census data from the
+mid-2030s, when today's young workers are in their thirties. It is a plan written down before the
+work, not yet run, and it has no results.
 
 {\small
 \textbf{Methods note.} Data: the Census American Community Survey (employment and pay by occupation,
