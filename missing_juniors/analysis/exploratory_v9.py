@@ -499,5 +499,20 @@ def c8() -> None:
     print(json.dumps({k: v for k, v in es.items() if k.startswith("2022")}, indent=1))
 
 
+# ---------------------------------------------------------------- v9.1 (c): major-group clusters
+def c9() -> None:
+    guard()
+    c, ex, p = X6.setup(PRE + POST)
+    cells = A.acs_cells(c, {"ex": ex}, PRE + POST, persons=p)
+    mg = pd.factorize(ex.major.to_numpy())[0]
+    cells["mg"] = mg[cells.occ.to_numpy()]
+    occ = strip(A.ppml_fit(cells, ["x"], A.H2_FE, "occ", y="N"))
+    m = strip(A.ppml_fit(cells, ["x"], A.H2_FE, "mg", y="N"))
+    m["record"] = A.wild_record(c, cells, "N", A.H2_FE, "mg", m, c["inference"]["B_wild"], "v91_major")
+    m["n_clusters"] = int(mg.max() + 1)
+    save("c9_major_clusters.json", {"occupation_cr1": occ, "major_group": m})
+    print(json.dumps({"occupation_cr1": occ, "major_group": m}, indent=1, default=float))
+
+
 if __name__ == "__main__":
-    {"c1": c1, "c3": c3, "c4a": c4a, "c4c": c4c, "c5": c5, "c6": c6, "c7": c7, "c8": c8}[sys.argv[1]]()
+    {"c9": c9, "c1": c1, "c3": c3, "c4a": c4a, "c4c": c4c, "c5": c5, "c6": c6, "c7": c7, "c8": c8}[sys.argv[1]]()

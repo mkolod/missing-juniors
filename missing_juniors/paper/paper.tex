@@ -38,15 +38,15 @@
 
 \title{Fewer juniors, or more mid-career workers?\\[2pt]
 \large Young workers' relative employment, pay and hiring in AI-exposed US occupations, 2015--2026\\[4pt]
-\normalsize Draft v9, not for circulation (third-party exposure scores pending permission)}
+\normalsize Draft v9.1, not for circulation}
 \author{Marek Kolodziej\thanks{Internally frozen analysis plan (git tag \texttt{prereg-p4-v1}), not a
 public time-stamped registration; the status of every analysis is in Table~\ref{tab:status}, and the
 provenance, run and deviation record is in \supp{sec:run}. Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p4\_missing\_juniors/}. Rows marked $\dagger$ use Webb's exposure scores and are not for
-publication until his permission is obtained; the AIOE and routine-task rows use scores without a
-stated license. AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and
+\texttt{papers/p4\_missing\_juniors/}. Webb's, the AIOE and the Autor--Dorn routine-task scores are
+used with their authors' permission (granted 16 November 2026); Webb's raw scores are not redistributed.
+AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and
 drafting, and reviewed all content, for which he is responsible.}}
-\date{Version 9 (draft), 16 November 2026}
+\date{Version 9.1 (draft), 16 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
@@ -57,7 +57,11 @@ drafting, and reviewed all content, for which he is responsible.}}
 workers lost employment relative to mid-career workers where occupations' tasks are more exposed to
 language models: comparing 2015--2019 with 2023--2024 under an internally frozen analysis plan, the
 ratio of 22--25-year-olds to 35--54-year-olds changed by \HtwoPct\% per standard deviation of
-exposure (95\% interval \HtwoPctNinetyFive\%). A falling ratio need not mean fewer junior jobs. In an exploratory
+exposure (95\% interval \HtwoPctNinetyFive\%); clustering by the 22 SOC major groups instead of
+occupations, a post-freeze check, gives \MgPctNinetyFive\%, which only just excludes zero. Simulations
+suggest that a slow pre-existing drift of 0.0045 log points per year could produce a gap of this size
+while the pre-trend test catches it only about \SimETaPrePct\% of the time. A falling ratio need not mean
+fewer junior jobs. In an exploratory
 common-weight decomposition, added after the frozen results and not a split of the frozen estimate,
 faster mid-career growth is the larger contribution at the point estimate, but the mid-career share has
 a 95\% interval of \DecShareNinetyFive, which includes less than half, and the junior slope's interval
@@ -99,7 +103,10 @@ An exploratory common-weight decomposition puts the larger part of a closely rel
 mid-career side at the point estimate. Its uncertainty is wide: the mid-career share has a 95\% interval
 of \DecShareNinetyFive, the junior slope's interval allows weaker junior growth, and the contrast that
 corresponds to a majority mid-career share, $b_S+b_J$, is \MajC{} with a 95\% interval of
-\MajCNinetyFive{} (Section~\ref{sec:decomp}). The gap was already present by 2021, before generative AI
+\MajCNinetyFive{}, widening to \VcMgMajNinetyFive{} when major groups rather than occupations are
+resampled (Section~\ref{sec:decomp}). With inference clustered by the 22 SOC major groups instead of
+occupations (post-freeze), the headline's 95\% interval is \MgPctNinetyFive\% (test-of-record $p=\MgRecP$);
+the occupation-clustered result stays the record. The gap was already present by 2021, before generative AI
 was in wide use (Section~\ref{sec:timing}). Earnings of selected employed juniors rose slightly relative
 to mid-career workers, hiring is inconclusive, and 55--64-year-olds lost similar ground. So the question
 in the title has an accounting answer only at the point estimate (mostly more mid-career workers), and
@@ -330,7 +337,12 @@ power. Intervals nominal (Section~\ref{sec:methods}).}\label{tab:hyp}
 Employment of 22--25-year-olds relative to 35--54-year-olds changed by \HtwoB{} log points per sd of
 exposure (Table~\ref{tab:hyp}): \HtwoPct\% per sd, 95\% interval \HtwoPctNinetyFive\% (90\%
 \HtwoPctNinety\%), test-of-record $p=\HtwoP$ (Holm \HtwoHolm). The CR1 standard error is \HtwoCRse,
-the randomization $p$ \HtwoRI, and the replicate-weight standard error \HtwoSDR. The estimate uses
+the randomization $p$ \HtwoRI, and the replicate-weight standard error \HtwoSDR. Clustered by
+the 22 SOC major groups instead (post-freeze, no label; Table~\ref{tab:hyp}), the CR1 standard error is
+\MgCrSe{} and the test of record gives $p=\MgRecP$ and a 95\% interval of \MgRecNinetyFive{}: the
+estimate survives allowing for shocks shared within major groups, but only just, which matters because
+the simulations show occupation-clustered inference to be liberal under such shocks
+(Section~\ref{sec:methods}). The estimate uses
 \HtwoUsed{} of \HtwoCells{} occupation $\times$ band $\times$ year cells in \HtwoG{} occupations. It is
 of a similar order to the payroll benchmark of \citet{canaries2025} under an approximate conversion
 (their 13\% is about $-0.050$ per sd under the normal-quintile approximation).
@@ -367,8 +379,9 @@ The frozen event study, kept for the record, shows \HtwoESa{} in 2023 and \HtwoE
 bootstrap-calibrated pre-trend test gives $p=\HtwoPreBoot$, and the relative-magnitude interval at
 $\bar M=1$ \citep{rambachan2023}, \HtwoRMOne, includes zero; it scales the largest pre-period one-year
 step by four for the four-year step from 2019 to 2023 (three omitted calendar years). A non-rejected
-pre-test does not establish parallel trends \citep{callaway2024}, and the simulations of
-Section~\ref{sec:methods} show how little power it has against slow drifts. The pay event study is in
+pre-test does not establish parallel trends \citep{callaway2024}: in the simulations of
+Section~\ref{sec:methods}, a slow pre-existing drift of 0.1$\Delta$ per year produced a gap of about this
+size while this test caught it only about \SimETaPrePct\% of the time. The pay event study is in
 \supp{sec:robfig}.
 
 \subsection{Which age group's growth lies behind the gap}\label{sec:levels}
@@ -507,7 +520,7 @@ attenuation \citet{lambert2026} report for hires. The alternative exposure measu
 scope and construct, not a vote. The pre-2022-task version of the primary score is almost the same
 measure (correlation 0.996 with it) and gives $-0.037$; the GPT-4-rated version (correlation 0.87)
 and AIOE (0.87) give $-0.023$ and $-0.020$; SML (0.52) gives $-0.014$; Webb's patent-based AI measure,
-nearly uncorrelated with the primary score (0.09), gives \WebbTwo$^\dagger$. The robot and routine-task
+nearly uncorrelated with the primary score (0.09), gives \WebbTwo. The robot and routine-task
 placebo treatments (correlations $-0.71$ and 0.18) are non-zero too, so the gradient belongs to a
 particular construct of language-model task exposure, which is itself correlated with teleworkability
 (0.67), not to ``AI'' in general (\supp{sec:measures}). One sd of occupation exposure and one sd of

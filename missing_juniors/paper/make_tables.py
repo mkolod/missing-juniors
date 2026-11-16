@@ -366,6 +366,13 @@ def main() -> None:
                     f"{pval(p)} & {adj} & {delta} & {pos} & {lab} \\\\")
     rows.append(r"\multicolumn{10}{@{}l}{\emph{Confirmatory family (Holm over two)}}\\")
     hrow("Junior employment, ACS (H2)", H2r["beta"], H2r, H2r["p"], pval(fam["H2"]["p_holm"]), "0.045", "excludes 0; crosses $-\\Delta$", "detected")
+    mgf = HERE.parent / "analysis" / "exploratory_v9" / "c9_major_clusters.json"
+    if mgf.exists():
+        import json
+        MG = json.loads(mgf.read_text())["major_group"]
+        R_ = MG["record"]
+        rows.append(f"\\quad clustered by 22 SOC major groups (post-freeze; no label) & {f(R_['beta'], 3, True)} & {pct(R_['beta'])} & "
+                    f"{ci(R_['lo90'], R_['hi90'])} & {ci(R_['lo95'], R_['hi95'], 4)} & {pval(R_['p'])} & & & & \\\\")
     hrow("Junior--mid-career pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
     rows.append(r"\addlinespace\multicolumn{10}{@{}l}{\emph{Secondary family (Benjamini--Hochberg at 10\%)}}\\")
     hrow("Junior new hires, QWI (H1)", H1r["beta"], H1r, H1r["p"], pval(fam["H1"]["q_bh"]), "0.045", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
@@ -402,7 +409,7 @@ def main() -> None:
     # ---- Table: exposure measures --------------------------------------------------------------------
     bh = d["secondary_bh"]["measures"]
     names = [("gpt4_beta", "Eloundou GPT-4 $\\beta$"), ("pre2022", "Pre-2022 tasks, human $\\beta$"), ("aioe", "AIOE (Felten et al.)"),
-             ("sml", "SML (Brynjolfsson et al.)"), ("webb_ai", "Webb AI$^{\\dagger}$"), ("webb_robot", "Placebo: Webb robots$^{\\dagger}$"),
+             ("sml", "SML (Brynjolfsson et al.)"), ("webb_ai", "Webb AI"), ("webb_robot", "Placebo: Webb robots"),
              ("rti", "Placebo: routine task intensity")]
     rows = []
     for k, nm in names:
@@ -547,6 +554,13 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
         write("supp_cps.tex", "\n".join(lines) + "\n")
     if not v9.exists():
         return
+    mgf = v9 / "c9_major_clusters.json"
+    if mgf.exists():
+        MG = json.loads(mgf.read_text())["major_group"]
+        R_ = MG["record"]
+        M.update(MgRecNinetyFive=ci(R_["lo95"], R_["hi95"], 4), MgRecP=pval(R_["p"]),
+                 MgPctNinetyFive=f"{100*(math.exp(R_['lo95'])-1):.1f} to {100*(math.exp(R_['hi95'])-1):.3f}".replace("-", "$-$"),
+                 MgCrSe=f(MG["se"], 4), MgCrNinetyFive=ci(MG["lo95"], MG["hi95"]))
     # ---- V9-C3 linkage
     lk = v9 / "c3_linkage.csv"
     if lk.exists():

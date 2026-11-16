@@ -38,9 +38,9 @@
 \newcommand{\verify}{\textsuperscript{[verify]}}
 
 \title{Supplement to ``Fewer juniors, or more mid-career workers? Young workers' relative
-employment, pay and hiring in AI-exposed US occupations, 2015--2026''\\[4pt]\large Draft v9, not for circulation}
+employment, pay and hiring in AI-exposed US occupations, 2015--2026''\\[4pt]\large Draft v9.1, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 9 (draft), 16 November 2026}
+\date{Version 9.1 (draft), 16 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
@@ -64,7 +64,6 @@ validation (\ref{sec:v9}). \emph{Record:} the run, the wording gate and the devi
 \emph{Archival scenarios} that are not empirical loss estimates are kept in an annex
 (\ref{sec:annex}).
 
-\tableofcontents
 
 %==================================================================================================
 \section{Data construction and samples}\label{sec:data}
@@ -372,7 +371,7 @@ Band & Quintile & 2015 & 2016 & 2017 & 2018 & 2019 & 2023 & 2024 \\
 \centering\scriptsize
 \caption{Each estimand under each exposure measure ($\beta$ and 90\% interval, CR1 or CR3; BH $q$
 over the 21-test measures family, which in the frozen code also holds the two placebo treatments).
-$\dagger$ Webb's scores: not for publication until his permission is obtained.}\label{tab:measures}
+Webb's scores are used with his permission; his raw scores are not redistributed.}\label{tab:measures}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}l lr lr lr@{}}
 \toprule
@@ -470,12 +469,6 @@ does not validate the inference of the nonlinear state--industry PPML, which is 
 %==================================================================================================
 \section{The software group}\label{sec:s1}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{../figures/p4_s1_placebo.pdf}
-\caption{Software group estimates against the distribution of 999 size-matched placebo groups (five
-stored quantiles; the draws themselves were not stored by the frozen run).}\label{fig:s1}
-\end{figure}
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -560,19 +553,9 @@ Study & Their finding & Ours & Reading \\
 \end{table}
 
 %==================================================================================================
-\section{Robustness figures}\label{sec:robfig}
+\section{Frozen event studies}\label{sec:robfig}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../figures/p4_estimates.pdf}
-\caption{All preregistered estimates against their margins.}\label{fig:est}
-\end{figure}
 
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../figures/p4_robustness_h2.pdf}
-\caption{Junior employment: robustness, placebos and exposure measures.}\label{fig:rob2}
-\end{figure}
 
 \begin{figure}[!htbp]
 \centering
@@ -585,14 +568,10 @@ Gray: $\pm\Delta$ for scale. Intervals: employment CR1, pay CR3, not the tests o
 %==================================================================================================
 \section{The design search}\label{sec:dryrun}
 
-\paragraph{Order of events.} Preregistration drafted 28 October 2026 and all seventeen author items
-decided the same day (among them: hiring made a secondary replication; the confirmatory family is
-employment and pay; the margins). First dry run on simulated layouts 31 October--1 November; five
-open items decided 1 November and re-checked on the same draws by rules committed beforehand; second
-round 2 November. Sources pulled and layout check 5 November (structure only). Dry run on the real
-layout 5 November; author decisions on its failures (test of record, software QWI descriptive) the
-same day; coverage check of the inverted intervals 7 November; text approved 7 November; merged 8
-November; tag logged 9 November; real run 9 November.
+\paragraph{Order of events.} Plan drafted and author items decided 28 October 2026; dry runs on simulated
+layouts 31 October--2 November; sources pulled and layout checked (structure only) 5 November; dry run
+on the real layout and the test-of-record decision 5 November; inverted-interval coverage check 7
+November; tag logged and real run 9 November. The full record is in the decisions log.
 
 \paragraph{Selection, then validation.} The draws below selected the methods, and the same draws then
 checked them, so the figures in this section are selection-stage diagnostics. A validation on fresh
@@ -636,41 +615,15 @@ every $b_0$; intervals invert the test by root search.
 $[0.93,0.97]$ and size in $[0.04,0.06]$, a miss counted only if the estimate lies more than two Monte
 Carlo standard errors (at the nominal rate) outside the band.
 
-\paragraph{Precision of record (real layout, simulated outcomes).} Minimum detectable effects at 80\%
-power: hiring 0.046--0.047 (1.03--1.05$\Delta$; power at $\Delta$ 0.775--0.795), employment 0.028
-(0.62$\Delta$; power 0.978), pay 0.012 (0.40$\Delta$; power 1.00), software 0.10--0.23 (against a
-margin of 0.10), job-to-job 0.066 (1.48$\Delta$; power 0.41).
-
-\paragraph{Checks and outcomes.}
-\begin{enumerate}
-\item Hiring (PPML, 200 replications per cell, overdispersion 1 and 3): bias passed; CR1 coverage
-0.88--0.895 and size 0.11--0.12 failed; randomization size 0.11 at overdispersion 1 failed (0.075
-at 3). Wild score bootstrap: size 0.06 and 0.05; adopted (author decision P4-a).
-\item Employment and pay (500 replications): pay passed everything (coverage 0.934, 0.94; CR3 size
-0.066). Employment CR1 coverage 0.924 at 0 and 0.898 at $+\Delta$ (the latter failed); wild bootstrap
-size 0.054; adopted.
-\item Inverted intervals (coverage check, 7 November): 95\% coverage hiring 0.940, 0.930, 0.950,
-0.950; employment 0.946, 0.926; all pass under the two-standard-error rule. 90\% coverage (no
-criterion set): hiring 0.905, 0.875, 0.865, 0.905 (200 replications per cell, Monte Carlo SE about
-0.021), employment 0.884 and 0.868 (500 per cell, SE about 0.013); employment's 90\% coverage is one to
-two Monte Carlo SEs below nominal. The 90\% intervals in the paper are therefore nominal, not
-demonstrated. In every replication the 95\% inverted interval excluded zero exactly when $p<0.05$.
-\item Pre-trend tests: asymptotic rejection 49\% (hiring), 14.4\% (employment), 11.4\% (pay) without
-a trend; bootstrap-calibrated sizes 0.050, 0.042, 0.072 (pay outside the band as written, inside
-the two-standard-error rule), adopted.
-\item Relative-magnitude bounds: two gap treatments compared by a rule fixed beforehand; both
-covered 100\%; the scaled-single-step version narrower in five of six cells, adopted.
-\item Rate control: biased by about $-\Delta/3$, bootstrap coverage 0.78--0.79; three fixes screened
-(bootstrap bias correction and clustered step-1 calibration failed screening; split-half calibration
-passed screening at 0.915 and 0.955 and failed confirmation at 0.945 and 0.890); fallback,
-descriptive.
-\item Software test: the first placebo pool over-sized (QWI 0.140, 0.110); size-matched pools 0.064
-(ACS) and 0.075 (QWI) on simulated layouts; on the real layout QWI failed at overdispersion 1 (size
-0.105, coverage 0.885), so the QWI version is descriptive (method decision P4-b, an author decision of
-5 November 2026; not the planned Paper~4b).
-\item Shape check: the full pipeline on the real files with redrawn outcomes ran without a code-path
-error (20 minutes on one core).
-\end{enumerate}
+\paragraph{Results of the search.} The selection-stage results (sizes, coverage and minimum
+detectable effects of each adopted procedure, and why CR1, the randomization test and the rate-control
+interval were not adopted) are in main Appendix~\ref{M-app:sims}. Two details not given there: the
+first software placebo pool over-sized (QWI 0.140, 0.110), and size-matched pools gave 0.064 (ACS)
+and 0.075 (QWI) on simulated layouts, but the QWI version failed on the real layout (size 0.105,
+coverage 0.885) and is descriptive (method decision P4-b of 5 November 2026, not the planned
+Paper~4b); the rate-control fixes screened were a bootstrap bias correction and clustered step-1
+calibration (both failed screening) and split-half calibration (passed screening at 0.915 and 0.955,
+failed confirmation at 0.945 and 0.890).
 
 %==================================================================================================
 \section{Post-freeze checks of 16 November 2026}\label{sec:v9}
@@ -864,19 +817,8 @@ memory 31.9 GiB. Record \texttt{findings.yaml} (full sha256 below), checked by
 \texttt{data/raw} is a pinned view of the pulls that existed at the run (cut-off
 2026-11-09T16:17:56Z).
 
-\begin{table}[!htbp]
-\centering\scriptsize
-\caption{Manifest (machine-readable copy with commands: \texttt{paper/manifest\_v6.json}, written
-by \texttt{paper/make\_manifest.py}). Status: frozen = from the frozen record; corrected = deviation
-2; post-freeze = added after the run, specified before running.}\label{tab:manifest}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-Item & Status & Script \\
-\midrule
-\tabinput{tables/supp_manifest.tex}
-\bottomrule
-\end{tabularx}
-\end{table}
+The manifest of every table and figure, with its script, input records and command, is
+\path{paper/manifest_v6.json} (written by \path{paper/make_manifest.py}).
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -894,28 +836,18 @@ Record & sha256 \\
 \end{adjustbox}
 \end{table}
 
-\paragraph{File names and versions.} Script and output names carry the draft version in which they
-were introduced and are not renamed: \path{decomposition_v5.py} (v5), \path{exploratory_v6.py} and
-\path{manifest_v6.json} (v6, extended in v7 and v8 with new stages and items), and
-\path{exploratory_v9.py}, \path{sims_v9.py} and \path{make_timing_v9.R} (v9). The v9 PDFs are
-built from branch \texttt{p4-v8}, which merges \texttt{p4-v2}. Bootstrap draws are stored from v8 on
-(\path{exploratory_v6/e5_draws.csv}, regenerated with the frozen seed and checked; the frozen
-record itself is not overwritten). A regression test
-(\path{tests/unit/test_p4_employment_rate_audit.py}) checks that the audit reproduces the frozen
-employment rate in every year, that the corrected rate is lower, and that the rate is written once in
-the magnitudes block and enters no estimate. Hashes establish file identity once a file is available;
-they do not establish chronology or correctness, and no immutable archive has been deposited yet.
-The plain-language figures and headline numbers are traced in the JSON manifest.
+\paragraph{File names and versions.} Script and output names carry the draft version that introduced
+them (\path{decomposition_v5.py}, \path{exploratory_v6.py}, \path{exploratory_v9.py}, \path{sims_v9.py});
+the v9.1 PDFs are built from branch \path{p4-v8}, which merges \path{p4-v2}. Bootstrap and simulation
+draws are stored from v8 on; regenerated draws use the frozen seeds and the frozen record is never
+overwritten. \path{tests/unit/test_p4_employment_rate_audit.py} checks the audit below. Hashes establish
+file identity, not chronology or correctness; no immutable archive has been deposited yet.
 
-\paragraph{Regeneration.} Environment: \texttt{uv.lock} and \texttt{renv.lock} at the repository
-root. Frozen record: \path{python -m ailabor.analysis.p4_run}. Tables and macros:
-\path{python make_tables.py}; manifest: \path{python make_manifest.py}; figures:
-\path{make_inputs.py} then the R scripts in \texttt{analysis/figures/}; post-freeze analyses:
-\path{audit_employment_rate.py}, \path{decomposition_v5.py}, \path{exploratory_v6.py},
-\path{exploratory_v9.py} and \path{sims_v9.py} with \texttt{PYTHONPATH=src}, from a checkout whose
-\texttt{data/raw} is the pinned view; commands per item in the JSON manifest. A tables-and-figures
-rebuild needs only the stored outputs in \texttt{analysis/} (\path{make_tables.py}, the R scripts);
-the full run needs the raw pulls.
+\paragraph{Regeneration.} Environment: \path{uv.lock} and \path{renv.lock}. Frozen record:
+\path{python -m ailabor.analysis.p4_run}; post-freeze outputs: the scripts above with
+\path{PYTHONPATH=src} from a checkout whose \path{data/raw} is the pinned view; a tables-and-figures
+rebuild needs only the stored outputs (\path{make_tables.py}, \path{make_manifest.py}, the R scripts in
+\path{analysis/figures/}). Commands per item are in the JSON manifest.
 
 \paragraph{The frozen wording gate.} The plan's gate (section 8 of the frozen plan) words an estimate
 as descriptive if its joint pre-trend test has $p<0.05$ and its $\bar M=1$ interval includes zero;
@@ -930,51 +862,18 @@ and hours as text, which exhausted memory in a first launch stopped before any e
 outcome columns are now converted to numbers. 2014 enters only the robustness row ``pre window from
 2012'' and the 2014 employment rate. The full launch history is in the decisions log.
 
-\paragraph{Deviation 2: the 22--25 employment rate (post-run audit, 11 November 2026).} A reviewer
-noted that the stored rate (84.0\% in 2019) is high beside BLS 2024 employment--population ratios of
-66.3\% at ages 20--24 and 78.9\% at 25--29. The audit (\texttt{analysis/audit\_employment\_rate.py},
-output \texttt{audit\_employment\_rate.json}) read the frozen code: the rate is computed from every
-person 22--25 not in group quarters, current employment status (ESR 1, 2, 4, 5), person weights, but
-after the line that keeps only people with a mapped occupation code. The ACS assigns an occupation
-only to people who worked in the past five years, so the frozen denominator excluded about a tenth
-of the age group. The preregistration (section 11) asks for the rate of 22--25s overall, so this is
-a bug. The audit reproduces the frozen numbers exactly and recomputes the rate with the
-preregistered denominator from the same extracts; nothing else changes and no estimate is affected.
+\paragraph{Deviation 2: the 22--25 employment rate (post-run audit, 11 November 2026).} The stored rate
+(84.0\% in 2019) was high beside BLS employment--population ratios. The frozen code computed it after
+the line that keeps only people with a mapped occupation code, which the ACS assigns only to people who
+worked in the past five years, so the denominator excluded about a tenth of the age group; the
+preregistration (section 11) asks for the rate of all 22--25s, so this is a bug. The audit
+(\path{analysis/audit_employment_rate.py}) reproduces the frozen numbers exactly and recomputes the
+rate with the preregistered denominator; no estimate is affected.
 
-\begin{table}[!htbp]
-\centering\scriptsize
-\caption{Employment rate of 22--25-year-olds (\%, person-weighted, ACS). Frozen: denominator restricted
-to people with an occupation code (as stored). Corrected: all persons not in group quarters (used in
-the main text). Also shown: civilians only (ESR 1, 2 over persons not in the armed forces), and
-including group quarters; last column, share of the non-group-quarters population with an occupation
-code.}\label{tab:er}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Year & Frozen & Corrected & Civilian & Incl.\ group quarters & With occupation code \\
-\midrule
-2010 & 75.3 & 68.9 & 68.6 & 67.3 & 91.5 \\
-2011 & 75.6 & 68.8 & 68.6 & 67.4 & 91.1 \\
-2012 & 76.8 & 69.9 & 69.6 & 68.4 & 91.0 \\
-2013 & 78.0 & 70.5 & 70.3 & 69.0 & 90.3 \\
-2014 & 79.6 & 71.7 & 71.5 & 70.2 & 90.0 \\
-2015 & 80.9 & 73.1 & 72.9 & 71.6 & 90.3 \\
-2016 & 82.1 & 74.3 & 74.1 & 72.8 & 90.5 \\
-2017 & 82.5 & 74.8 & 74.6 & 73.4 & 90.6 \\
-2018 & 83.3 & 75.8 & 75.6 & 74.4 & 91.0 \\
-2019 & 84.0 & 76.8 & 76.5 & 75.5 & 91.4 \\
-2021 & 80.2 & 73.7 & 73.4 & 72.6 & 91.9 \\
-2022 & 83.4 & 76.9 & 76.6 & 75.8 & 92.2 \\
-2023 & 84.0 & 77.5 & 77.2 & 76.4 & 92.3 \\
-2024 & 83.6 & 77.0 & 76.7 & 76.0 & 92.1 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Frozen against corrected rates: 80.9\% against 73.1\% in 2015, 84.0\% against 76.8\% in 2019 and
+83.6\% against 77.0\% in 2024; the yearly series 2010--2024, with civilian-only and group-quarters
+variants, is in \path{analysis/audit_employment_rate.json}.
 
-\paragraph{Log warnings.} 624 ``divide by zero in log'' warnings come from step 1 of the descriptive
-rate control: 29 unit-quarters with zero national junior or mid-career hires in two low-exposure
-industries (rail, NAICS 4821; other pipeline transportation, 4869), 2005--2019. The next line keeps
-only finite gaps, so no non-finite value reaches an estimate; the preregistration does not say how
-zeros enter the log gap.
 
 \paragraph{Not in the record.} \emph{Never computed:} jobs and pay by group in level terms; level
 series for pay; a total band for the next-stage calculation; the exploratory US timing test after
@@ -1049,9 +948,10 @@ work, a 5\% initial earnings loss fading linearly to zero over ten years costs a
 present value at a 3\% discount rate (with a 9\% initial loss instead of 5\%, at the same 3\% rate:
 \$\LifeNine); the loss in year $t=1,\ldots,10$ is $L(10-t)/9$ times mean earnings, discounted to year 1,
 at the 2019 mean earnings of employed 22--25-year-olds,
-\$\Earn \citep{kahn2010,oreopoulos2012,schwandt2019}.
+\$\Earn{} \citep{kahn2010,oreopoulos2012,schwandt2019}.
 
 
+\renewcommand{\bibfont}{\small}\setlength{\bibsep}{2pt}
 \bibliographystyle{plainnat}
 \bibliography{references}
 
