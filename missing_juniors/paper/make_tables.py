@@ -676,9 +676,9 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
             if k not in C:
                 continue
             c = C[k]
-            cr1 = mc(c["cr1_cover90"], c["cr1_cover90_mc95"]) if "cr1_cover90" in c else "--"
-            pt = mc(c["pretest_reject5"], c["pretest_reject5_mc95"]) if "pretest_reject5" in c else "--"
-            lines.append(f"{nm} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {mc(c['cover95_beta'], c['cover95_beta_mc95'])} & "
+            cr1 = f"{c['cr1_cover90']:.3f}" if "cr1_cover90" in c else "--"
+            pt = f"{c['pretest_reject5']:.3f}" if "pretest_reject5" in c else "--"
+            lines.append(f"{nm} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {c['cover95_beta']:.3f} & "
                          f"{mc(c['cover90_beta'], c['cover90_beta_mc95'])} & {cr1} & {f(c['bias'], 4)} & {pt} \\\\")
         write("supp_v9_sims.tex", "\n".join(lines) + "\n")
         g = lambda k, m: C[k][m] if k in C else float("nan")
@@ -690,6 +690,7 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                 continue
             c = C[k]
             M[nm + "Size"] = f"{c['reject5']:.3f}"
+            M[nm + "SizePct"] = f"{100 * c['reject5']:.0f}"
             M[nm + "CovNF"] = f"{c['cover95_beta']:.3f}"
             M[nm + "CovN"] = f"{c['cover90_beta']:.3f}"
             M[nm + "CovNMc"] = f"[{c['cover90_beta_mc95'][0]:.3f}, {c['cover90_beta_mc95'][1]:.3f}]"
@@ -702,6 +703,7 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                 M[nm + "CrSize"] = f"{c['cr1_reject5']:.3f}"
             if "pretest_reject5" in c:
                 M[nm + "Pre"] = f"{c['pretest_reject5']:.3f}"
+                M[nm + "PrePct"] = f"{100 * c['pretest_reject5']:.0f}"
                 M[nm + "CovShift"] = f"{c['cover95_trend_shifted']:.3f}"
             M[nm + "Mean"] = f(c["mean_beta"], 4)
 

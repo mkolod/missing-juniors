@@ -21,6 +21,9 @@
 \usepackage{xurl}
 \usepackage{adjustbox}
 \usepackage[section]{placeins}
+\usepackage{tocloft}
+\setlength{\cftsecnumwidth}{2.6em}
+\setlength{\cftsubsecnumwidth}{3.4em}
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
@@ -133,7 +136,8 @@ exposure, period and rotation month, and an inverse-link-rate sensitivity, are i
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{CPS results (S3, secondary): pooled junior gradients (log points per sd; CR1 by occupation) and
-the yearly mean of the quarterly event-study coefficients (reference 2019). Variants post-freeze
+the yearly mean of the quarterly event-study coefficients (reference: the four quarters of 2019, not
+shown). Variants post-freeze
 (checks of 14 and 16 November).}\label{tab:cps}
 \begin{tabular}{@{}lrl@{}}
 \toprule
@@ -298,6 +302,7 @@ Mid-career share of the relative gradient & \DecShare & \DecShareNinety & \DecSh
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{Reconciliation and sensitivities (post-freeze, exploratory; specified before running).}\label{tab:recon}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Specification & Junior ($b_J$) & Mid-career contribution ($-b_S$) & Relative & Mid-career share \\
@@ -312,6 +317,7 @@ Drop the 5 largest occupations & \TopJ & \TopM & \TopR & \\
 Leave one major group out (range) & \LooJunLo{} to \LooJunHi & \LooMidLo{} to \LooMidHi & \LooRelLo{} to \LooRelHi & \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 The bootstrap correlation of the growth slopes $b_J$ and $b_S$ is $+$\DecCorr{} (of the signed
@@ -686,7 +692,8 @@ often the bootstrap-calibrated pre-trend test rejects.
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{Frozen inference on fresh seeds and stress designs (simulated outcomes, real layouts). Rates
-with Wilson 95\% Monte Carlo intervals. Employment and hiring: restricted wild score bootstrap test of
+with Wilson 95\% Monte Carlo intervals in brackets (for 95\% coverage the interval is about
+$\pm0.014$ at 1,000 replications and $\pm0.02$ at 500). Employment and hiring: restricted wild score bootstrap test of
 record and its inverted intervals; pay: CR3 with $t(473)$. ``CR1 90\%'': coverage of the CR1 interval
 shown in the paper's figures. Bias: mean estimate minus the planted $\beta$.}\label{tab:v9sims}
 \begin{adjustbox}{max width=\textwidth}
@@ -700,7 +707,19 @@ Design & $R$ & Rejection at 5\% & 95\% coverage & 90\% coverage & CR1 90\% & Bia
 \end{adjustbox}
 \end{table}
 
-\SimsText
+On fresh seeds the frozen procedures behave as at selection, with 90\% coverage for employment closer
+to nominal than before (\SimENCovN{} and \SimEPCovN{}, against 0.884 and 0.868 at selection), so the
+selection-stage shortfall is consistent with Monte Carlo error; the CR1 intervals drawn in the figures remain
+below nominal. Pay and hiring are within Monte Carlo error of nominal, the hiring cell with only
+\SimHNR{} replications. Among the stress designs, serial dependence within occupations does not harm the
+test of record, sparse cells make it somewhat liberal, and a shock shared by the occupations of a major
+group makes it clearly liberal (size \SimEMgSize): occupation clusters cannot capture dependence across
+occupations, which is one reason the major-group bootstrap of the decomposition (below) is wider. Under
+the modest pre-trends, the estimate is shifted by the trend (mean \SimETaMean{} and \SimETbMean), the
+test of record rejects $\beta=0$ in most replications, its intervals cover the trend-shifted value at
+the nominal rate (\SimETaCovShift{} and \SimETbCovShift{} at 95\%), and the pre-trend test detects the trend
+in \SimETaPrePct\% and \SimETbPrePct\% of replications: these designs show what the pre-test cannot rule out,
+not a failure of the interval.
 
 \paragraph{Decomposition: two other uncertainty experiments.} \emph{Survey sampling.} Recomputing the
 whole decomposition with each of the 80 ACS replicate weights (the 455 occupations fixed, base weights
@@ -826,7 +845,7 @@ employment; \VcovBelowNine{} units are below 90\% and \VcovBelowEight{} below 80
 
 \paragraph{Quarterly hiring path.} The preregistered exploratory quarterly display, computed after the
 freeze: main Figure~\ref{M-fig:esh1}, left; 2022Q1--Q4 coefficients \VqA, \VqB, \VqC{} and \VqD{}
-(CR1; output \texttt{exploratory\_v9/c8\_quarterly\_es.json}).
+(CR1; output \path{exploratory_v9/c8_quarterly_es.json}).
 
 %==================================================================================================
 \section{The run and what the record lacks}\label{sec:run}
@@ -864,6 +883,7 @@ Item & Status & Script \\
 \caption{Full sha256 of the result records (frozen record, audit and post-freeze outputs). Raw-input
 hashes are in \texttt{data/provenance.jsonl}, checked by the runner before the run; build artifacts
 (tables, figures, macros) are listed with their commands in the JSON manifest.}\label{tab:hashes}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}ll@{}}
 \toprule
 Record & sha256 \\
@@ -871,29 +891,30 @@ Record & sha256 \\
 \tabinput{tables/supp_hashes.tex}
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \paragraph{File names and versions.} Script and output names carry the draft version in which they
-were introduced and are not renamed: \texttt{decomposition\_v5.py} (v5), \texttt{exploratory\_v6.py} and
-\texttt{manifest\_v6.json} (v6, extended in v7 and v8 with new stages and items), and
-\texttt{exploratory\_v9.py}, \texttt{sims\_v9.py} and \texttt{make\_timing\_v9.R} (v9). The v9 PDFs are
+were introduced and are not renamed: \path{decomposition_v5.py} (v5), \path{exploratory_v6.py} and
+\path{manifest_v6.json} (v6, extended in v7 and v8 with new stages and items), and
+\path{exploratory_v9.py}, \path{sims_v9.py} and \path{make_timing_v9.R} (v9). The v9 PDFs are
 built from branch \texttt{p4-v8}, which merges \texttt{p4-v2}. Bootstrap draws are stored from v8 on
-(\texttt{exploratory\_v6/e5\_draws.csv}, regenerated with the frozen seed and checked; the frozen
+(\path{exploratory_v6/e5_draws.csv}, regenerated with the frozen seed and checked; the frozen
 record itself is not overwritten). A regression test
-(\texttt{tests/unit/test\_p4\_employment\_rate\_audit.py}) checks that the audit reproduces the frozen
+(\path{tests/unit/test_p4_employment_rate_audit.py}) checks that the audit reproduces the frozen
 employment rate in every year, that the corrected rate is lower, and that the rate is written once in
 the magnitudes block and enters no estimate. Hashes establish file identity once a file is available;
 they do not establish chronology or correctness, and no immutable archive has been deposited yet.
 The plain-language figures and headline numbers are traced in the JSON manifest.
 
 \paragraph{Regeneration.} Environment: \texttt{uv.lock} and \texttt{renv.lock} at the repository
-root. Frozen record: \texttt{python -m ailabor.analysis.p4\_run}. Tables and macros:
-\texttt{python make\_tables.py}; manifest: \texttt{python make\_manifest.py}; figures:
-\texttt{make\_inputs.py} then the R scripts in \texttt{analysis/figures/}; post-freeze analyses:
-\texttt{audit\_employment\_rate.py}, \texttt{decomposition\_v5.py}, \texttt{exploratory\_v6.py},
-\texttt{exploratory\_v9.py} and \texttt{sims\_v9.py} with \texttt{PYTHONPATH=src}, from a checkout whose
+root. Frozen record: \path{python -m ailabor.analysis.p4_run}. Tables and macros:
+\path{python make_tables.py}; manifest: \path{python make_manifest.py}; figures:
+\path{make_inputs.py} then the R scripts in \texttt{analysis/figures/}; post-freeze analyses:
+\path{audit_employment_rate.py}, \path{decomposition_v5.py}, \path{exploratory_v6.py},
+\path{exploratory_v9.py} and \path{sims_v9.py} with \texttt{PYTHONPATH=src}, from a checkout whose
 \texttt{data/raw} is the pinned view; commands per item in the JSON manifest. A tables-and-figures
-rebuild needs only the stored outputs in \texttt{analysis/} (\texttt{make\_tables.py}, the R scripts);
+rebuild needs only the stored outputs in \texttt{analysis/} (\path{make_tables.py}, the R scripts);
 the full run needs the raw pulls.
 
 \paragraph{The frozen wording gate.} The plan's gate (section 8 of the frozen plan) words an estimate

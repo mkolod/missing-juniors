@@ -43,11 +43,67 @@
   "e4bal": {
    "file": "analysis/exploratory_v6/e4_balanced.json",
    "sha256": "7d8f724e37896da7e455f52d6fbdf5c1c511693f9bb0a46040498dff25246bad"
+  },
+  "c1v8": {
+   "file": "analysis/exploratory_v6/c1_dominance.json",
+   "sha256": "bdcf58765bb94917d36556b924bcb2e0192be5d6a77bd3232474e16f8def7a74"
+  },
+  "draws": {
+   "file": "analysis/exploratory_v6/e5_draws.csv",
+   "sha256": "70581fa748744be679d7836d522e1eb9fa2a584a93cde4f63adec69f2b8ecb22"
+  },
+  "c2v8": {
+   "file": "analysis/exploratory_v6/c2_cps.json",
+   "sha256": "21273964586d30556cea4767220a6861edef5e8fd6e70ae4e7e44e6d2f858339"
+  },
+  "c3v8": {
+   "file": "analysis/exploratory_v6/c3_timing_record.json",
+   "sha256": "03f7ae47c554bf3bd2e555f026de349dc07b4dfd3f75e9cf39d4e2d06aa91aca"
+  },
+  "c4v8": {
+   "file": "analysis/exploratory_v6/c4_restrictions.csv",
+   "sha256": "86586d4e9aa57f12edcac0afcf8d642d87c3fa49522f78da88b068c306f99756"
+  },
+  "v9c1": {
+   "file": "analysis/exploratory_v9/c1_majority.json",
+   "sha256": "825cb74601cb24273a6ce5f33d3cb66fbcebb23724ae5d53da6f0d29d57d5f71"
+  },
+  "v9c2": {
+   "file": "analysis/exploratory_v9/c2_sims_summary.json",
+   "sha256": "6e7805b79363afc37be33ba3c61f7a25703875751755cbc4b5c0121eeda0f7fb"
+  },
+  "v9c3": {
+   "file": "analysis/exploratory_v9/c3_linkage.json",
+   "sha256": "f5819fe3760cf21918c0c6b7cec964caa68f64d1b6a70e0592fd3cddf32b314f"
+  },
+  "v9c4a": {
+   "file": "analysis/exploratory_v9/c4_crosswalk.json",
+   "sha256": "4392c93260b151ebf10813c66388bded3c9bc924a61660a4e4519d3d80e3ea36"
+  },
+  "v9c4c": {
+   "file": "analysis/exploratory_v9/c4_coverage.json",
+   "sha256": "247c0fc25deb5963c12ff3ca9db4bed85dbe47277c9ca7a7c540746e90b08f61"
+  },
+  "v9c5": {
+   "file": "analysis/exploratory_v9/c5_decomp_inference.json",
+   "sha256": "3b7877b6d57a23bc9517bf07deda0c1b72bfc60ae8084d017b75b1a5f7d1a57a"
+  },
+  "v9c6": {
+   "file": "analysis/exploratory_v9/c6_bands.json",
+   "sha256": "b33b41da13c5ccf51b16c7557273288a965013690877b62914b6776064471f34"
+  },
+  "v9c7": {
+   "file": "analysis/exploratory_v9/c7_selection_gradient.json",
+   "sha256": "b427f8dafe463629e41d264951169701e31e43298e29636a19c17d4270b2bf33"
+  },
+  "v9c8": {
+   "file": "analysis/exploratory_v9/c8_quarterly_es.json",
+   "sha256": "09f66ede6018f512a0995ca69fc2e4471109180f8ed399df717a3d988627bcbe"
   }
  },
  "items": [
   {
-   "item": "Main Table 1 (analysis status)",
+   "item": "Main table: analysis status",
    "output": "paper.tex",
    "script": "hand-written",
    "inputs": {
@@ -60,7 +116,20 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 2 (preregistered estimates)",
+   "item": "Main table: estimands",
+   "output": "paper.tex",
+   "script": "hand-written",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "documentation",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main table: preregistered estimates",
    "output": "tables/hypotheses.tex",
    "script": "make_tables.py",
    "inputs": {
@@ -73,7 +142,7 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 3 (decomposition across weights)",
+   "item": "Main table: decomposition across weights",
    "output": "tables/macros.tex",
    "script": "decomposition_v5.py, exploratory_v6.py e1",
    "inputs": {
@@ -90,7 +159,7 @@
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
-   "item": "Main Table 4 (robustness)",
+   "item": "Main table: robustness",
    "output": "tables/robustness.tex",
    "script": "make_tables.py",
    "inputs": {
@@ -103,7 +172,7 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 5 (pay-sample selection)",
+   "item": "Main table: pay-sample selection",
    "output": "tables/main_ftfy.tex",
    "script": "exploratory_v6.py e2acs",
    "inputs": {
@@ -116,7 +185,7 @@
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
-   "item": "Main Table 6 (hiring baseline panel)",
+   "item": "Main table: hiring baseline panel",
    "output": "tables/macros.tex",
    "script": "make_tables.py; exploratory_v6.py e3qwi, e4inc, e4bal",
    "inputs": {
@@ -141,7 +210,7 @@
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
-   "item": "Main Table 7 (hiring vs published)",
+   "item": "Main table: hiring vs published",
    "output": "paper.tex",
    "script": "hand-written from macros",
    "inputs": {
@@ -154,7 +223,7 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Table 8 (prior work)",
+   "item": "Main table: prior work",
    "output": "paper.tex",
    "script": "hand-written from macros",
    "inputs": {
@@ -171,7 +240,7 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main Figure 1 (growth by quintile)",
+   "item": "Main figure: growth by quintile",
    "output": "../figures/p4_levels_quintiles.pdf",
    "script": "make_figures.R",
    "inputs": {
@@ -184,37 +253,41 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
-   "item": "Main Figure 2 (employment and pay event studies)",
-   "output": "../figures/p4_es_h2_h3.pdf",
-   "script": "make_figures.R",
-   "inputs": {
-    "findings": {
-     "file": "analysis/findings.yaml",
-     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
-    }
-   },
-   "status": "frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
-  },
-  {
-   "item": "Main Figure 3 (timing, yearly)",
-   "output": "../figures/p4_timing.pdf",
-   "script": "make_timing_figure.R",
+   "item": "Main figure: employment timing, inclusive beside frozen",
+   "output": "../figures/p4_timing_emp.pdf",
+   "script": "make_timing_v9.R",
    "inputs": {
     "e3acs": {
      "file": "analysis/exploratory_v6/e3_acs.json",
      "sha256": "7f9834e31298f2db36865150a59dcf31190dca25fedd54d4eda893814cc3d0ce"
     },
-    "e3qwi": {
-     "file": "analysis/exploratory_v6/e3_qwi.json",
-     "sha256": "0ddd96ed451169106f243bd26981eef3a70e3d4a9c338c22e3d09816458d08e2"
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
     }
    },
-   "status": "post-freeze, exploratory",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R"
+   "status": "post-freeze + frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R"
   },
   {
-   "item": "Main Figure 4 (decomposition)",
+   "item": "Main figure: hiring by quarter, inclusive beside frozen",
+   "output": "../figures/p4_timing_hire.pdf",
+   "script": "make_timing_v9.R",
+   "inputs": {
+    "v9c8": {
+     "file": "analysis/exploratory_v9/c8_quarterly_es.json",
+     "sha256": "09f66ede6018f512a0995ca69fc2e4471109180f8ed399df717a3d988627bcbe"
+    },
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "post-freeze + frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R"
+  },
+  {
+   "item": "Main figure: decomposition",
    "output": "../figures/p4_decomposition.pdf",
    "script": "make_decomposition_figure.R",
    "inputs": {
@@ -227,20 +300,7 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R"
   },
   {
-   "item": "Main Figure 5 (hiring event study)",
-   "output": "../figures/p4_es_h1.pdf",
-   "script": "make_figures.R",
-   "inputs": {
-    "findings": {
-     "file": "analysis/findings.yaml",
-     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
-    }
-   },
-   "status": "frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
-  },
-  {
-   "item": "Post-2022 increments (text, Table 6)",
+   "item": "Post-2022 increments (text, hiring panel)",
    "output": "tables/macros.tex",
    "script": "exploratory_v6.py e4inc",
    "inputs": {
@@ -423,6 +483,151 @@
    },
    "status": "corrected",
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
+  },
+  {
+   "item": "Majority contrast and timing contrasts of record (v8 checks)",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v6.py c1, c3",
+   "inputs": {
+    "c1v8": {
+     "file": "analysis/exploratory_v6/c1_dominance.json",
+     "sha256": "bdcf58765bb94917d36556b924bcb2e0192be5d6a77bd3232474e16f8def7a74"
+    },
+    "draws": {
+     "file": "analysis/exploratory_v6/e5_draws.csv",
+     "sha256": "70581fa748744be679d7836d522e1eb9fa2a584a93cde4f63adec69f2b8ecb22"
+    },
+    "c3v8": {
+     "file": "analysis/exploratory_v6/c3_timing_record.json",
+     "sha256": "03f7ae47c554bf3bd2e555f026de349dc07b4dfd3f75e9cf39d4e2d06aa91aca"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {c1,c2,c3,c4}"
+  },
+  {
+   "item": "Supp. CPS table (incomplete quarter, link weights)",
+   "output": "tables/supp_cps.tex",
+   "script": "exploratory_v6.py c2; exploratory_v9.py c3",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "c2v8": {
+     "file": "analysis/exploratory_v6/c2_cps.json",
+     "sha256": "21273964586d30556cea4767220a6861edef5e8fd6e70ae4e7e44e6d2f858339"
+    },
+    "v9c3": {
+     "file": "analysis/exploratory_v9/c3_linkage.json",
+     "sha256": "f5819fe3760cf21918c0c6b7cec964caa68f64d1b6a70e0592fd3cddf32b314f"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+  },
+  {
+   "item": "Supp. pay-sample restrictions and gradient",
+   "output": "tables/supp_v9_sel.tex",
+   "script": "exploratory_v6.py c4; exploratory_v9.py c7",
+   "inputs": {
+    "c4v8": {
+     "file": "analysis/exploratory_v6/c4_restrictions.csv",
+     "sha256": "86586d4e9aa57f12edcac0afcf8d642d87c3fa49522f78da88b068c306f99756"
+    },
+    "v9c7": {
+     "file": "analysis/exploratory_v9/c7_selection_gradient.json",
+     "sha256": "b427f8dafe463629e41d264951169701e31e43298e29636a19c17d4270b2bf33"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+  },
+  {
+   "item": "Supp. fresh-seed and stress simulations",
+   "output": "tables/supp_v9_sims.tex",
+   "script": "sims_v9.py",
+   "inputs": {
+    "v9c2": {
+     "file": "analysis/exploratory_v9/c2_sims_summary.json",
+     "sha256": "6e7805b79363afc37be33ba3c61f7a25703875751755cbc4b5c0121eeda0f7fb"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v9.py run CELL; ... summarize"
+  },
+  {
+   "item": "Supp. decomposition: replicate weights, major groups; majority contrast",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v9.py c1, c5",
+   "inputs": {
+    "v9c1": {
+     "file": "analysis/exploratory_v9/c1_majority.json",
+     "sha256": "825cb74601cb24273a6ce5f33d3cb66fbcebb23724ae5d53da6f0d29d57d5f71"
+    },
+    "v9c5": {
+     "file": "analysis/exploratory_v9/c5_decomp_inference.json",
+     "sha256": "3b7877b6d57a23bc9517bf07deda0c1b72bfc60ae8084d017b75b1a5f7d1a57a"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+  },
+  {
+   "item": "Supp. joint age-band contrasts",
+   "output": "tables/supp_v9_bands.tex",
+   "script": "exploratory_v9.py c6",
+   "inputs": {
+    "v9c6": {
+     "file": "analysis/exploratory_v9/c6_bands.json",
+     "sha256": "b33b41da13c5ccf51b16c7557273288a965013690877b62914b6776064471f34"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+  },
+  {
+   "item": "Supp. CPS link rates",
+   "output": "tables/supp_v9_link.tex",
+   "script": "exploratory_v9.py c3",
+   "inputs": {
+    "v9c3": {
+     "file": "analysis/exploratory_v9/c3_linkage.json",
+     "sha256": "f5819fe3760cf21918c0c6b7cec964caa68f64d1b6a70e0592fd3cddf32b314f"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+  },
+  {
+   "item": "Supp. crosswalk and industry coverage",
+   "output": "tables/supp_v9_xwalk.tex; tables/macros.tex",
+   "script": "exploratory_v9.py c4a, c4c",
+   "inputs": {
+    "v9c4a": {
+     "file": "analysis/exploratory_v9/c4_crosswalk.json",
+     "sha256": "4392c93260b151ebf10813c66388bded3c9bc924a61660a4e4519d3d80e3ea36"
+    },
+    "v9c4c": {
+     "file": "analysis/exploratory_v9/c4_coverage.json",
+     "sha256": "247c0fc25deb5963c12ff3ca9db4bed85dbe47277c9ca7a7c540746e90b08f61"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+  },
+  {
+   "item": "Supp. frozen event studies, employment and pay",
+   "output": "../figures/p4_es_h2_h3.pdf",
+   "script": "make_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
    "item": "Popsci Figure 1 (levels index)",
