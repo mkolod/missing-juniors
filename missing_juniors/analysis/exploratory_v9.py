@@ -164,7 +164,8 @@ def _feeders() -> pd.DataFrame:
     x10 = pd.read_parquet(L.P3 / "census2010_to_occ2010.parquet")
     x18 = pd.read_parquet(L.P3 / "census2018_to_occ2010.parquet")
     n10 = x10.groupby("occ2010").census2010.nunique()
-    n12 = x10[x10.census2012.notna()].groupby("occ2010").census2012.nunique()
+    # 2012 vintage: the 2012 code where the row has one, else the unchanged 2010 code (as _occ_maps)
+    n12 = x10.assign(c12=x10.census2012.where(x10.census2012.notna(), x10.census2010)).groupby("occ2010").c12.nunique()
     n18 = x18.groupby("occ2010").census2018.nunique()
     f = pd.DataFrame({"n2010": n10, "n2012": n12, "n2018": n18}).fillna(0).astype(int)
     f["stable"] = (f.n2010 == 1) & (f.n2012 == 1) & (f.n2018 == 1)
@@ -180,8 +181,10 @@ def _cells_from(p: pd.DataFrame, grp: np.ndarray, e_grp: np.ndarray, years) -> p
     N = p.groupby(["g", "age", "year"]).PWGTP.sum()
     G = len(e_grp)
     full = pd.MultiIndex.from_product([range(G), [1, 0], sorted(years)], names=["occ", "age", "year"])
+    N.index = N.index.set_names(["occ", "age", "year"])
     cells = N.rename("N").reindex(full, fill_value=0.0).reset_index()
-    return A.finish_acs_cells(cells, None, list(years), 2023, exposure=e_grp)
+    cells["occ"] = cells.occ.astype(int)
+    return A.finish_acs_cells(cells, None, list(years), 2023, exposure=np.asarray(e_grp, float))
 
 
 def c4a() -> None:
@@ -203,14 +206,12 @@ def c4a() -> None:
     print("minor", json.dumps(res["minor_groups"], indent=1, default=float), flush=True)
     # (b) stable OCC2010 cells
     f = _feeders().reindex(ex.occ2010.to_numpy())
-    stable = f.stable.fillna(False).to_numpy()
-    cells = A.acs_cells(c, {"ex": ex}, PRE + POST, persons=p)
-    sub = cells[stable[cells.occ.to_numpy()]].copy()
-    m = strip(A.ppml_fit(sub, ["x"], A.H2_FE, "occ", y="N"))
+    stable = f.stable.fillna(False).to_numpy().astype(bool)
     G = int(stable.sum())
     remap = -np.ones(len(ex), int)
     remap[np.flatnonzero(stable)] = np.arange(G)
-    sub["occ"] = remap[sub.occ.to_numpy()]
+    sub = _cells_from(p, remap, e[stable], PRE + POST)   # contiguous codes for the stable cells
+    m = strip(A.ppml_fit(sub, ["x"], A.H2_FE, "occ", y="N"))
     m["record"] = A.wild_record(c, sub, "N", A.H2_FE, "occ", m, c["inference"]["B_wild"], "v9c4_stable")
     res["stable"] = {"n_stable": G, "n_merged": int(len(ex) - G), **m}
     # merged cells and their employment shares
@@ -226,7 +227,7 @@ def c4a() -> None:
     res["merged_share"] = {k: float(lst.loc[~lst.stable, k].sum()) for k in q.columns}
     # 2017 -> 2018 coding change: log change of employment (both bands) by stable vs merged
     n17 = p[p.year == 2017].groupby("occ").PWGTP.sum()
-    n18 = p[p.year == 2018].groupby("occ").PWGTP.sum() if 2018 in PRE else None
+    n18 = p[p.year == 2018].groupby("occ").PWGTP.sum()
     dl = np.log(n18.reindex(range(len(ex)))) - np.log(n17.reindex(range(len(ex))))
     for nm, mk in (("stable", stable), ("merged", ~stable)):
         v = dl[mk].replace([np.inf, -np.inf], np.nan).dropna()
@@ -488,6 +489,13 @@ def c8() -> None:
     es = {lab(int(k[3:])): {"beta": float(m["coef"][k]), "se": float(np.sqrt(V.loc[k, k]))} for k in cols}
     save("c8_quarterly_es.json", {"refs": [lab(t) for t in refs], "event_study": es, "n_obs": int(m["n_obs"]),
                                   "inference": "CR1 by bridged industry unit"})
+    rows = [{"t": int(k[3:]), "reference": False, "estimate": float(m["coef"][k]), "se": float(np.sqrt(V.loc[k, k]))} for k in cols]
+    rows += [{"t": int(t), "reference": True, "estimate": 0.0, "se": 0.0} for t in refs]
+    tt = pd.DataFrame(rows).sort_values("t")
+    tt["date"] = [f"{t // 4}-{3 * (t % 4) + 2:02d}-15" for t in tt.t]
+    for lv, z in (("0.9", 1.6449), ("0.95", 1.96)):
+        tt[f"lower_{lv}"], tt[f"upper_{lv}"] = tt.estimate - z * tt.se, tt.estimate + z * tt.se
+    tt.to_csv(OUT / "c8_quarterly_es.csv", index=False)
     print(json.dumps({k: v for k, v in es.items() if k.startswith("2022")}, indent=1))
 
 
