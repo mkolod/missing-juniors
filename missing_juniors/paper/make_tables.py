@@ -316,17 +316,38 @@ def main() -> None:
             r = I4["qwi"][key]
             M[nm] = f(r["estimate"]); M[nm + "NinetyFive"] = ci(r["lo95"], r["hi95"]); M[nm + "P"] = pval(r["p"])
         bs = B4["balanced_support"]
-        M.update(BalB=f(bs["beta"], 4, True), BalNinety=ci(bs["lo90"], bs["hi90"]),
+        M.update(BalB=f(bs["beta"], 4, True), BalNinety=ci(bs["lo90"], bs["hi90"]), BalNinetyFive=ci(bs["lo95"], bs["hi95"]),
                  BalPairs=f"{bs['n_state_unit_pairs']:,}", BalPairsTot=f"{B4['n_state_unit_pairs_total']:,}",
                  BalN=f"{bs['n_obs']:,}")
         e3q = json.loads((xd / "e3_qwi.json").read_text())["baseline2019_pooled"]
         M["BaseQwiNinetyFive"] = ci(e3q["lo95"], e3q["hi95"])
         ft = list(csv.DictReader(open(xd / "e2_ftfy.csv")))
         sel = {(r["band"], int(r["quintile"]), int(r["year"])): float(r["weighted"]) for r in ft}
+        pre_ = lambda b, q: sum(sel[(b, q, y)] for y in (2015, 2016, 2017, 2018, 2019)) / 5
+        post_ = lambda b, q: sum(sel[(b, q, y)] for y in (2023, 2024)) / 2
         write("main_ftfy.tex", "\n".join(
-            f"{b} & Q{q} & " + " & ".join(f"{100*sel[(b, q, y)]:.1f}" for y in (2015, 2019, 2024))
-            + f" & {100*(sel[(b, q, 2024)] - sel[(b, q, 2015)]):+.1f}".replace("-", "$-$") + " \\\\"
-            for b in ("22-25", "35-54") for q in (1, 3, 5)) + "\n")
+            f"{b} & Q{q} & {100*pre_(b, q):.1f} & {100*post_(b, q):.1f} & "
+            + f"{100*(post_(b, q) - pre_(b, q)):+.1f}".replace("-", "$-$") + " \\\\"
+            for b in ("22-25", "35-54") for q in (1, 2, 3, 4, 5)) + "\n")
+    # v8 checks C1-C4 (docs/decisions.md 2026-11-12/14; post-freeze, exploratory, no labels)
+    if (xd / "c1_dominance.json").exists():
+        import json
+        C1 = json.loads((xd / "c1_dominance.json").read_text())
+        M.update(DomD=f(C1["D"], 3), DomDNinety=ci(*C1["D_90"]), DomDNinetyFive=ci(*C1["D_95"]),
+                 DomFrac=f"{100*C1['frac_D_lt_0']:.1f}",
+                 # the same contrast written as b_S + b_J (= -D): positive when the mid-career share
+                 # of a negative relative slope exceeds one-half
+                 MajC=f(-C1["D"], 3, True), MajCNinety=ci(-C1["D_90"][1], -C1["D_90"][0]),
+                 MajCNinetyFive=ci(-C1["D_95"][1], -C1["D_95"][0]), MajFrac=f"{100*C1['frac_D_lt_0']:.1f}")
+    if (xd / "c3_timing_record.json").exists():
+        import json
+        C3 = json.loads((xd / "c3_timing_record.json").read_text())
+        for key, nm in (("c3_avg", "TrIncAcs"), ("c3_2024", "TrIncAcsB")):
+            r = C3[key]["record"]
+            M[nm] = f(r["beta"]); M[nm + "NinetyFive"] = ci(r["lo95"], r["hi95"])
+            M[nm + "Ninety"] = ci(r["lo90"], r["hi90"]); M[nm + "P"] = pval(r["p"])
+            c = C3[key]["cr1"]
+            M[nm + "CrNinetyFive"] = ci(c["lo95"], c["hi95"])
     aud = HERE.parent / "analysis" / "audit_employment_rate.json"
     if aud.exists():
         import json
@@ -508,7 +529,7 @@ def popsci_inputs(d: dict) -> None:
     rows = []
     h2r = d["h2"]["record"]
     r2 = d["h2_robustness"]
-    for band, r, src in (("22–25 (juniors)", h2r, "test of record"), ("26–34", r2["r4_rung_26_34"], "CR1"),
+    for band, r, src in (("22–25", h2r, "test of record"), ("26–34", r2["r4_rung_26_34"], "CR1"),
                          ("55–64", r2["placebo_age_55_64"], "CR1")):
         rows.append(dict(band=band, estimate=P(r["beta"]), **{"lower_0.9": P(r["lo90"]), "upper_0.9": P(r["hi90"]),
                     "lower_0.95": P(r["lo95"]), "upper_0.95": P(r["hi95"])}, interval=src))

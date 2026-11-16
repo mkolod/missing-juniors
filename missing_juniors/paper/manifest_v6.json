@@ -423,6 +423,53 @@
    },
    "status": "corrected",
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
+  },
+  {
+   "item": "Popsci Figure 1 (levels index)",
+   "output": "../popsci/figures/popsci_levels.pdf",
+   "script": "make_tables.py (popsci_inputs); make_popsci_figures.R",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    }
+   },
+   "status": "post-freeze",
+   "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
+  },
+  {
+   "item": "Popsci Figure 2 (age contrasts, percent)",
+   "output": "../popsci/figures/popsci_ages.pdf",
+   "script": "make_tables.py (popsci_inputs); make_popsci_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen (percent = 100(exp(b) - 1))",
+   "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
+  },
+  {
+   "item": "Popsci headline numbers",
+   "output": "../popsci/popsci.tex",
+   "script": "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    },
+    "e4inc": {
+     "file": "analysis/exploratory_v6/e4_increment.json",
+     "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   }
  ],
  "environment": "uv.lock and renv.lock at the repository root; R 4.6; Python 3.12",

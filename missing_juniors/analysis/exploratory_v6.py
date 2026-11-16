@@ -64,6 +64,11 @@ def persons(c: dict, y: int, occ_ix: pd.Series, ftfy: bool = False) -> pd.DataFr
             d.WKWN >= a["full_year_wkwn_from_2019"])
         d["ftfy"] = ((d.WKHP >= a["full_time_hours"]) & full_year & (d.WAGP > 0)
                      & d.COW.isin(a["wage_salary_cow"]) & ~d.SCH.isin(a["enrolled_sch"]))
+        d["r_hours"] = d.WKHP >= a["full_time_hours"]
+        d["r_fullyear"] = full_year
+        d["r_cow"] = d.COW.isin(a["wage_salary_cow"])
+        d["r_earn"] = d.WAGP > 0
+        d["r_notenrolled"] = ~d.SCH.isin(a["enrolled_sch"])
     return d
 
 
@@ -380,6 +385,130 @@ def e4acscov() -> None:
     print(tab)
 
 
+# ---------------------------------------------------------------- C1-C4 (v8, specified 2026-11-12/14)
+def c1() -> None:
+    c, ex, p = setup(PRE + POST)
+    b = c["bands"]["acs"]
+    p["band"] = np.where(p.AGEP.between(*b["junior"]), "J", np.where(p.AGEP.between(*b["senior"]), "S", ""))
+    q = p[p.band != ""].groupby(["occ", "band", "year"]).PWGTP.sum()
+    q = q.reindex(pd.MultiIndex.from_product([range(len(ex)), ["J", "S"], PRE + POST]), fill_value=0.0)
+    pre = q[q.index.get_level_values(2).isin(PRE)].groupby(level=[0, 1]).mean().unstack()
+    post = q[q.index.get_level_values(2).isin(POST)].groupby(level=[0, 1]).mean().unstack()
+    keep = np.flatnonzero(((pre > 0).all(axis=1) & (post > 0).all(axis=1)).to_numpy())
+    g = np.log(post.iloc[keep]) - np.log(pre.iloc[keep])
+    gJ, gS, ek = g.J.to_numpy(), g.S.to_numpy(), ex.e.to_numpy()[keep]
+    wC = pre.J.to_numpy()[keep] + pre.S.to_numpy()[keep]
+    bJ, bS = wls(gJ, ek, wC), wls(gS, ek, wC)
+    rng = np.random.default_rng(SEED)
+    n = len(ek)
+    dr = []
+    for _ in range(B):
+        ix = rng.integers(0, n, n)
+        dr.append([wls(gJ[ix], ek[ix], wC[ix]), wls(gS[ix], ek[ix], wC[ix])])
+    dr = np.array(dr)
+    pd.DataFrame({"draw": np.arange(1, B + 1), "b_junior": dr[:, 0], "b_midcareer": dr[:, 1]}).to_csv(
+        OUT / "e5_draws.csv", index=False)
+    D = -dr[:, 1] - dr[:, 0]
+    qq = lambda v, a, b_: [float(np.quantile(v, a)), float(np.quantile(v, b_))]
+    old = json.load(open(OUT / "e1.json"))
+    brel = dr[:, 0] - dr[:, 1]
+    share = -dr[:, 1] / brel
+    repro = {"junior_95": qq(dr[:, 0], .025, .975), "midcareer_95": qq(-dr[:, 1], .025, .975),
+             "share_pct95": qq(share, .025, .975)}
+    ok = (np.allclose(repro["junior_95"], old["junior_95"], atol=1e-12)
+          and np.allclose(repro["midcareer_95"], old["midcareer_95"], atol=1e-12)
+          and np.allclose(repro["share_pct95"], old["ratio"]["share_pct95"], atol=1e-12))
+    res = {"definition": "D = (-b_S) - b_J; D < 0: mid-career contribution more negative than junior slope",
+           "n_occupations": int(n), "B": B, "seed": SEED, "b_junior": bJ, "b_midcareer": bS,
+           "D": -bS - bJ, "D_90": qq(D, .05, .95), "D_95": qq(D, .025, .975),
+           "frac_D_lt_0": float(np.mean(D < 0)), "D_median": float(np.median(D)),
+           "corr_bJ_bS": float(np.corrcoef(dr[:, 0], dr[:, 1])[0, 1]),
+           "reproduces_e1_draws": bool(ok), "repro": repro}
+    save("c1_dominance.json", res)
+    print(json.dumps(res, indent=1))
+
+
+def c2() -> None:
+    c = cfg()
+    d = L.cps_monthly(c, real=True)
+    ex = L.exposure_occ(c)
+    inp = {"cps": d, "ex": ex}
+    res = {"frozen_reproduced": A._strip(A.s3(c, inp)["employment"]["pooled"])}
+    b = c["bands"]["acs"]
+    occ_ix = pd.Series(np.arange(len(ex)), index=ex.occ2010.to_numpy())
+    d = d.assign(occ=d.OCC2010.map(occ_ix), m=12 * d.YEAR + d.MONTH - 1, emp=d.EMPSTAT.isin([10, 12]))
+    d["age"] = np.where(d.AGE.between(*b["junior"]), 1, np.where(d.AGE.between(*b["senior"]), 0, -1))
+    d = d[d.age >= 0]
+    d["t"] = 4 * d.YEAR + (d.MONTH - 1) // 3
+    win = sorted(set(L.qrange(*c["windows"]["qwi_pre"])) | set(L.qrange("2023Q1", "2026Q3")))
+    months = d[d.t.isin(win)].groupby("t").MONTH.nunique()
+    lab = lambda t: f"{t // 4}Q{t % 4 + 1}"
+    res["months_per_quarter"] = {lab(int(t)): int(v) for t, v in months.items()}
+    res["quarters_not_3_months"] = {k: v for k, v in res["months_per_quarter"].items() if v != 3}
+    res["frozen_divisor"] = 3.0
+    e_ = d[d.emp & d.occ.notna() & d.t.isin(win)]
+    s = e_.groupby(["occ", "age", "t"]).WTFINL.sum()
+    q4 = L.qparse("2025Q4")
+    fit = lambda cells, es=False: A._strip(A._cps_ppml(c, cells, ex, "t", es=es)["pooled"])
+    res["employment_frozen_div3"] = fit(s / 3.0)
+    res["employment_exclude_2025Q4"] = fit((s / 3.0)[s.index.get_level_values("t") != q4])
+    res["employment_observed_months"] = fit(s / months.reindex(s.index.get_level_values("t")).to_numpy())
+    k = d[["CPSIDP", "m", "emp"]].rename(columns={"emp": "emp_prev"})
+    k["m"] = k.m + 1
+    j = d[d.CPSIDP > 0].merge(k[k.CPSIDP > 0], on=["CPSIDP", "m"], how="inner")
+    ent = j[(~j.emp_prev) & j.emp & j.occ.notna() & j.t.isin(win)]
+    cnt = ent.groupby(["YEAR", "MONTH"]).agg(n=("WTFINL", "size"), w=("WTFINL", "sum")).reset_index()
+    cnt = cnt[cnt.YEAR >= 2025]
+    res["entries_by_month_2025on"] = cnt.to_dict(orient="records")
+    eq = ent.groupby("t").agg(n=("WTFINL", "size"), w=("WTFINL", "sum"))
+    res["entries_by_quarter"] = {lab(int(t)): {"n": int(r.n), "weighted": float(r.w)} for t, r in eq.iterrows()}
+    s2 = ent.groupby(["occ", "age", "t"]).WTFINL.sum()
+    res["entries_frozen"] = fit(s2)
+    res["entries_exclude_2025Q4"] = fit(s2[s2.index.get_level_values("t") != q4])
+    res["entries_months_linked_2025Q4"] = sorted(int(m) for m in ent[ent.t == q4].MONTH.unique())
+    dv = {k_: res[k_]["beta"] - res["employment_frozen_div3"]["beta"]
+          for k_ in ("employment_exclude_2025Q4", "employment_observed_months")}
+    res["employment_shift_vs_frozen"] = dv
+    res["deviation3_triggered"] = bool(max(abs(v) for v in dv.values()) > 0.001)
+    save("c2_cps.json", res)
+    print(json.dumps(res, indent=1, default=float))
+
+
+def c3() -> None:
+    c, ex, p = setup([2022, 2023, 2024])
+    out = {}
+    for key, yrs in (("c3_avg", [2022, 2023, 2024]), ("c3_2024", [2022, 2024])):
+        cells = A.acs_cells(c, {"ex": ex}, yrs, persons=p, post_from=2023)
+        main = A._strip(A.ppml_fit(cells, ["x"], A.H2_FE, "occ", y="N"))
+        rec = A.wild_record(c, cells, "N", A.H2_FE, "occ", main, c["inference"]["B_wild"], key)
+        out[key] = {"years": yrs, "cr1": strip(main), "record": rec}
+        print(key, json.dumps(out[key], indent=1, default=float), flush=True)
+    out["event_study_cr1"] = json.load(open(OUT / "e4_increment.json"))["acs"]
+    save("c3_timing_record.json", out)
+
+
+def c4() -> None:
+    c, ex, p = setup(PRE + POST, ftfy=True)
+    b = c["bands"]["acs"]
+    p["band"] = np.where(p.AGEP.between(*b["junior"]), "22-25", np.where(p.AGEP.between(*b["senior"]), "35-54", ""))
+    p = p[p.band != ""].copy()
+    p["quintile"] = quintile_bins(ex.e.to_numpy(), ex.w.to_numpy())[p.occ.to_numpy()]
+    p["window"] = np.where(p.year.isin(PRE), "2015-2019", "2023-2024")
+    cols = ["r_hours", "r_fullyear", "r_cow", "r_earn", "r_notenrolled", "ftfy"]
+    rows = []
+    for (bd, qn, wd), s in p.groupby(["band", "quintile", "window"]):
+        w = s.PWGTP.to_numpy(float)
+        rows.append({"band": bd, "quintile": int(qn), "window": wd, "n": len(s),
+                     **{k: float(np.average(s[k].to_numpy(float), weights=w)) for k in cols}})
+    for (bd, wd), s in p.groupby(["band", "window"]):
+        w = s.PWGTP.to_numpy(float)
+        rows.append({"band": bd, "quintile": 0, "window": wd, "n": len(s),
+                     **{k: float(np.average(s[k].to_numpy(float), weights=w)) for k in cols}})
+    t = pd.DataFrame(rows)
+    t.to_csv(OUT / "c4_restrictions.csv", index=False)
+    print(t.round(3).to_string())
+
+
 if __name__ == "__main__":
     {"e1": e1, "e2acs": e2acs, "e2qwi": e2qwi, "e3acs": e3acs, "e3qwi": e3qwi,
-     "e4inc": e4inc, "e4bal": e4bal, "e4acscov": e4acscov}[sys.argv[1]]()
+     "e4inc": e4inc, "e4bal": e4bal, "e4acscov": e4acscov, "c1": c1, "c2": c2, "c3": c3, "c4": c4}[sys.argv[1]]()
