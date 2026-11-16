@@ -1,0 +1,16 @@
+{
+ "definition": "b_S + b_J (b_S mid-career growth slope, b_J junior slope); > 0 iff the mid-career share of a negative relative slope exceeds one-half",
+ "source": "exploratory_v6/e5_draws.csv (999 draws, seed 20261112, regenerated 2026-11-14)",
+ "point": 0.054764117281662916,
+ "ci90": [
+  0.002820517521836498,
+  0.11525475380531021
+ ],
+ "ci95": [
+  -0.007061698680306892,
+  0.12940810840863523
+ ],
+ "frac_positive": 0.953953953953954,
+ "B": 999,
+ "equals_minus_D": true
+}

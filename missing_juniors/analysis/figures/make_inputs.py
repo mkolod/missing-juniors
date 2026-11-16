@@ -16,7 +16,7 @@ computed here are interval endpoints that the record does not store:
   store t(G − 1) with their own G, which is found by the same check); a row whose stored
   endpoints no normal or t quantile reproduces gets no 50% interval.
 - Rows of record whose intervals invert a test (H1 and H2 of record: wild score bootstrap; S1:
-  matched randomisation test) and the M1 bands have no 50% interval; they are drawn with their
+  matched randomization test) and the M1 bands have no 50% interval; they are drawn with their
   stored 90% and 95% intervals only.
 
 Usage (repo root): python papers/p4_missing_juniors/analysis/figures/make_inputs.py [out_dir]
@@ -160,7 +160,7 @@ def main(out: Path) -> None:
     fam = f["families"]
     rec1, rec2, h3 = f["h1"]["record"], f["h2"]["record"], f["h3"]["main"]
 
-    def iv(r):        # 90/95 only (inverted tests and matched randomisation intervals)
+    def iv(r):        # 90/95 only (inverted tests and matched randomization intervals)
         return {"estimate": r["beta"], "lower_0.9": r["lo90"], "upper_0.9": r["hi90"],
                 "lower_0.95": r["lo95"], "upper_0.95": r["hi95"],
                 "lower_0.5": np.nan, "upper_0.5": np.nan}
@@ -181,19 +181,19 @@ def main(out: Path) -> None:
          "name": "S1 software, ACS employment", "delta": DELTA["S1"],
          "p": f["h2"]["s1_acs_employment"]["p"], "p_adj": fam["S1_acs_employment"]["q_bh"],
          "adj": "BH q", "label": fam["S1_acs_employment"]["label"],
-         "inference": "matched randomisation, inverted", **iv(f["h2"]["s1_acs_employment"])},
+         "inference": "matched randomization, inverted", **iv(f["h2"]["s1_acs_employment"])},
         {"panel": "Secondary (BH at 10%)", "hyp": "S2",
          "name": "S2 job-to-job hires 25–34 (J2J)", "delta": DELTA["S2"], "p": s2["p_wild"],
          "p_adj": fam["S2"]["q_bh"], "adj": "BH q", "label": fam["S2"]["label"],
          "inference": "wild p; CR1 interval", **stored(s2, None)},
         {"panel": "Secondary, outside the family (no label)", "hyp": "S1",
-         "name": "S1 software, QWI new hires (descriptive, P4-b)", "delta": DELTA["S1"],
+         "name": "S1 software, QWI new hires (descriptive, method decision P4-b)", "delta": DELTA["S1"],
          "p": f["h1"]["s1_qwi"]["p"], "p_adj": np.nan, "adj": "", "label": "descriptive",
-         "inference": "matched randomisation, inverted", **iv(f["h1"]["s1_qwi"])},
+         "inference": "matched randomization, inverted", **iv(f["h1"]["s1_qwi"])},
         {"panel": "Secondary, outside the family (no label)", "hyp": "S1",
          "name": "S1 software, ACS pay", "delta": DELTA["S1"], "p": f["h3"]["s1_acs_pay"]["p"],
          "p_adj": np.nan, "adj": "", "label": "no label", "inference":
-         "matched randomisation, inverted", **iv(f["h3"]["s1_acs_pay"])},
+         "matched randomization, inverted", **iv(f["h3"]["s1_acs_pay"])},
     ]
     pd.DataFrame(est).to_csv(out / "estimates.csv", index=False)
 
@@ -265,7 +265,7 @@ def main(out: Path) -> None:
 
     # ---- 6 software group against its placebo groups --------------------------------------
     rows = []
-    for name, r in (("QWI new hires (descriptive, P4-b)", f["h1"]["s1_qwi"]),
+    for name, r in (("QWI new hires (descriptive, method decision P4-b)", f["h1"]["s1_qwi"]),
                     ("ACS employment (secondary family)", f["h2"]["s1_acs_employment"]),
                     ("ACS pay (no label)", f["h3"]["s1_acs_pay"])):
         qs = r["placebo_quantiles"]

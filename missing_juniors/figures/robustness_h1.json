@@ -1,7 +1,7 @@
 {
   "figure": "p4_robustness_h1",
-  "path": "vector",
-  "reasons": [],
+  "path": "hybrid",
+  "reasons": ["render 0.50 s > 0.50 s at 150 dpi"],
   "marks_per_layer": {
     "layer1": 5,
     "layer2": 5,
@@ -25,12 +25,14 @@
     "layer20": 2,
     "layer21": 2
   },
-  "rasterised_layers": [],
-  "raster_dpi": null,
+  "rasterised_layers": [
+    6
+  ],
+  "raster_dpi": 600,
   "vector_pdf_bytes": 30279,
-  "vector_render_s": 0.175,
-  "final_pdf_bytes": 30279,
-  "final_render_s": 0.175,
+  "vector_render_s": 0.503,
+  "final_pdf_bytes": 38363,
+  "final_render_s": 0.933,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -51,17 +53,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "p4_robustness_h1-dark.png": {
-      "colors": 256,
-      "bytes_before": 314526,
-      "bytes_after": 126349
-    },
-    "p4_robustness_h1-light.png": {
-      "colors": 256,
-      "bytes_before": 300315,
-      "bytes_after": 124415
-    }
   }
 }

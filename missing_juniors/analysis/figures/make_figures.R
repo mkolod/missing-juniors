@@ -23,7 +23,7 @@ ci <- function(lo, hi, d = 3) sprintf("[%s, %s]", num(lo, d), num(hi, d))
 cap <- function(...) paste(c(...), collapse = "\n")
 ink_mix <- function(mode, w) ail_mix(ail_mode(mode)$ink, ail_mode(mode)$paper, w)
 POST <- "Post-freeze presentation of the frozen run (2026-11-09); numbers from findings.yaml."
-DELTA_NOTE <- "Grey: ±Δ, preregistered (prereg. §2)."
+DELTA_NOTE <- "Gray: ±Δ, preregistered (prereg. §2)."
 dec_year <- function(d) {
   d <- as.Date(d)
   y <- as.numeric(format(d, "%Y"))
@@ -187,7 +187,7 @@ panel_est <- function(d, title, mode, xlim, xlab = "log points per sd of exposur
 }
 fig_estimates <- function(mode) {
   a <- panel_est(es[es$panel == "Confirmatory (Holm over H2, H3)", ],
-                 "Confirmatory family (Holm over H2, H3); grey: ±Δ of each row (0.045, 0.03)", mode,
+                 "Confirmatory family (Holm over H2, H3); gray: ±Δ of each row (0.045, 0.03)", mode,
                  c(-0.08, 0.08))
   b <- panel_est(es[es$hyp %in% c("H1", "S2"), ],
                  "Secondary family (BH at 10% over H1, S1 ACS employment, S2); Δ = 0.045", mode,
@@ -202,7 +202,7 @@ fig_estimates <- function(mode) {
         "Labels follow the preregistered rule (prereg. §2): detected = adjusted p < 0.05 (BH q < 0.10); no difference of practical size =",
         "90% interval inside ±Δ; else inconclusive. The frozen code gives detected precedence (H3 meets both conditions).",
         "H1, H2: wild score bootstrap test of record, inverted 90/95% intervals (no 50%). H3: CR3, t(473), 50/90/95%. S1: matched",
-        "randomisation test, inverted 90/95%. S2: wild score bootstrap p, CR1 interval. No-power statement (prereg. §2): simulated",
+        "randomization test, inverted 90/95%. S2: wild score bootstrap p, CR1 interval. No-power statement (prereg. §2): simulated",
         "MDEs above the margins (S2 1.48 × Δ; S1 about 1–2.3 × Δ), so inconclusive was the expected outcome even at an effect of Δ.", POST),
       theme = theme_ailabor(mode))
 }
@@ -232,7 +232,7 @@ fig_rb <- function(h, delta, title, extra = NULL) {
       scale_x_continuous(labels = function(x) num(x, 2)) +
       labs(title = title, x = "log points per sd of exposure", y = NULL,
            caption = cap(
-             sprintf("Grey: ±Δ = %s, preregistered (prereg. §2). Estimate and 90%% interval in the label.", num(delta, 3)),
+             sprintf("Gray: ±Δ = %s, preregistered (prereg. §2). Estimate and 90%% interval in the label.", num(delta, 3)),
              "Intervals 50/90/95% (thick to thin) from the stored CR1 (H1, H2) or CR3 (H3) SEs, as stored; main of record and",
              "the descriptive rate-control rows (pairs bootstrap, failing the dry-run check) as stored. Robustness rows keep CR1",
              "(prereg. §7). Placebo treatments (Webb robots, RTI) sit with the measures in the BH family of section 7.", extra, POST)) +
@@ -252,7 +252,7 @@ ail_save(fig_rb("H3", 0.03, "H3 (confirmatory): robustness, placebos and exposur
 # ---- 6. Software group against its placebo groups (S1) ----------------------------------------
 s1 <- rd("s1_placebo.csv")
 s1$row <- rev(seq_len(nrow(s1)))
-s1$text <- sprintf("%s\nsoftware %s, randomisation p %s, 95%% %s", s1$test, num(s1$statistic),
+s1$text <- sprintf("%s\nsoftware %s, randomization p %s, 95%% %s", s1$test, num(s1$statistic),
                    pv(s1$p), ci(s1$lo95, s1$hi95))
 fig_s1 <- function(mode) {
   g <- ink_mix(mode, 0.45)
@@ -272,7 +272,7 @@ fig_s1 <- function(mode) {
     labs(title = "S1: the software group's statistic against 999 size-matched placebo groups",
          x = "one-step statistic, log points (software indicator × Post × junior)", y = NULL,
          caption = cap(
-           "Grey: placebo groups' 5–95% (thick) and 2.5–97.5% (thin) quantiles and median, as stored; the 999 draws are not in the",
+           "Gray: placebo groups' 5–95% (thick) and 2.5–97.5% (thin) quantiles and median, as stored; the 999 draws are not in the",
            "record, so a quantile dotplot (prereg. §14 item 6) cannot be drawn from it. Pools: 20 nearest units in 2019 junior size per",
            "member (ACS: OCC2010 1010, 1020; QWI: NAICS 5415, 5132). Shaded: ±Δ = 0.10. QWI is descriptive (P4-b).", POST)) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())

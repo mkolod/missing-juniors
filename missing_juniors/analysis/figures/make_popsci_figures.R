@@ -25,11 +25,11 @@ fig_ages <- function(mode) {
     ail_pointintervals(ag, blue, mode, x = "row", horizontal = TRUE, levels = c(0.95), point_size = 2.2) +
     scale_y_continuous(breaks = ag$row, labels = paste0("ages ", ag$band), expand = expansion(add = 0.6)) +
     scale_x_continuous(labels = pc, breaks = seq(-6, 4, 2)) + coord_cartesian(xlim = c(-7, 5)) +
-    labs(title = "The estimated declines were similar for young and older workers",
+    labs(title = "Young and older workers had estimated declines of similar size",
          subtitle = "Change in employment against ages 35–54, per step of AI exposure, 2015–19 to 2023–24",
          x = "relative change per step of exposure", y = NULL,
-         caption = paste("Bars: 95% ranges. Ages 22–25 from the study's main test; 26–34 and 55–64 from a simpler (cluster-robust) method.",
-                         "Each point compares that age group with ages 35–54; the 26–34 estimate is close to zero, though uncertain.", sep = "\n")) +
+         caption = paste("Bars: 95% ranges. Each point compares that age group with ages 35–54. Similar estimates do not show equal effects,",
+                         "and the 26–34 point estimate is near zero, not shown to be zero. Methods for each range: see the methods note.", sep = "\n")) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
 }
 ail_save(fig_ages, "popsci_ages", out, height = 3.0)
@@ -55,9 +55,10 @@ fig_levels <- function(mode) {
     labs(title = "Young employment grew in the four more-exposed groups; mid-career grew faster in the top three",
          subtitle = "Employment in 2023–24, where 100 = the same group's 2015–19 level",
          x = "fifth of jobs by AI exposure", y = "index (2015–19 = 100)",
-         caption = paste("Descriptive survey estimates (American Community Survey); uncertainty not shown. Fifths: occupations ranked by",
-                         "exposure and split into five groups with roughly equal employment. Counts of each age group, not the same people",
+         caption = paste("Estimated counts from a survey (American Community Survey), shown without uncertainty ranges, so small differences are",
+                         "not precisely measured. Fifths: occupations ranked by exposure and split into five groups with about the same 2021",
+                         "employment (not the same number of occupations). Different people are counted in each period, not the same people",
                          "followed over time; growth can still fall short of what would have happened otherwise.", sep = "\n")) +
     theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
 }
-ail_save(fig_levels, "popsci_levels", out, height = 3.6)
+ail_save(fig_levels, "popsci_levels", out, height = 3.8)

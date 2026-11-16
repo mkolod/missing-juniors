@@ -1,7 +1,7 @@
 {
   "figure": "p4_es_h1",
-  "path": "vector",
-  "reasons": [],
+  "path": "hybrid",
+  "reasons": ["render 0.52 s > 0.50 s at 150 dpi"],
   "marks_per_layer": {
     "layer1": 1,
     "layer2": 1,
@@ -15,12 +15,14 @@
     "layer10": 28,
     "layer11": 4
   },
-  "rasterised_layers": [],
-  "raster_dpi": null,
-  "vector_pdf_bytes": 27300,
-  "vector_render_s": 0.094,
-  "final_pdf_bytes": 27300,
-  "final_render_s": 0.094,
+  "rasterised_layers": [
+    8
+  ],
+  "raster_dpi": 600,
+  "vector_pdf_bytes": 27301,
+  "vector_render_s": 0.518,
+  "final_pdf_bytes": 81873,
+  "final_render_s": 0.953,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -41,17 +43,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "p4_es_h1-dark.png": {
-      "colors": 256,
-      "bytes_before": 147204,
-      "bytes_after": 62845
-    },
-    "p4_es_h1-light.png": {
-      "colors": 256,
-      "bytes_before": 141536,
-      "bytes_after": 63091
-    }
   }
 }

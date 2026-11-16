@@ -348,6 +348,7 @@ def main() -> None:
             M[nm + "Ninety"] = ci(r["lo90"], r["hi90"]); M[nm + "P"] = pval(r["p"])
             c = C3[key]["cr1"]
             M[nm + "CrNinetyFive"] = ci(c["lo95"], c["hi95"])
+    v9_tables(d, M, xd)
     aud = HERE.parent / "analysis" / "audit_employment_rate.json"
     if aud.exists():
         import json
@@ -513,6 +514,196 @@ def main() -> None:
     write("supp_s1.tex", "\n".join(rows) + "\n")
     popsci_inputs(d)
     print(f"wrote {len(M)} macros and tables to {OUT}")
+
+
+def v9_tables(d: dict, M: dict, xd: Path) -> None:
+    """Macros and tables of the v8 check C2 (CPS) and the post-freeze checks V9-C1 to V9-C8
+    (docs/decisions.md 2026-11-16, specified before running). Stored outputs only."""
+    import csv
+    import json
+    v9 = HERE.parent / "analysis" / "exploratory_v9"
+    pc = lambda x: f"{100 * x:.1f}"
+    # ---- CPS (S3) table: frozen, v8 C2 variants, V9-C3 inverse-link entries, yearly ES means
+    c2 = xd / "c2_cps.json"
+    if c2.exists():
+        C2 = json.loads(c2.read_text())
+        M.update(CpsExcl=f(C2["employment_exclude_2025Q4"]["beta"], 4), CpsObs=f(C2["employment_observed_months"]["beta"], 4), CpsFrozen=f(C2["employment_frozen_div3"]["beta"], 4))
+        rows = [("Employment, frozen (every quarter $\\div$ 3)", C2["employment_frozen_div3"]),
+                ("\\quad excluding 2025Q4", C2["employment_exclude_2025Q4"]),
+                ("\\quad each quarter $\\div$ its collected months", C2["employment_observed_months"]),
+                ("Entries, frozen", C2["entries_frozen"]), ("\\quad excluding 2025Q4", C2["entries_exclude_2025Q4"])]
+        lk = v9 / "c3_linkage.json"
+        if lk.exists():
+            rows.append(("\\quad weighted by the inverse link rate", json.loads(lk.read_text())["entries_inverse_linkage"]))
+        lines = [f"{n} & {f(r['beta'], 3)} & {ci(r['lo95'], r['hi95'])} \\\\" for n, r in rows]
+        es = d["s3"]["employment"]["event_study"]
+        yr: dict = {}
+        for k, v in es.items():
+            t = int(k[3:])
+            yr.setdefault(t // 4, []).append(v["beta"])
+        lines.append("\\midrule")
+        lines.append("Yearly mean of the quarterly coefficients & & \\\\")
+        lines += [f"\\quad {y} & {f(sum(v) / len(v), 3)} & ({len(v)} quarters) \\\\" for y, v in sorted(yr.items())]
+        write("supp_cps.tex", "\n".join(lines) + "\n")
+    if not v9.exists():
+        return
+    # ---- V9-C3 linkage
+    lk = v9 / "c3_linkage.csv"
+    if lk.exists():
+        L_ = list(csv.DictReader(open(lk)))
+        g = {(r["band"], int(r["quintile"]), r["period"]): float(r["rate_w"]) for r in L_}
+        n = {(r["band"], int(r["quintile"]), r["period"]): int(r["n"]) for r in L_}
+        allr = lambda b: (g[(b, -1, "pre")] * n[(b, -1, "pre")] + g[(b, -1, "post")] * n[(b, -1, "post")]) / (n[(b, -1, "pre")] + n[(b, -1, "post")])
+        M.update(VlinkJ=pc(allr("22-25")), VlinkS=pc(allr("35-53")),
+                 VlinkEnt=f(json.loads((v9 / "c3_linkage.json").read_text())["entries_inverse_linkage"]["beta"], 4),
+                 VlinkJPre=pc(g[("22-25", -1, "pre")]), VlinkJPost=pc(g[("22-25", -1, "post")]),
+                 VlinkSPre=pc(g[("35-53", -1, "pre")]), VlinkSPost=pc(g[("35-53", -1, "post")]))
+        qn = {0: "no occupation", -1: "all"}
+        lines = []
+        for q in (1, 2, 3, 4, 5, 0, -1):
+            lines.append(f"{qn.get(q, 'Q' + str(q))} & " + " & ".join(pc(g[(b, q, p)]) for b in ("22-25", "35-53") for p in ("pre", "post")) + " \\\\")
+        write("supp_v9_link.tex", "\n".join(lines) + "\n")
+    # ---- V9-C4 crosswalk and coverage
+    cw = v9 / "c4_crosswalk.json"
+    if cw.exists():
+        X = json.loads(cw.read_text())
+        mg, st = X["minor_groups"], X["stable"]
+        M.update(VcMerged=str(X["stable"]["n_merged"]), VcStable=str(X["stable"]["n_stable"]),
+                 VcMergedPreJ=pc(X["merged_share"]["22-25_pre"]), VcMergedPreS=pc(X["merged_share"]["35-54_pre"]),
+                 VcMergedPostJ=pc(X["merged_share"]["22-25_post"]), VcMergedPostS=pc(X["merged_share"]["35-54_post"]),
+                 VcMinorN=str(mg["n_groups"]), VcMinor=f(mg["beta"]), VcMinorRec=ci(mg["record"]["lo95"], mg["record"]["hi95"]),
+                 VcMinorP=pval(mg["record"]["p"]), VcMinorCr=ci(mg["lo95"], mg["hi95"]),
+                 VcStab=f(st["beta"]), VcStabRec=ci(st["record"]["lo95"], st["record"]["hi95"]), VcStabP=pval(st["record"]["p"]),
+                 VcStabCr=ci(st["lo95"], st["hi95"]),
+                 VcDlStable=f"{100 * X['dlog_2017_2018_stable']['share_abs_gt_0.5']:.1f}",
+                 VcDlMerged=f"{100 * X['dlog_2017_2018_merged']['share_abs_gt_0.5']:.1f}",
+                 VcDlStableIqr=f"{X['dlog_2017_2018_stable']['quantiles'][1]:+.3f} to {X['dlog_2017_2018_stable']['quantiles'][3]:+.3f}".replace("-", "$-$"),
+                 VcDlMergedIqr=f"{X['dlog_2017_2018_merged']['quantiles'][1]:+.3f} to {X['dlog_2017_2018_merged']['quantiles'][3]:+.3f}".replace("-", "$-$"))
+        cells = [r for r in csv.DictReader(open(v9 / "c4_crosswalk_cells.csv")) if r["stable"] == "False"]
+        cells.sort(key=lambda r: -float(r["35-54_pre"] or 0) - float(r["22-25_pre"] or 0))
+        lines = [f"{int(r['occ2010'])} & {r['n2010']}/{r['n2012']}/{r['n2018']} & {f(float(r['e']), 2)} & "
+                 f"{100 * float(r['22-25_pre'] or 0):.2f} & {100 * float(r['22-25_post'] or 0):.2f} & "
+                 f"{100 * float(r['35-54_pre'] or 0):.2f} & {100 * float(r['35-54_post'] or 0):.2f} \\\\" for r in cells[:20]]
+        rest = cells[20:]
+        sm = lambda k: sum(100 * float(r[k] or 0) for r in rest)
+        lines.append(f"Other {len(rest)} merged cells & & & {sm('22-25_pre'):.2f} & {sm('22-25_post'):.2f} & {sm('35-54_pre'):.2f} & {sm('35-54_post'):.2f} \\\\")
+        write("supp_v9_xwalk.tex", "\n".join(lines) + "\n")
+    cv = v9 / "c4_coverage.json"
+    if cv.exists():
+        V = json.loads(cv.read_text())
+        q = V["cov_any_quantiles_empweighted"]
+        M.update(VcovHire=pc(V["hires_share_no_staffing"]), VcovHireJ=pc(V["hires_share_no_staffing_junior"]),
+                 VcovNine=f(V["drop_below_0.9"]["beta"], 4, True), VcovNineNinetyFive=ci(V["drop_below_0.9"]["lo95"], V["drop_below_0.9"]["hi95"]),
+                 VcovNineN=str(V["drop_below_0.9"]["n_units"]), VcovEight=f(V["drop_below_0.8"]["beta"], 4, True),
+                 VcovEightNinetyFive=ci(V["drop_below_0.8"]["lo95"], V["drop_below_0.8"]["hi95"]),
+                 VcovEightN=str(V["drop_below_0.8"]["n_units"]), VcovAll=f(V["all_units"]["beta"], 4, True),
+                 VcovBelowNine=str(V["units_below_0.9"]), VcovBelowEight=str(V["units_below_0.8"]),
+                 VcovPFive=pc(q[0]), VcovPTen=pc(q[1]), VcovMed=pc(q[3]), VcovFallback=pc(V["fallback_share_empweighted"]))
+    # ---- V9-C5 decomposition inference
+    c5 = v9 / "c5_decomp_inference.json"
+    if c5.exists():
+        Q = json.loads(c5.read_text())
+        s, o, mg = Q["sdr_se"], Q["occ_bootstrap_sd"], Q["major_bootstrap"]
+        M.update(VcSdrJ=f(s["bJ"], 4), VcSdrM=f(s["bS"], 4), VcSdrR=f(s["brel"], 4), VcSdrMaj=f(s["maj"], 4),
+                 VcSdrShare=f(s["share"], 2),
+                 VcOccJ=f(o["bJ"], 4), VcOccM=f(o["bS"], 4), VcOccR=f(o["brel"], 4), VcOccMaj=f(o["maj"], 4),
+                 VcMgJ=f(mg["sd"]["bJ"], 4), VcMgM=f(mg["sd"]["bS"], 4), VcMgR=f(mg["sd"]["brel"], 4), VcMgMaj=f(mg["sd"]["maj"], 4),
+                 VcMgMajNinetyFive=ci(*mg["maj_95"]), VcMgMajNinety=ci(*mg["maj_90"]), VcMgFrac=pc(mg["frac_maj_pos"]),
+                 VcMgShareNinetyFive=f"{mg['share_95'][0]:.2f} to {mg['share_95'][1]:.2f}".replace("-", "$-$"),
+                 VcMgJNinetyFive=ci(*mg["junior_95"]), VcMgMNinetyFive=ci(*mg["midcareer_contrib_95"]),
+                 VcMgRNinetyFive=ci(*mg["relative_95"]))
+    # ---- V9-C6 bands
+    c6 = v9 / "c6_bands.json"
+    if c6.exists():
+        B6 = json.loads(c6.read_text())
+        a, b = B6["a"], B6["b"]
+        sub = b["junior_vs_subband"]
+        M.update(VsJ=f(a["slopes"]["22-25"]["beta"]), VsR=f(a["slopes"]["26-34"]["beta"]), VsO=f(a["slopes"]["55-64"]["beta"]),
+                 VsJR=f(a["contrasts"]["22-25 minus 26-34"]["estimate"]),
+                 VsJRNinetyFive=ci(a["contrasts"]["22-25 minus 26-34"]["lo95"], a["contrasts"]["22-25 minus 26-34"]["hi95"]),
+                 VsJO=f(a["contrasts"]["22-25 minus 55-64"]["estimate"]),
+                 VsJONinetyFive=ci(a["contrasts"]["22-25 minus 55-64"]["lo95"], a["contrasts"]["22-25 minus 55-64"]["hi95"]),
+                 VsRO=f(a["contrasts"]["26-34 minus 55-64"]["estimate"]),
+                 VsRONinetyFive=ci(a["contrasts"]["26-34 minus 55-64"]["lo95"], a["contrasts"]["26-34 minus 55-64"]["hi95"]),
+                 VsEqP=pval(a["wald_all_equal"]["p"]), VsZeroP=pval(a["wald_all_zero"]["p"]),
+                 VsSubLo=f(min(v["estimate"] for v in sub.values())), VsSubHi=f(max(v["estimate"] for v in sub.values())),
+                 VsSubP=pval(b["wald_subbands_equal"]["p"]))
+        dd = lambda s: s.replace("-", "--")
+        lines = [f"{dd(k)} against 35--54 & {f(v['beta'])} & se {f(v['se'], 4)} \\\\" for k, v in a["slopes"].items()]
+        lines.append("\\midrule")
+        lines += [f"{dd(k)} & {f(v['estimate'])} & {ci(v['lo95'], v['hi95'])} \\\\" for k, v in a["contrasts"].items()]
+        lines.append(f"Wald: all three slopes equal & \\multicolumn{{2}}{{l}}{{$F({a['wald_all_equal']['df1']},{a['wald_all_equal']['df2']})={a['wald_all_equal']['F']:.2f}$, $p={pval(a['wald_all_equal']['p'])}$}} \\\\")
+        lines.append("\\midrule")
+        lines += [f"22--25 against {dd(k)} & {f(v['estimate'])} & {ci(v['lo95'], v['hi95'])} \\\\" for k, v in sub.items()]
+        w = b["wald_subbands_equal"]
+        lines.append(f"Wald: four sub-band slopes equal & \\multicolumn{{2}}{{l}}{{$F({w['df1']},{w['df2']})={w['F']:.2f}$, $p={pval(w['p'])}$}} \\\\")
+        write("supp_v9_bands.tex", "\n".join(lines) + "\n")
+    # ---- V9-C7 selection gradient (+ the v8 C4 pooled shares)
+    c7 = v9 / "c7_selection_gradient.json"
+    if c7.exists():
+        S7 = json.loads(c7.read_text())
+        M.update(VpSel=f(S7["ftfy"]["beta"], 4), VpSelNinetyFive=ci(S7["ftfy"]["lo95"], S7["ftfy"]["hi95"], 4),
+                 VpSelHours=f(S7["r_hours"]["beta"], 4), VpSelYear=f(S7["r_fullyear"]["beta"], 4),
+                 VpSelEnr=f(S7["r_notenrolled"]["beta"], 4), VpSelCow=f(S7["r_cow"]["beta"], 4))
+        c4 = {(r["band"], int(r["quintile"]), r["window"]): r for r in csv.DictReader(open(xd / "c4_restrictions.csv"))}
+        names = [("r_hours", "35 or more usual hours"), ("r_fullyear", "full year"), ("r_cow", "wage and salary class"),
+                 ("r_earn", "earnings above zero"), ("r_notenrolled", "not enrolled"), ("ftfy", "all restrictions (pay sample)")]
+        lines = []
+        for k, nm in names:
+            sh = [float(c4[(b_, 0, w_)][k]) for b_ in ("22-25", "35-54") for w_ in ("2015-2019", "2023-2024")]
+            g7 = S7[k]
+            lines.append(f"{nm} & " + " & ".join(f"{x:.3f}" for x in sh) + f" & {f(g7['beta'], 4)} & {ci(g7['lo95'], g7['hi95'], 4)} \\\\")
+        write("supp_v9_sel.tex", "\n".join(lines) + "\n")
+    # ---- V9-C8 quarterly hiring
+    c8 = v9 / "c8_quarterly_es.json"
+    if c8.exists():
+        E8 = json.loads(c8.read_text())["event_study"]
+        for q, l in zip(("2022Q1", "2022Q2", "2022Q3", "2022Q4"), "ABCD"):
+            M["Vq" + l] = f(E8[q]["beta"])
+    # ---- V9-C2 simulations
+    sm = v9 / "c2_sims_summary.json"
+    if sm.exists():
+        C = json.loads(sm.read_text())["cells"]
+        lab = {"emp_fresh_null": "Employment, fresh seed, $\\beta=0$", "emp_fresh_plus": "Employment, fresh seed, $\\beta=+\\Delta$",
+               "emp_ar06_null": "\\quad AR(1) $\\rho=0.6$ within occupation", "emp_major_null": "\\quad major-group shock (sd 0.04)",
+               "emp_sparse_null": "\\quad sparse cells (a quarter of the sample)",
+               "emp_trend01_null": "\\quad pre-trend 0.1$\\Delta$ per year", "emp_trend02_null": "\\quad pre-trend 0.2$\\Delta$ per year",
+               "pay_fresh_null": "Pay, fresh seed, $\\beta=0$", "pay_fresh_plus": "Pay, fresh seed, $\\beta=+\\Delta$",
+               "pay_ar06_null": "\\quad AR(1) $\\rho=0.6$ wage shock", "hire_fresh_null_phi3": "Hiring, fresh seed, $\\beta=0$, $\\varphi=3$"}
+        mc = lambda x, iv: f"{x:.3f} [{iv[0]:.3f}, {iv[1]:.3f}]"
+        lines = []
+        for k, nm in lab.items():
+            if k not in C:
+                continue
+            c = C[k]
+            cr1 = mc(c["cr1_cover90"], c["cr1_cover90_mc95"]) if "cr1_cover90" in c else "--"
+            pt = mc(c["pretest_reject5"], c["pretest_reject5_mc95"]) if "pretest_reject5" in c else "--"
+            lines.append(f"{nm} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {mc(c['cover95_beta'], c['cover95_beta_mc95'])} & "
+                         f"{mc(c['cover90_beta'], c['cover90_beta_mc95'])} & {cr1} & {f(c['bias'], 4)} & {pt} \\\\")
+        write("supp_v9_sims.tex", "\n".join(lines) + "\n")
+        g = lambda k, m: C[k][m] if k in C else float("nan")
+        for k, nm in (("emp_fresh_null", "SimEN"), ("emp_fresh_plus", "SimEP"), ("pay_fresh_null", "SimPN"),
+                      ("pay_fresh_plus", "SimPP"), ("hire_fresh_null_phi3", "SimHN"), ("emp_ar06_null", "SimEAr"),
+                      ("emp_major_null", "SimEMg"), ("emp_sparse_null", "SimESp"), ("emp_trend01_null", "SimETa"),
+                      ("emp_trend02_null", "SimETb"), ("pay_ar06_null", "SimPAr")):
+            if k not in C:
+                continue
+            c = C[k]
+            M[nm + "Size"] = f"{c['reject5']:.3f}"
+            M[nm + "CovNF"] = f"{c['cover95_beta']:.3f}"
+            M[nm + "CovN"] = f"{c['cover90_beta']:.3f}"
+            M[nm + "CovNMc"] = f"[{c['cover90_beta_mc95'][0]:.3f}, {c['cover90_beta_mc95'][1]:.3f}]"
+            M[nm + "CovNFMc"] = f"[{c['cover95_beta_mc95'][0]:.3f}, {c['cover95_beta_mc95'][1]:.3f}]"
+            M[nm + "SizeMc"] = f"[{c['reject5_mc95'][0]:.3f}, {c['reject5_mc95'][1]:.3f}]"
+            M[nm + "R"] = str(c["R"])
+            M[nm + "Bias"] = f(c["bias"], 4)
+            if "cr1_cover90" in c:
+                M[nm + "CrCovN"] = f"{c['cr1_cover90']:.3f}"
+                M[nm + "CrSize"] = f"{c['cr1_reject5']:.3f}"
+            if "pretest_reject5" in c:
+                M[nm + "Pre"] = f"{c['pretest_reject5']:.3f}"
+                M[nm + "CovShift"] = f"{c['cover95_trend_shifted']:.3f}"
+            M[nm + "Mean"] = f(c["mean_beta"], 4)
 
 
 def popsci_inputs(d: dict) -> None:
