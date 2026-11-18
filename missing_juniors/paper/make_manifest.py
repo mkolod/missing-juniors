@@ -1,0 +1,95 @@
+"""Paper 4 reproducibility manifest (v6): every main and supplement table and figure, its script,
+its input records with full sha256, its status (frozen / corrected / post-freeze) and the command
+that regenerates it. Writes manifest_v6.json beside this file and tables/supp_manifest.tex.
+
+Usage (from this directory): python make_manifest.py
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+P4 = HERE.parent
+
+REC = {
+    "findings": "analysis/findings.yaml",
+    "meta": "analysis/findings_meta.json",
+    "audit": "analysis/audit_employment_rate.json",
+    "decomp": "analysis/decomposition_v5/decomposition_v5.json",
+    "e1": "analysis/exploratory_v6/e1.json",
+    "e2acs": "analysis/exploratory_v6/e2_acs.json",
+    "e2qwi": "analysis/exploratory_v6/e2_qwi.json",
+    "e3acs": "analysis/exploratory_v6/e3_acs.json",
+    "e3qwi": "analysis/exploratory_v6/e3_qwi.json",
+    "e4inc": "analysis/exploratory_v6/e4_increment.json",
+    "e4bal": "analysis/exploratory_v6/e4_balanced.json",
+}
+CMD = {
+    "frozen": "python -m ailabor.analysis.p4_run (tag prereg-p4-v1 + deviation 1; pinned raw view)",
+    "tables": "cd papers/p4_missing_juniors/paper && python make_tables.py",
+    "figs": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)",
+    "audit": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json",
+    "decomp": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/decomposition_v5.py OUTDIR",
+    "decompfig": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R",
+    "expl": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}",
+    "timing": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R",
+    "popsci": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R",
+}
+ITEMS = [
+    ("Main Table 1 (analysis status)", "paper.tex", "hand-written", ["findings"], "documentation", "tables"),
+    ("Main Table 2 (preregistered estimates)", "tables/hypotheses.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Main Table 3 (decomposition across weights)", "tables/macros.tex", "decomposition_v5.py, exploratory_v6.py e1", ["decomp", "e1"], "post-freeze, exploratory", "expl"),
+    ("Main Table 4 (robustness)", "tables/robustness.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Main Table 5 (pay-sample selection)", "tables/main_ftfy.tex", "exploratory_v6.py e2acs", ["e2acs"], "post-freeze, exploratory", "expl"),
+    ("Main Table 6 (hiring baseline panel)", "tables/macros.tex", "make_tables.py; exploratory_v6.py e3qwi, e4inc, e4bal", ["findings", "e3qwi", "e4inc", "e4bal"], "frozen + post-freeze", "expl"),
+    ("Main Table 7 (hiring vs published)", "paper.tex", "hand-written from macros", ["findings"], "frozen", "tables"),
+    ("Main Table 8 (prior work)", "paper.tex", "hand-written from macros", ["findings", "decomp"], "frozen + post-freeze", "tables"),
+    ("Main Figure 1 (growth by quintile)", "../figures/p4_levels_quintiles.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Main Figure 2 (employment and pay event studies)", "../figures/p4_es_h2_h3.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Main Figure 3 (timing, yearly)", "../figures/p4_timing.pdf", "make_timing_figure.R", ["e3acs", "e3qwi"], "post-freeze, exploratory", "timing"),
+    ("Main Figure 4 (decomposition)", "../figures/p4_decomposition.pdf", "make_decomposition_figure.R", ["decomp"], "post-freeze", "decompfig"),
+    ("Main Figure 5 (hiring event study)", "../figures/p4_es_h1.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Post-2022 increments (text, Table 6)", "tables/macros.tex", "exploratory_v6.py e4inc", ["e4inc"], "post-freeze, exploratory", "expl"),
+    ("Employment rate 22-25 (text, deviation 2)", "tables/macros.tex", "audit_employment_rate.py", ["audit", "findings"], "corrected", "audit"),
+    ("Supp. sample flow, QWI drop reasons, ACS coverage", "tables/supp_qwi_flow.tex; tables/supp_acs_cov.tex", "exploratory_v6.py e2qwi, e4acscov", ["findings", "e2qwi", "e2acs"], "frozen counts + post-freeze classification", "expl"),
+    ("Supp. selection rates (FTFY)", "tables/supp_ftfy.tex", "exploratory_v6.py e2acs", ["e2acs"], "post-freeze, exploratory", "expl"),
+    ("Supp. decomposition and reconciliation", "tables/supp_decomp_levels*.tex", "decomposition_v5.py, exploratory_v6.py e1", ["decomp", "e1"], "post-freeze", "expl"),
+    ("Supp. exposure measures", "tables/measures.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Supp. hiring robustness and event study", "tables/supp_h1_*.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Supp. software group", "tables/supp_s1.tex; ../figures/p4_s1_placebo.pdf", "make_tables.py; make_figures.R", ["findings"], "frozen", "tables"),
+    ("Supp. groups, sexes, regions, firms", "tables/supp_s5.tex; tables/supp_s4.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Supp. benchmark-equivalent quantities (archival)", "tables/macros.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Supp. next-stage calculation (archival)", "tables/supp_m1.tex", "make_tables.py", ["findings"], "frozen", "tables"),
+    ("Supp. robustness figures", "../figures/p4_estimates.pdf; ../figures/p4_robustness_h2.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Supp. employment-rate audit table", "supplement.tex", "audit_employment_rate.py", ["audit"], "corrected", "audit"),
+    ("Popsci Figure 1 (levels index)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
+    ("Popsci Figure 2 (age contrasts, percent)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
+    ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc"], "frozen + post-freeze", "tables"),
+]
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main() -> None:
+    hashes = {k: sha(P4 / v) for k, v in REC.items()}
+    items = [{"item": i, "output": o, "script": s, "inputs": {k: {"file": REC[k], "sha256": hashes[k]} for k in ins},
+              "status": st, "command": CMD[c]} for i, o, s, ins, st, c in ITEMS]
+    json.dump({"records": {k: {"file": REC[k], "sha256": hashes[k]} for k in REC}, "items": items,
+               "environment": "uv.lock and renv.lock at the repository root; R 4.6; Python 3.12",
+               "data_view": "data/raw pinned to the real run (cut-off 2026-11-09T16:17:56Z) by pin_raw_view.py"},
+              open(HERE / "manifest_v6.json", "w"), indent=1)
+    rows = [f"{i} & {st} & {s.replace('_', chr(92) + '_')} \\\\" for i, o, s, ins, st, c in ITEMS]
+    hrows = [f"\\texttt{{{REC[k].replace('_', chr(92) + '_')}}} & \\texttt{{\\scriptsize {hashes[k]}}} \\\\" for k in REC]
+    (HERE / "tables" / "supp_manifest.tex").write_text(
+        "% Written by make_manifest.py; do not edit.\n" + "\n".join(rows) + "\n")
+    (HERE / "tables" / "supp_hashes.tex").write_text(
+        "% Written by make_manifest.py; do not edit.\n" + "\n".join(hrows) + "\n")
+    print(f"wrote manifest_v6.json ({len(items)} items)")
+
+
+if __name__ == "__main__":
+    main()

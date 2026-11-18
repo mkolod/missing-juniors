@@ -43,12 +43,16 @@ def pval(p: float) -> str:
     if p < 1e-3:
         e = int(math.floor(math.log10(p))) if p > 0 else -16
         m = p / 10**e if p > 0 else 0
-        return f"\\ensuremath{{{m:.1f}\\times10^{{{e}}}}}" if p > 0 else "\\ensuremath{{<10^{{-15}}}}"
+        return f"\\ensuremath{{{m:.1f}\\times10^{{{e}}}}}" if p > 0 else "\\ensuremath{<10^{-15}}"
     return f"{p:.3f}"
 
 
 def ci(lo: float, hi: float, d: int = 3) -> str:
-    return f"[{f(lo, d)}, {f(hi, d)}]"
+    # an endpoint that rounds to zero is shown with one more significant digit, so whether the
+    # interval includes zero is visible (v5 review: median-pay endpoint)
+    fl = f(lo, d + 1) if lo != 0 and abs(lo) < 0.5 * 10 ** -d else f(lo, d)
+    fh = f(hi, d + 1) if hi != 0 and abs(hi) < 0.5 * 10 ** -d else f(hi, d)
+    return f"[{fl}, {fh}]"
 
 
 def pct(b: float) -> str:
@@ -193,6 +197,146 @@ def main() -> None:
              RateTwoHat=f(r2["r9_rate_descriptive"]["rho_hat"]["beta"]),
              RateTwoTilde=f(r2["r9_rate_descriptive"]["rho_tilde_split"]["beta"]))
 
+    # post-freeze audit (2026-11-11, logged deviation 2): the 22-25 employment rate with the
+    # preregistered denominator (all non-group-quarters persons 22-25), beside the frozen value
+    aud = HERE.parent / "analysis" / "audit_employment_rate.json"
+    if aud.exists():
+        import json
+        A = json.loads(aud.read_text())
+        for y, nm in (("2019", "Nineteen"), ("2023", "TwentyThree"), ("2024", "TwentyFour"), ("2010", "Ten")):
+            M["ErCorr" + nm] = f"{100*A[y]['corrected_all_nongq']:.1f}"
+            M["ErOccShare" + nm] = f"{100*A[y]['share_nongq_with_occ_code']:.1f}"
+    # post-freeze descriptive decomposition (docs/decisions.md 2026-11-12, specified before running)
+    dec = HERE.parent / "analysis" / "decomposition_v5" / "decomposition_v5.json"
+    if dec.exists():
+        import json
+        D = json.loads(dec.read_text())
+        M.update(DecJ=f(D["junior_component"], 3, True), DecJNinety=ci(*D["junior_component_90"]),
+                 DecM=f(D["midcareer_component"], 3, True), DecMNinety=ci(*D["midcareer_component_90"]),
+                 DecR=f(D["b_relative"], 3, True), DecRNinety=ci(*D["b_relative_90"]),
+                 DecShare=f"{D['midcareer_share']:.2f}",
+                 DecShareNinety=f"{D['midcareer_share_90'][0]:.2f} to {D['midcareer_share_90'][1]:.2f}",
+                 DecCorr=f"{D['corr_bJ_bS']:.2f}", DecN=str(D["n_occupations_used"]),
+                 DecExcl=str(D["n_excluded_zero_count"]))
+        import csv
+        rows = list(csv.DictReader(open(dec.parent / "decomposition_levels.csv")))
+        piv: dict = {}
+        for r in rows:
+            piv.setdefault((r["band"], int(r["quintile"])), {})[int(r["year"])] = float(r["index"])
+        yrs = [2015, 2016, 2017, 2018, 2019, 2023, 2024]
+        write("supp_decomp_levels.tex", "\n".join(
+            f"{b} & Q{q} & " + " & ".join(f"{v[y]:.1f}" for y in yrs) + " \\\\"
+            for (b, q), v in sorted(piv.items())) + "\n")
+    # v6 post-freeze exploratory analyses (docs/decisions.md 2026-11-12, specified before running)
+    xd = HERE.parent / "analysis" / "exploratory_v6"
+    if (xd / "e1.json").exists():
+        import json
+        E1 = json.loads((xd / "e1.json").read_text())
+        M.update(RecAll=f(E1["ppml_all"]["beta"], 4), RecAllSE=f(E1["ppml_all"]["se"], 4),
+                 RecSub=f(E1["ppml_455"]["beta"], 4), RecSubN=f"{E1['ppml_455']['n_obs']:,}",
+                 ExclShare=f"{100*E1['excluded']['base_employment_share']:.2f}",
+                 ExclMed=f(E1["excluded"]["exposure_quantiles"][2], 2),
+                 InclMed=f(E1["included_exposure_quantiles"][2], 2) if "included_exposure_quantiles" in E1 else
+                 f(E1["excluded"]["included_exposure_quantiles"][2], 2),
+                 DecJNinetyFive=ci(*E1["junior_95"]), DecMNinetyFive=ci(*E1["midcareer_95"]),
+                 DecRNinetyFive=ci(*E1["relative_95"]),
+                 DecShareNinetyFive=f"{E1['ratio']['share_pct95'][0]:.2f} to {E1['ratio']['share_pct95'][1]:.2f}",
+                 DecShareMed=f"{E1['ratio']['share_median']:.2f}",
+                 FracCross=f"{100*E1['ratio']['frac_brel_ge0']:.1f}",
+                 FracNear=f"{100*E1['ratio']['frac_abs_brel_lt_0.01']:.1f}",
+                 LooRelLo=f(E1["loo_relative_range"][0]), LooRelHi=f(E1["loo_relative_range"][1]),
+                 LooMidLo=f(E1["loo_midcareer_range"][0]), LooMidHi=f(E1["loo_midcareer_range"][1]),
+                 LooJunLo=f(E1["loo_junior_range"][0], 4, True), LooJunHi=f(E1["loo_junior_range"][1], 3, True),
+                 TopJ=f(E1["components_drop_top5"]["junior"], 3, True), TopM=f(E1["components_drop_top5"]["midcareer"]),
+                 TopR=f(E1["components_drop_top5"]["relative"]))
+        for key, nm in (("components_junior_weights", "Jw"), ("components_midcareer_weights", "Mw"),
+                        ("components_equal_weights", "Ew")):
+            cc = E1[key]
+            M["Dec" + nm + "J"] = f(cc["junior"], 3, True)
+            M["Dec" + nm + "M"] = f(cc["midcareer"], 3, True)
+            M["Dec" + nm + "R"] = f(cc["relative"], 3, True)
+            M["Dec" + nm + "Share"] = f"{cc['midcareer'] / cc['relative']:.2f}"
+        Q = json.loads((xd / "e2_qwi.json").read_text())
+        M.update(QAllZero=f"{Q['dropped_allzero_fe_group']:,}", QSep=f"{Q['dropped_other_separation']:,}",
+                 QSepHiresPct=f"{100*Q['hires_in_separation_drops']/Q['hires_total_nonmissing']:.1f}",
+                 QAkUsed=f"{Q['state_ak']['used']:,}", QMiUsed=f"{Q['state_mi']['used']:,}")
+        A2 = json.loads((xd / "e2_acs.json").read_text())
+        M.update(AZeroRet=str(A2["zero_retained"]))
+        E3a = json.loads((xd / "e3_acs.json").read_text())
+        E3q = json.loads((xd / "e3_qwi.json").read_text())
+        for yy in ("2021", "2022", "2023", "2024"):
+            M["TacsY" + {"2021": "a", "2022": "b", "2023": "c", "2024": "d"}[yy]] = f(E3a["event_study_ref2019"][f"es_{yy}"]["beta"])
+        for yy, l in (("2015", "a"), ("2018", "b"), ("2020", "c"), ("2022", "d"), ("2023", "e"), ("2025", "f")):
+            M["TqwiY" + l] = f(E3q["event_study_ref2019"][f"es_{yy}"]["beta"])
+        b19a, b19q = E3a["baseline2019_pooled"], E3q["baseline2019_pooled"]
+        M.update(BaseAcs=f(b19a["beta"]), BaseAcsNinety=ci(b19a["lo90"], b19a["hi90"]),
+                 BaseQwi=f(b19q["beta"]), BaseQwiNinety=ci(b19q["lo90"], b19q["hi90"]))
+        import csv
+        ft = list(csv.DictReader(open(xd / "e2_ftfy.csv")))
+        jr = [float(r["weighted"]) for r in ft if r["band"] == "22-25"]
+        mr = [float(r["weighted"]) for r in ft if r["band"] == "35-54"]
+        M.update(FtJlo=f"{100*min(jr):.0f}", FtJhi=f"{100*max(jr):.0f}",
+                 FtMlo=f"{100*min(mr):.0f}", FtMhi=f"{100*max(mr):.0f}")
+        rows = []
+        for r in ft:
+            rows.append(r)
+        piv: dict = {}
+        for r in ft:
+            piv.setdefault((r["band"], int(r["quintile"])), {})[int(r["year"])] = (float(r["weighted"]), float(r["unweighted"]))
+        write("supp_ftfy.tex", "\n".join(
+            f"{b} & Q{q} & " + " & ".join(f"{v[y][0]:.3f} ({v[y][1]:.3f})" for y in (2015, 2017, 2019, 2023, 2024)) + " \\\\"
+            for (b, q), v in sorted(piv.items())) + "\n")
+        fl = list(csv.DictReader(open(xd / "e2_qwi_flow.csv")))
+        agg: dict = {}
+        for r in fl:
+            k = (r["band"], int(r["quintile"]), r["period"])
+            agg.setdefault(k, {})[r["status"]] = (int(r["cells"]), float(r["hires"]))
+        lines = []
+        for (b, q, per), v in sorted(agg.items()):
+            tot = sum(c for c, _ in v.values())
+            hn = sum(h for st, (c, h) in v.items() if st != "missing")
+            used = v.get("used", (0, 0.0))
+            lines.append(f"{b} & Q{q} & {per} & {tot:,} & {v.get('missing', (0, 0))[0]:,} & "
+                         f"{v.get('all-zero FE group', (0, 0))[0]:,} & {v.get('separation or other', (0, 0))[0]:,} & "
+                         f"{used[0]:,} & {100*used[1]/hn:.1f} \\\\")
+        write("supp_qwi_flow.tex", "\n".join(lines) + "\n")
+        lv = list(csv.DictReader(open(xd / "e1_levels.csv")))
+        write("supp_decomp_levels455.tex", "\n".join(
+            f"{r['band'].replace('J','juniors 22--25').replace('S','mid-career 35--54')} & Q{r['quintile']} & "
+            + " & ".join(f"{float(r[str(y)]):.1f}" for y in (2015, 2016, 2017, 2018, 2019, 2023, 2024)) + " \\\\"
+            for r in lv if r["sample"] == "455") + "\n")
+    if (xd / "e4_increment.json").exists():
+        import json
+        I4 = json.loads((xd / "e4_increment.json").read_text())
+        B4 = json.loads((xd / "e4_balanced.json").read_text())
+        for key, nm in (("mean2324_minus_2022", "IncAcs"), ("2023_minus_2022", "IncAcsA"), ("2024_minus_2022", "IncAcsB")):
+            r = I4["acs"][key]
+            M[nm] = f(r["estimate"]); M[nm + "NinetyFive"] = ci(r["lo95"], r["hi95"]); M[nm + "P"] = pval(r["p"])
+        for key, nm in (("mean232425_minus_2022", "IncQwi"), ("2025_minus_2022", "IncQwiC")):
+            r = I4["qwi"][key]
+            M[nm] = f(r["estimate"]); M[nm + "NinetyFive"] = ci(r["lo95"], r["hi95"]); M[nm + "P"] = pval(r["p"])
+        bs = B4["balanced_support"]
+        M.update(BalB=f(bs["beta"], 4, True), BalNinety=ci(bs["lo90"], bs["hi90"]), BalNinetyFive=ci(bs["lo95"], bs["hi95"]),
+                 BalPairs=f"{bs['n_state_unit_pairs']:,}", BalPairsTot=f"{B4['n_state_unit_pairs_total']:,}",
+                 BalN=f"{bs['n_obs']:,}")
+        e3q = json.loads((xd / "e3_qwi.json").read_text())["baseline2019_pooled"]
+        M["BaseQwiNinetyFive"] = ci(e3q["lo95"], e3q["hi95"])
+        ft = list(csv.DictReader(open(xd / "e2_ftfy.csv")))
+        sel = {(r["band"], int(r["quintile"]), int(r["year"])): float(r["weighted"]) for r in ft}
+        pre_ = lambda b, q: sum(sel[(b, q, y)] for y in (2015, 2016, 2017, 2018, 2019)) / 5
+        post_ = lambda b, q: sum(sel[(b, q, y)] for y in (2023, 2024)) / 2
+        write("main_ftfy.tex", "\n".join(
+            f"{b} & Q{q} & {100*pre_(b, q):.1f} & {100*post_(b, q):.1f} & "
+            + f"{100*(post_(b, q) - pre_(b, q)):+.1f}".replace("-", "$-$") + " \\\\"
+            for b in ("22-25", "35-54") for q in (1, 2, 3, 4, 5)) + "\n")
+    aud = HERE.parent / "analysis" / "audit_employment_rate.json"
+    if aud.exists():
+        import json
+        A_ = json.loads(aud.read_text())
+        M.update(ErCivNineteen=f"{100*A_['2019']['civilian_nongq']:.1f}", ErCivTwentyFour=f"{100*A_['2024']['civilian_nongq']:.1f}")
+    M["HoneDropped"] = f"{h1['n_cells'] - h1['n_missing'] - h1['main']['n_obs']:,}"
+    M["HoneNonMissing"] = f"{h1['n_cells'] - h1['n_missing']:,}"
+    M["HtwoDropped"] = f"{h2['n_cells'] - h2['main']['n_obs']:,}"
     write("macros.tex", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
 
     # ---- Table: the preregistered hypotheses --------------------------------------------------------
@@ -202,7 +346,7 @@ def main() -> None:
                     f"{pval(p)} & {adj} & {delta} & {pos} & {lab} \\\\")
     rows.append(r"\multicolumn{10}{@{}l}{\emph{Confirmatory family (Holm over two)}}\\")
     hrow("Junior employment, ACS (H2)", H2r["beta"], H2r, H2r["p"], pval(fam["H2"]["p_holm"]), "0.045", "excludes 0; crosses $-\\Delta$", "detected")
-    hrow("Junior--senior pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
+    hrow("Junior--mid-career pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
     rows.append(r"\addlinespace\multicolumn{10}{@{}l}{\emph{Secondary family (Benjamini--Hochberg at 10\%)}}\\")
     hrow("Junior new hires, QWI (H1)", H1r["beta"], H1r, H1r["p"], pval(fam["H1"]["q_bh"]), "0.045", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
     hrow("Software group, ACS employment (S1)", s1e["beta"], s1e, s1e["p"], pval(fam["S1_acs_employment"]["q_bh"]), "0.10", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
@@ -214,7 +358,7 @@ def main() -> None:
         ("Main estimate", h2["main"], H3m),
         ("Juniors 22--29", r2["r4_wide_junior_22_29"], r3["r4_wide_junior_22_29"]),
         ("Next rung 26--34 in place of 22--25", r2["r4_rung_26_34"], r3["r4_rung_26_34"]),
-        ("Seniors 35--44 only", r2["r5a_seniors_35_44"], r3["r5a_seniors_35_44"]),
+        ("Mid-career 35--44 only", r2["r5a_seniors_35_44"], r3["r5a_seniors_35_44"]),
         ("All non-juniors 26--54", r2["r5b_nonjuniors_26_54"], r3["r5b_nonjuniors_26_54"]),
         ("Potential experience $\\le 3$ in place of age", r2["r6_potential_experience"], r3["r6_potential_experience"]),
         ("Pre window from 2012", r2["r7a_pre_from_2012"], r3["r7a_pre_from_2012"]),
@@ -227,7 +371,7 @@ def main() -> None:
         ("Median gap (RIF)", None, h3["r13a_median_rif"]),
         ("Hourly wage", None, r3["r13b_hourly"]),
         ("\\addlinespace Placebo date (2015--17 vs 2010--13)", r2["placebo_date"], r3["placebo_date"]),
-        ("\\textbf{Placebo age (55--64 vs 35--54)}", pa2, pa3),
+        ("\\textbf{Older-age contrast (55--64 vs 35--54)}", pa2, pa3),
     ]
     def cell(r):
         if r is None:
@@ -264,16 +408,16 @@ def main() -> None:
     # ---- Supplement: H1 robustness -----------------------------------------------------------------
     labs = [("r1_hira", "All hires (HirA) in place of new hires"), ("r2_balanced", "Balanced panel (never-suppressed series)"),
             ("r3_national", "National sums of state cells"), ("r4_rung_25_34", "Next rung 25--34 in place of 22--24"),
-            ("r5a_seniors_35_44", "Seniors 35--44 only"), ("r5b_nonjuniors_25_54", "All non-juniors 25--54"),
+            ("r5a_seniors_35_44", "Mid-career 35--44 only"), ("r5b_nonjuniors_25_54", "All non-juniors 25--54"),
             ("r7a_pre_from_2012", "Pre window from 2012"), ("r7b_pre_with_2022q1_q3", "Pre window with 2022Q1--Q3"),
             ("r8_post_from_2023q3", "Post window from 2023Q3"), ("r10_telework", "$+$ teleworkability $\\times$ Post $\\times$ junior"),
             ("r11_acs_staffing", "Industry exposure from ACS 2019 staffing"), ("r17_hirns", "Stable new hires (HirNS)"),
-            ("placebo_date", "Placebo date (2015--17 vs 2010--14)"), ("placebo_age_55_64", "Placebo age (55--64 vs 35--54)")]
+            ("placebo_date", "Placebo date (2015--17 vs 2010--14)"), ("placebo_age_55_64", "Older-age contrast (55--64 vs 35--54)")]
     rows = [f"Main estimate (test of record) & {f(H1r['beta'], 3, True)} & & {ci(H1r['lo90'], H1r['hi90'])} & {ci(H1r['lo95'], H1r['hi95'])} & {pval(H1r['p'])} \\\\"]
     for k, nm in labs:
         x = r1[k]
         rows.append(f"{nm} & {f(x['beta'], 3, True)} & {f(x['se'], 3)} & {ci(x['lo90'], x['hi90'])} & {ci(x['lo95'], x['hi95'])} & {pval(x['p'])} \\\\")
-    for k, nm in (("hire_rate", "Wu split: hire rate (HirN / EmpS)"), ("employment_base", "Wu split: employment base (EmpS)")):
+    for k, nm in (("hire_rate", "Hire rate: new hires with log EmpS offset (separate fit)"), ("employment_base", "Employment base: EmpS (separate fit)")):
         x = r1["r18_wu_split"][k]
         rows.append(f"{nm} & {f(x['beta'], 3, True)} & {f(x['se'], 3)} & {ci(x['lo90'], x['hi90'])} & {ci(x['lo95'], x['hi95'])} & {pval(x['p'])} \\\\")
     for k, nm in (("rho_hat", "Rate control, $\\hat\\rho$ (descriptive)"), ("rho_tilde_split", "Rate control, $\\tilde\\rho$ (descriptive)")):
@@ -311,7 +455,9 @@ def main() -> None:
     # S4
     s4q, s4a, q4 = d["s4_qwi"], d["s4_acs"], d["secondary_bh"]["s4"]
     rows = []
-    for k, nm in [("firmage_%d" % i, "QWI firm age %d" % i) for i in range(1, 6)] + [("firmsize_%d" % i, "QWI firm size %d" % i) for i in range(1, 6)] + \
+    fa = ["0--1 years", "2--3 years", "4--5 years", "6--10 years", "11+ years"]   # LEHD label_firmage
+    fs = ["0--19 employees", "20--49", "50--249", "250--499", "500+"]           # LEHD label_firmsize
+    for k, nm in [("firmage_%d" % i, "QWI firm age " + fa[i - 1]) for i in range(1, 6)] + [("firmsize_%d" % i, "QWI firm size " + fs[i - 1]) for i in range(1, 6)] + \
             [("sex_1", "QWI men"), ("sex_2", "QWI women"), ("region_northeast", "QWI Northeast"), ("region_midwest", "QWI Midwest"),
              ("region_south", "QWI South"), ("region_west", "QWI West")]:
         x = s4q[k]
@@ -342,7 +488,7 @@ def main() -> None:
         f"QWI, CR1 (not of record) & {f(h1['s1_qwi_cr']['beta'], 3, True)} & {ci(h1['s1_qwi_cr']['lo90'], h1['s1_qwi_cr']['hi90'])} & {pval(h1['s1_qwi_cr']['p'])} \\\\",
         f"ACS employment, CR1 (not of record) & {f(h2['s1_acs_employment_cr']['beta'], 3, True)} & {ci(h2['s1_acs_employment_cr']['lo90'], h2['s1_acs_employment_cr']['hi90'])} & {pval(h2['s1_acs_employment_cr']['p'])} \\\\",
         f"NAICS 518, CR1 & {f(h1['s1_qwi_related_518_cr']['beta'], 3, True)} & {ci(h1['s1_qwi_related_518_cr']['lo90'], h1['s1_qwi_related_518_cr']['hi90'])} & {pval(h1['s1_qwi_related_518_cr']['p'])} \\\\",
-        f"Computer and information research scientists, CR1 & {f(h2['s1_acs_comp_research_15_1221_cr']['beta'], 3, True)} & {ci(h2['s1_acs_comp_research_15_1221_cr']['lo90'], h2['s1_acs_comp_research_15_1221_cr']['hi90'])} & (as stored: 0) \\\\",
+        f"Computer and information research scientists, CR1 & {f(h2['s1_acs_comp_research_15_1221_cr']['beta'], 3, True)} & {ci(h2['s1_acs_comp_research_15_1221_cr']['lo90'], h2['s1_acs_comp_research_15_1221_cr']['hi90'])} & {pval(h2['s1_acs_comp_research_15_1221_cr']['p'])} (stored as 0, numerical underflow) \\\\",
         f"Data scientists (mixed cell), CR1 & {f(h2['s1_acs_data_scientists_mixed_15_2051_cr']['beta'], 3, True)} & {ci(h2['s1_acs_data_scientists_mixed_15_2051_cr']['lo90'], h2['s1_acs_data_scientists_mixed_15_2051_cr']['hi90'])} & {pval(h2['s1_acs_data_scientists_mixed_15_2051_cr']['p'])} \\\\",
     ]
     write("supp_s1.tex", "\n".join(rows) + "\n")
@@ -364,12 +510,25 @@ def popsci_inputs(d: dict) -> None:
     rows = []
     h2r = d["h2"]["record"]
     r2 = d["h2_robustness"]
-    for band, r, src in (("22–25 (juniors)", h2r, "test of record"), ("26–34", r2["r4_rung_26_34"], "CR1"),
+    for band, r, src in (("22–25", h2r, "test of record"), ("26–34", r2["r4_rung_26_34"], "CR1"),
                          ("55–64", r2["placebo_age_55_64"], "CR1")):
         rows.append(dict(band=band, estimate=P(r["beta"]), **{"lower_0.9": P(r["lo90"]), "upper_0.9": P(r["hi90"]),
                     "lower_0.95": P(r["lo95"]), "upper_0.95": P(r["hi95"])}, interval=src))
     with open(out / "popsci_ages.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    # v6: the levels chart is absolute (index 2015-19 = 100, mean of 2023 and 2024, all occupations),
+    # from the post-freeze decomposition output (docs/decisions.md 2026-11-12)
+    lvf = HERE.parent / "analysis" / "decomposition_v5" / "decomposition_levels.csv"
+    if lvf.exists():
+        L = list(csv.DictReader(open(lvf)))
+        agg: dict = {}
+        for r in L:
+            if int(r["year"]) in (2023, 2024):
+                agg.setdefault((r["band"], int(r["quintile"])), []).append(float(r["index"]))
+        with open(out / "popsci_levels_index.csv", "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["band", "quintile", "index"])
+            for (band, q), v in sorted(agg.items()):
+                w.writerow([band, q, sum(v) / len(v)])
     rows = []
     s6 = d["s6"]["acs_employment"]
     for series in ("junior", "senior"):

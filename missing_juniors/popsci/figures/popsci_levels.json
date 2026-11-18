@@ -4,21 +4,16 @@
   "reasons": [],
   "marks_per_layer": {
     "layer1": 1,
-    "layer2": 1,
-    "layer3": 4,
-    "layer4": 4,
-    "layer5": 4,
-    "layer6": 4,
-    "layer7": 4,
-    "layer8": 4,
-    "layer9": 2
+    "layer2": 5,
+    "layer3": 5,
+    "layer4": 2
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 23236,
-  "vector_render_s": 0.056,
-  "final_pdf_bytes": 23236,
-  "final_render_s": 0.056,
+  "vector_pdf_bytes": 22399,
+  "vector_render_s": 0.066,
+  "final_pdf_bytes": 22399,
+  "final_render_s": 0.066,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -39,17 +34,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "popsci_levels-dark.png": {
-      "colors": 256,
-      "bytes_before": 91230,
-      "bytes_after": 39892
-    },
-    "popsci_levels-light.png": {
-      "colors": 256,
-      "bytes_before": 88187,
-      "bytes_after": 39136
-    }
   }
 }

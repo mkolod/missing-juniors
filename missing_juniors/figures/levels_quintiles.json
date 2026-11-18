@@ -14,34 +14,28 @@
     "layer9": 4,
     "layer10": 4,
     "layer11": 4,
-    "layer12": 4,
-    "layer13": 4,
-    "layer14": 4,
-    "layer15": 3,
-    "layer16": 3,
-    "layer17": 1,
-    "layer18": 1,
+    "layer12": 3,
+    "layer13": 3,
+    "layer14": 1,
+    "layer15": 1,
+    "layer16": 4,
+    "layer17": 4,
+    "layer18": 4,
     "layer19": 4,
     "layer20": 4,
     "layer21": 4,
     "layer22": 4,
     "layer23": 4,
     "layer24": 4,
-    "layer25": 4,
-    "layer26": 4,
-    "layer27": 4,
-    "layer28": 4,
-    "layer29": 4,
-    "layer30": 4,
-    "layer31": 3,
-    "layer32": 3
+    "layer25": 3,
+    "layer26": 3
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 25904,
-  "vector_render_s": 0.079,
-  "final_pdf_bytes": 25904,
-  "final_render_s": 0.079,
+  "vector_pdf_bytes": 30310,
+  "vector_render_s": 0.092,
+  "final_pdf_bytes": 30310,
+  "final_render_s": 0.092,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -66,13 +60,13 @@
   "png_quantized": {
     "p4_levels_quintiles-dark.png": {
       "colors": 256,
-      "bytes_before": 128890,
-      "bytes_after": 56994
+      "bytes_before": 134419,
+      "bytes_after": 59339
     },
     "p4_levels_quintiles-light.png": {
       "colors": 256,
-      "bytes_before": 125006,
-      "bytes_after": 56473
+      "bytes_before": 129941,
+      "bytes_after": 58220
     }
   }
 }

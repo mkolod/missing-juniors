@@ -1,14 +1,71 @@
 % Written by make_tables.py from ../analysis/findings.yaml; do not edit.
+\newcommand{\AZeroRet}{8}
+\newcommand{\BalB}{$+$0.0079}
+\newcommand{\BalN}{597,549}
+\newcommand{\BalNinety}{[$-$0.050, 0.065]}
+\newcommand{\BalPairs}{12,089}
+\newcommand{\BalPairsTot}{12,642}
+\newcommand{\BaseAcs}{$-$0.043}
+\newcommand{\BaseAcsNinety}{[$-$0.057, $-$0.029]}
+\newcommand{\BaseQwi}{$-$0.028}
+\newcommand{\BaseQwiNinety}{[$-$0.068, 0.011]}
+\newcommand{\BaseQwiNinetyFive}{[$-$0.075, 0.019]}
 \newcommand{\Bill}{6.11}
 \newcommand{\BillNinety}{2.32 to 9.23}
 \newcommand{\BillNinetyFive}{1.77 to 9.87}
+\newcommand{\DecCorr}{0.83}
+\newcommand{\DecEwJ}{$+$0.033}
+\newcommand{\DecEwM}{$-$0.070}
+\newcommand{\DecEwR}{$-$0.037}
+\newcommand{\DecEwShare}{1.91}
+\newcommand{\DecExcl}{20}
+\newcommand{\DecJ}{$+$0.009}
+\newcommand{\DecJNinety}{[$-$0.021, 0.044]}
+\newcommand{\DecJNinetyFive}{[$-$0.026, 0.053]}
+\newcommand{\DecJwJ}{$-$0.007}
+\newcommand{\DecJwM}{$-$0.032}
+\newcommand{\DecJwR}{$-$0.039}
+\newcommand{\DecJwShare}{0.83}
+\newcommand{\DecM}{$-$0.045}
+\newcommand{\DecMNinety}{[$-$0.073, $-$0.020]}
+\newcommand{\DecMNinetyFive}{[$-$0.080, $-$0.015]}
+\newcommand{\DecMwJ}{$+$0.012}
+\newcommand{\DecMwM}{$-$0.047}
+\newcommand{\DecMwR}{$-$0.036}
+\newcommand{\DecMwShare}{1.32}
+\newcommand{\DecN}{455}
+\newcommand{\DecR}{$-$0.036}
+\newcommand{\DecRNinety}{[$-$0.053, $-$0.018]}
+\newcommand{\DecRNinetyFive}{[$-$0.057, $-$0.015]}
+\newcommand{\DecShare}{1.27}
+\newcommand{\DecShareMed}{1.28}
+\newcommand{\DecShareNinety}{0.53 to 3.07}
+\newcommand{\DecShareNinetyFive}{0.40 to 3.81}
 \newcommand{\Earn}{30,223}
 \newcommand{\EmpBase}{$-$0.035}
 \newcommand{\EmpBaseNinety}{[$-$0.112, 0.042]}
+\newcommand{\ErCivNineteen}{76.5}
+\newcommand{\ErCivTwentyFour}{76.7}
+\newcommand{\ErCorrNineteen}{76.8}
+\newcommand{\ErCorrTen}{68.9}
+\newcommand{\ErCorrTwentyFour}{77.0}
+\newcommand{\ErCorrTwentyThree}{77.5}
+\newcommand{\ErOccShareNineteen}{91.4}
+\newcommand{\ErOccShareTen}{91.5}
+\newcommand{\ErOccShareTwentyFour}{92.1}
+\newcommand{\ErOccShareTwentyThree}{92.3}
 \newcommand{\ErTwentyNineteen}{84.0}
 \newcommand{\ErTwentyTen}{75.3}
 \newcommand{\ErTwentyTwentyFour}{83.6}
 \newcommand{\ErTwentyTwentyThree}{84.0}
+\newcommand{\ExclMed}{$-$0.94}
+\newcommand{\ExclShare}{0.18}
+\newcommand{\FracCross}{0.0}
+\newcommand{\FracNear}{0.6}
+\newcommand{\FtJhi}{57}
+\newcommand{\FtJlo}{41}
+\newcommand{\FtMhi}{79}
+\newcommand{\FtMlo}{62}
 \newcommand{\GptOne}{$+$0.031}
 \newcommand{\GptOneNinety}{[$-$0.021, 0.084]}
 \newcommand{\GptTwo}{$-$0.023}
@@ -21,12 +78,14 @@
 \newcommand{\HoneB}{$+$0.008}
 \newcommand{\HoneCRse}{0.035}
 \newcommand{\HoneCells}{842,112}
+\newcommand{\HoneDropped}{94,225}
 \newcommand{\HoneEffSE}{0.0336}
 \newcommand{\HoneMDE}{0.094}
 \newcommand{\HoneMDEdelta}{2.1}
 \newcommand{\HoneMissing}{140,158}
 \newcommand{\HoneNinety}{[$-$0.055, 0.059]}
 \newcommand{\HoneNinetyFive}{[$-$0.064, 0.068]}
+\newcommand{\HoneNonMissing}{701,954}
 \newcommand{\HoneP}{0.870}
 \newcommand{\HonePct}{0.8}
 \newcommand{\HonePctNinety}{$-$5.4 to 6.1}
@@ -72,6 +131,7 @@
 \newcommand{\HtwoCRp}{0.003}
 \newcommand{\HtwoCRse}{0.0128}
 \newcommand{\HtwoCells}{6,650}
+\newcommand{\HtwoDropped}{165}
 \newcommand{\HtwoESa}{$-$0.032}
 \newcommand{\HtwoESb}{$-$0.055}
 \newcommand{\HtwoEffSE}{0.0130}
@@ -94,12 +154,34 @@
 \newcommand{\HtwoSDR}{0.0035}
 \newcommand{\HtwoUsed}{6,485}
 \newcommand{\HtwoZero}{173}
+\newcommand{\IncAcs}{$-$0.019}
+\newcommand{\IncAcsA}{$-$0.007}
+\newcommand{\IncAcsANinetyFive}{[$-$0.022, 0.008]}
+\newcommand{\IncAcsAP}{0.343}
+\newcommand{\IncAcsB}{$-$0.031}
+\newcommand{\IncAcsBNinetyFive}{[$-$0.048, $-$0.013]}
+\newcommand{\IncAcsBP}{\ensuremath{6.4\times10^{-4}}}
+\newcommand{\IncAcsNinetyFive}{[$-$0.033, $-$0.004]}
+\newcommand{\IncAcsP}{0.010}
+\newcommand{\IncQwi}{$-$0.016}
+\newcommand{\IncQwiC}{$-$0.024}
+\newcommand{\IncQwiCNinetyFive}{[$-$0.055, 0.008]}
+\newcommand{\IncQwiCP}{0.139}
+\newcommand{\IncQwiNinetyFive}{[$-$0.036, 0.005]}
+\newcommand{\IncQwiP}{0.136}
+\newcommand{\InclMed}{$-$0.23}
 \newcommand{\Jobs}{172,363}
 \newcommand{\JobsK}{172,000}
 \newcommand{\JobsNinety}{65,485 to 260,246}
 \newcommand{\JobsNinetyFive}{49,846 to 278,185}
 \newcommand{\LifeFive}{6,998}
 \newcommand{\LifeNine}{12,596}
+\newcommand{\LooJunHi}{$+$0.051}
+\newcommand{\LooJunLo}{$+$0.0001}
+\newcommand{\LooMidHi}{$-$0.032}
+\newcommand{\LooMidLo}{$-$0.078}
+\newcommand{\LooRelHi}{$-$0.027}
+\newcommand{\LooRelLo}{$-$0.041}
 \newcommand{\MoneThirtyThree}{378,000}
 \newcommand{\MoneThirtyTwo}{383,000}
 \newcommand{\NoTwentyFourTwo}{$-$0.026}
@@ -120,11 +202,20 @@
 \newcommand{\PDone}{$+$0.030}
 \newcommand{\PDthree}{$-$0.007}
 \newcommand{\PDtwo}{$+$0.008}
+\newcommand{\QAkUsed}{861}
+\newcommand{\QAllZero}{63,769}
+\newcommand{\QMiUsed}{9,065}
+\newcommand{\QSep}{30,456}
+\newcommand{\QSepHiresPct}{0.9}
 \newcommand{\RateOneHat}{$-$0.003}
 \newcommand{\RateOneTilde}{$-$0.006}
 \newcommand{\RateOneWithout}{$+$0.006}
 \newcommand{\RateTwoHat}{$-$0.048}
 \newcommand{\RateTwoTilde}{$-$0.050}
+\newcommand{\RecAll}{$-$0.0378}
+\newcommand{\RecAllSE}{0.0128}
+\newcommand{\RecSub}{$-$0.0378}
+\newcommand{\RecSubN}{6,370}
 \newcommand{\RungTwo}{$-$0.002}
 \newcommand{\RungTwoNinety}{[$-$0.015, 0.011]}
 \newcommand{\SSakm}{0.030}
@@ -157,10 +248,23 @@
 \newcommand{\StwoNinety}{[$-$0.079, 0.087]}
 \newcommand{\StwoP}{0.949}
 \newcommand{\StwoQ}{0.949}
+\newcommand{\TacsYa}{$-$0.023}
+\newcommand{\TacsYb}{$-$0.024}
+\newcommand{\TacsYc}{$-$0.031}
+\newcommand{\TacsYd}{$-$0.055}
 \newcommand{\TeleOne}{$-$0.064}
 \newcommand{\TeleThree}{$+$0.003}
 \newcommand{\TeleThreeNinety}{[$-$0.005, 0.012]}
 \newcommand{\TeleTwo}{$-$0.054}
+\newcommand{\TopJ}{$+$0.007}
+\newcommand{\TopM}{$-$0.042}
+\newcommand{\TopR}{$-$0.035}
+\newcommand{\TqwiYa}{$-$0.065}
+\newcommand{\TqwiYb}{$-$0.019}
+\newcommand{\TqwiYc}{$-$0.007}
+\newcommand{\TqwiYd}{$-$0.008}
+\newcommand{\TqwiYe}{$-$0.015}
+\newcommand{\TqwiYf}{$-$0.031}
 \newcommand{\UnwTwo}{$-$0.056}
 \newcommand{\WebbTwo}{$+$0.030}
 \newcommand{\WideTwo}{$-$0.018}

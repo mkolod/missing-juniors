@@ -1,0 +1,41 @@
+{
+ "e_gpt4_beta": {
+  "corr_with_primary": 0.8669483977524063,
+  "n": 458,
+  "corr_with_telework": 0.6801092828116901
+ },
+ "e_pre2022": {
+  "corr_with_primary": 0.9961525459911772,
+  "n": 458,
+  "corr_with_telework": 0.6661264032633214
+ },
+ "e_aioe": {
+  "corr_with_primary": 0.8721195462432365,
+  "n": 458,
+  "corr_with_telework": 0.7733410593933432
+ },
+ "e_sml": {
+  "corr_with_primary": 0.523545072550529,
+  "n": 458,
+  "corr_with_telework": 0.32728305901836097
+ },
+ "e_webb_ai": {
+  "corr_with_primary": 0.09133425019963823,
+  "n": 453,
+  "corr_with_telework": 0.07433904901344268
+ },
+ "e_webb_robot": {
+  "corr_with_primary": -0.7120842534014109,
+  "n": 453,
+  "corr_with_telework": -0.47916916615390515
+ },
+ "e_rti": {
+  "corr_with_primary": 0.1814593172861516,
+  "n": 439,
+  "corr_with_telework": 0.06575987565387877
+ },
+ "telework": {
+  "corr_with_primary": 0.6683295833591536,
+  "n": 445
+ }
+}

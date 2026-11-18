@@ -1,0 +1,477 @@
+{
+ "records": {
+  "findings": {
+   "file": "analysis/findings.yaml",
+   "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+  },
+  "meta": {
+   "file": "analysis/findings_meta.json",
+   "sha256": "31f33786f230fca69fb73429ace7d5922a6c224f82ce305b83390fac979c72d8"
+  },
+  "audit": {
+   "file": "analysis/audit_employment_rate.json",
+   "sha256": "27e4cd75ad7d548e79043c122d37117ed209853fdf5e8d78e2c2d99e3835e463"
+  },
+  "decomp": {
+   "file": "analysis/decomposition_v5/decomposition_v5.json",
+   "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+  },
+  "e1": {
+   "file": "analysis/exploratory_v6/e1.json",
+   "sha256": "ff1dca3815b5e027bb51ba82b0da95ebdaf5f3b7a88c28bf22657d226782f399"
+  },
+  "e2acs": {
+   "file": "analysis/exploratory_v6/e2_acs.json",
+   "sha256": "f2222316aede4aea454b14e51190b028b45835c0733b805c993c9ecdf630c3ea"
+  },
+  "e2qwi": {
+   "file": "analysis/exploratory_v6/e2_qwi.json",
+   "sha256": "e184a99e5abd18d17d3dc9bffdc4f4bf3924a6aa2f9f5c5496ee7af81d15271e"
+  },
+  "e3acs": {
+   "file": "analysis/exploratory_v6/e3_acs.json",
+   "sha256": "7f9834e31298f2db36865150a59dcf31190dca25fedd54d4eda893814cc3d0ce"
+  },
+  "e3qwi": {
+   "file": "analysis/exploratory_v6/e3_qwi.json",
+   "sha256": "0ddd96ed451169106f243bd26981eef3a70e3d4a9c338c22e3d09816458d08e2"
+  },
+  "e4inc": {
+   "file": "analysis/exploratory_v6/e4_increment.json",
+   "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+  },
+  "e4bal": {
+   "file": "analysis/exploratory_v6/e4_balanced.json",
+   "sha256": "7d8f724e37896da7e455f52d6fbdf5c1c511693f9bb0a46040498dff25246bad"
+  }
+ },
+ "items": [
+  {
+   "item": "Main Table 1 (analysis status)",
+   "output": "paper.tex",
+   "script": "hand-written",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "documentation",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main Table 2 (preregistered estimates)",
+   "output": "tables/hypotheses.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main Table 3 (decomposition across weights)",
+   "output": "tables/macros.tex",
+   "script": "decomposition_v5.py, exploratory_v6.py e1",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    },
+    "e1": {
+     "file": "analysis/exploratory_v6/e1.json",
+     "sha256": "ff1dca3815b5e027bb51ba82b0da95ebdaf5f3b7a88c28bf22657d226782f399"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Main Table 4 (robustness)",
+   "output": "tables/robustness.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main Table 5 (pay-sample selection)",
+   "output": "tables/main_ftfy.tex",
+   "script": "exploratory_v6.py e2acs",
+   "inputs": {
+    "e2acs": {
+     "file": "analysis/exploratory_v6/e2_acs.json",
+     "sha256": "f2222316aede4aea454b14e51190b028b45835c0733b805c993c9ecdf630c3ea"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Main Table 6 (hiring baseline panel)",
+   "output": "tables/macros.tex",
+   "script": "make_tables.py; exploratory_v6.py e3qwi, e4inc, e4bal",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "e3qwi": {
+     "file": "analysis/exploratory_v6/e3_qwi.json",
+     "sha256": "0ddd96ed451169106f243bd26981eef3a70e3d4a9c338c22e3d09816458d08e2"
+    },
+    "e4inc": {
+     "file": "analysis/exploratory_v6/e4_increment.json",
+     "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    },
+    "e4bal": {
+     "file": "analysis/exploratory_v6/e4_balanced.json",
+     "sha256": "7d8f724e37896da7e455f52d6fbdf5c1c511693f9bb0a46040498dff25246bad"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Main Table 7 (hiring vs published)",
+   "output": "paper.tex",
+   "script": "hand-written from macros",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main Table 8 (prior work)",
+   "output": "paper.tex",
+   "script": "hand-written from macros",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main Figure 1 (growth by quintile)",
+   "output": "../figures/p4_levels_quintiles.pdf",
+   "script": "make_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+  },
+  {
+   "item": "Main Figure 2 (employment and pay event studies)",
+   "output": "../figures/p4_es_h2_h3.pdf",
+   "script": "make_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+  },
+  {
+   "item": "Main Figure 3 (timing, yearly)",
+   "output": "../figures/p4_timing.pdf",
+   "script": "make_timing_figure.R",
+   "inputs": {
+    "e3acs": {
+     "file": "analysis/exploratory_v6/e3_acs.json",
+     "sha256": "7f9834e31298f2db36865150a59dcf31190dca25fedd54d4eda893814cc3d0ce"
+    },
+    "e3qwi": {
+     "file": "analysis/exploratory_v6/e3_qwi.json",
+     "sha256": "0ddd96ed451169106f243bd26981eef3a70e3d4a9c338c22e3d09816458d08e2"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R"
+  },
+  {
+   "item": "Main Figure 4 (decomposition)",
+   "output": "../figures/p4_decomposition.pdf",
+   "script": "make_decomposition_figure.R",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    }
+   },
+   "status": "post-freeze",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R"
+  },
+  {
+   "item": "Main Figure 5 (hiring event study)",
+   "output": "../figures/p4_es_h1.pdf",
+   "script": "make_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+  },
+  {
+   "item": "Post-2022 increments (text, Table 6)",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v6.py e4inc",
+   "inputs": {
+    "e4inc": {
+     "file": "analysis/exploratory_v6/e4_increment.json",
+     "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Employment rate 22-25 (text, deviation 2)",
+   "output": "tables/macros.tex",
+   "script": "audit_employment_rate.py",
+   "inputs": {
+    "audit": {
+     "file": "analysis/audit_employment_rate.json",
+     "sha256": "27e4cd75ad7d548e79043c122d37117ed209853fdf5e8d78e2c2d99e3835e463"
+    },
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "corrected",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
+  },
+  {
+   "item": "Supp. sample flow, QWI drop reasons, ACS coverage",
+   "output": "tables/supp_qwi_flow.tex; tables/supp_acs_cov.tex",
+   "script": "exploratory_v6.py e2qwi, e4acscov",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "e2qwi": {
+     "file": "analysis/exploratory_v6/e2_qwi.json",
+     "sha256": "e184a99e5abd18d17d3dc9bffdc4f4bf3924a6aa2f9f5c5496ee7af81d15271e"
+    },
+    "e2acs": {
+     "file": "analysis/exploratory_v6/e2_acs.json",
+     "sha256": "f2222316aede4aea454b14e51190b028b45835c0733b805c993c9ecdf630c3ea"
+    }
+   },
+   "status": "frozen counts + post-freeze classification",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Supp. selection rates (FTFY)",
+   "output": "tables/supp_ftfy.tex",
+   "script": "exploratory_v6.py e2acs",
+   "inputs": {
+    "e2acs": {
+     "file": "analysis/exploratory_v6/e2_acs.json",
+     "sha256": "f2222316aede4aea454b14e51190b028b45835c0733b805c993c9ecdf630c3ea"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Supp. decomposition and reconciliation",
+   "output": "tables/supp_decomp_levels*.tex",
+   "script": "decomposition_v5.py, exploratory_v6.py e1",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    },
+    "e1": {
+     "file": "analysis/exploratory_v6/e1.json",
+     "sha256": "ff1dca3815b5e027bb51ba82b0da95ebdaf5f3b7a88c28bf22657d226782f399"
+    }
+   },
+   "status": "post-freeze",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+  },
+  {
+   "item": "Supp. exposure measures",
+   "output": "tables/measures.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. hiring robustness and event study",
+   "output": "tables/supp_h1_*.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. software group",
+   "output": "tables/supp_s1.tex; ../figures/p4_s1_placebo.pdf",
+   "script": "make_tables.py; make_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. groups, sexes, regions, firms",
+   "output": "tables/supp_s5.tex; tables/supp_s4.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. benchmark-equivalent quantities (archival)",
+   "output": "tables/macros.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. next-stage calculation (archival)",
+   "output": "tables/supp_m1.tex",
+   "script": "make_tables.py",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Supp. robustness figures",
+   "output": "../figures/p4_estimates.pdf; ../figures/p4_robustness_h2.pdf",
+   "script": "make_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+  },
+  {
+   "item": "Supp. employment-rate audit table",
+   "output": "supplement.tex",
+   "script": "audit_employment_rate.py",
+   "inputs": {
+    "audit": {
+     "file": "analysis/audit_employment_rate.json",
+     "sha256": "27e4cd75ad7d548e79043c122d37117ed209853fdf5e8d78e2c2d99e3835e463"
+    }
+   },
+   "status": "corrected",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
+  },
+  {
+   "item": "Popsci Figure 1 (levels index)",
+   "output": "../popsci/figures/popsci_levels.pdf",
+   "script": "make_tables.py (popsci_inputs); make_popsci_figures.R",
+   "inputs": {
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    }
+   },
+   "status": "post-freeze",
+   "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
+  },
+  {
+   "item": "Popsci Figure 2 (age contrasts, percent)",
+   "output": "../popsci/figures/popsci_ages.pdf",
+   "script": "make_tables.py (popsci_inputs); make_popsci_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    }
+   },
+   "status": "frozen (percent = 100(exp(b) - 1))",
+   "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
+  },
+  {
+   "item": "Popsci headline numbers",
+   "output": "../popsci/popsci.tex",
+   "script": "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "decomp": {
+     "file": "analysis/decomposition_v5/decomposition_v5.json",
+     "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    },
+    "e4inc": {
+     "file": "analysis/exploratory_v6/e4_increment.json",
+     "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  }
+ ],
+ "environment": "uv.lock and renv.lock at the repository root; R 4.6; Python 3.12",
+ "data_view": "data/raw pinned to the real run (cut-off 2026-11-09T16:17:56Z) by pin_raw_view.py"
+}
