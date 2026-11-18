@@ -1,0 +1,321 @@
+% Paper 4, manuscript draft v1 (2026-11-10), supplement. Render with paper.tex (see its header).
+% Every number from ../analysis/findings.yaml through tables/ (make_tables.py), or quoted from
+% ../analysis/RESULTS.md, the preregistration (sections 12 and 13) and docs/decisions.md.
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{xurl}
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\makeatletter
+\newcommand{\tabinput}[1]{\@@input #1 }
+\makeatother
+\input{tables/macros.tex}
+\newcommand{\lab}[1]{\emph{#1}}
+\newcommand{\main}[1]{main text, Section~\ref{M-#1}}
+\newcommand{\supp}[1]{Section~\ref{#1}}
+\newcommand{\verify}{\textsuperscript{[verify]}}
+
+\title{Supplement to ``Fewer juniors, or more seniors? Entry-level employment, pay and hiring in
+AI-exposed US occupations, 2015--2025''\\[4pt]\large Draft v1, not for circulation}
+\author{Marek Kolodziej}
+\date{Version 1 (draft), 10 November 2026}
+
+\externaldocument[M-]{paper}
+\begin{document}
+\maketitle
+\tableofcontents
+
+%==================================================================================================
+\section{Data construction and samples}\label{sec:data}
+
+\paragraph{QWI.} Release R2026Q3, state files by sex and age, firm-level, private ownership (code
+A05, ``All Private''), NAICS 4-digit, state geography; the md5 of every file was checked against the
+release's checksum files. Every quarter is on NAICS 2022. Industries changed between NAICS 2017
+(the vintage of the staffing file) and 2022 are aggregated to the connected components of the
+6-digit concordance at 4 digits: 258 bridged units with staffing, three of them multi-code; 25 QWI
+industries without OES staffing (crop and animal production, forestry, fishing and hunting, and
+others) drop out. Values flagged $-2$, $-1$, 5 or 11 are missing; a band is missing if any of its
+age groups is, a bridged unit if any of its industries is. The grid of 51 states $\times$ 258 units
+$\times$ 2 bands $\times$ 32 quarters has \HoneCells{} cells, \HoneMissing{} missing; by exposure
+quintile 19.5\%, 17.9\%, 12.1\%, 13.5\% and 12.3\% of junior cells are missing. Alaska ends
+2016Q2 and Michigan 2021Q4, so neither contributes post-period quarters. The J2J data (same release,
+by sector) end in 2025Q3.
+
+\paragraph{ACS.} 1-year PUMS 2010--2019 and 2021--2024 (2021--2022 for one robustness row; 2020's
+experimental file is not used; 2025 was not released before the freeze). Civilians aged 22--64 not
+in group quarters; employment status codes 1, 2, 4, 5 (armed forces excluded by occupation). OCC2010
+from the 2010 Census codes (2010--2011), their 2012 revision (2012--2017) and the 2018 codes, mapped
+with the program's crosswalks; many-to-many splits use 2019 employment shares; 475 occupations with
+exposure. Pay sample: wage and salary earnings above zero, 35 or more usual hours, 50--52 weeks
+(the weeks question changed form in 2019), enrolled students excluded, ADJINC applied, deflated by
+the CPI-U to 2021 dollars. Replicate weights: 80 successive-difference replicates.
+
+\paragraph{CPS.} IPUMS CPS basic monthly \citep{ipumscps}, January 2015 to September 2026; October
+2025 was never collected, and no month-to-month link spans it.
+
+\paragraph{Exposure.} Occupation exposure is the human-rated $\beta$ of \citet{eloundou2024} at
+commit 0471612, aggregated from O*NET-SOC to SOC and OCC2010 with May 2021 OEWS weights and
+standardised (mean 0, sd 1, employment-weighted). Industry exposure uses May 2019 OEWS national
+industry staffing; suppressed detailed rows are left out of the shares, hybrid codes without a
+Census match take their broad group's mean, and aggregate codes split their staffing equally among
+member industries. Its sd is 0.58 across the 258 units (0.60 employment-weighted).
+Teleworkability: \citet{dingel2020}. Alternative measures and placebos as in \citet{p3b}.
+
+%==================================================================================================
+\section{Exposure measures}\label{sec:measures}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Each estimand under each exposure measure ($\beta$ and 90\% interval, CR1 or CR3; BH $q$
+over the 21-test measures family, which in the frozen code also holds the two placebo treatments).
+$\dagger$ Webb's scores: not for publication until his permission is obtained.}\label{tab:measures}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}l lr lr lr@{}}
+\toprule
+ & \multicolumn{2}{c}{Junior hiring (QWI)} & \multicolumn{2}{c}{Junior employment (ACS)} & \multicolumn{2}{c}{Pay gap (ACS)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Measure & $\beta$ [90\% CI] & $q$ & $\beta$ [90\% CI] & $q$ & $\beta$ [90\% CI] & $q$ \\
+\midrule
+\tabinput{tables/measures.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+For employment, the three Eloundou-family measures and AIOE agree in sign with the primary measure;
+Webb's AI measure has the opposite sign; both placebo treatments are non-zero at their own $p$. For
+pay, every measure gives a small positive or null estimate inside $\pm0.03$. For hiring, only Webb's
+AI measure and routine task intensity give estimates whose $q$ is below 0.10, with opposite signs.
+
+%==================================================================================================
+\section{Junior hiring: full results}\label{sec:h1full}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Junior hiring robustness (CR1 unless stated). The rate-control rows are descriptive; their
+standard errors are from 199 pairs-bootstrap draws, a procedure that failed its simulation check.}\label{tab:h1rob}
+\begin{tabular}{@{}lrrllr@{}}
+\toprule
+Specification & $\beta$ & se & 90\% CI & 95\% CI & $p$ \\
+\midrule
+\tabinput{tables/supp_h1_robustness.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Junior hiring event study, quarterly coefficients (se), reference the four quarters of 2019.
+Joint pre-test: bootstrap-calibrated $p=\HonePreBoot$ (of record), asymptotic $p=\HonePreAsy$.
+Relative-magnitude intervals on annual averages: $\bar M=0.5$ \HoneRMHalf, $\bar M=1$ \HoneRMOne,
+$\bar M=2$ \HoneRMTwo.}\label{tab:h1es}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & Q1 & Q2 & Q3 & Q4 \\
+\midrule
+\tabinput{tables/supp_h1_es.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Leave one sector out} ($\beta$ (se) without the NAICS sector named):
+\input{tables/supp_loso.tex}
+
+\paragraph{Binned level effects} (quintiles 2--5 of industry exposure against quintile 1, triple
+difference): $+0.030$ (0.076), $+0.083$ (0.050), $+0.031$ (0.055), $+0.034$ (0.057).
+
+\paragraph{Shift-share diagnostics.} Effective number of occupations (1/HHI of the weights in
+$E_i$) \SSeff; linear form of the estimate (industry-level change in the national log junior--senior
+hires gap on $E_i$) \SSlin, AKM standard error \SSakm{} (null-imposed 0.029) with the 22 major
+groups as shocks, effective number \SSmaj.
+
+%==================================================================================================
+\section{The software group}\label{sec:s1}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{../figures/p4_s1_placebo.pdf}
+\caption{Software group estimates against the distribution of 999 size-matched placebo groups (five
+stored quantiles; the draws themselves were not stored by the frozen run).}\label{fig:s1}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Software group rows outside the secondary family. CR1 intervals of a single treated group
+covered about half the time in the simulations and are not reliable; single-occupation rows have
+one treated cluster.}\label{tab:s1}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Row & $\beta$ & 90\% CI & $p$ \\
+\midrule
+\tabinput{tables/supp_s1.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Software is OCC2010 1010 and 1020 in the ACS and NAICS 5415 and 5132 in the QWI. Placebo groups take
+one unit from each member's pool of the 20 nearest units in log 2019 junior employment (hires).
+Placebo quantiles (2.5, 5, 50, 95, 97.5\%): QWI $-0.266$, $-0.233$, $+0.080$, $+0.268$, $+0.280$;
+ACS employment $-0.300$, $-0.268$, $+0.014$, $+0.343$, $+0.563$; ACS pay $-0.119$, $-0.101$,
+$+0.001$, $+0.035$, $+0.039$. Section 174 amortisation applies to every software result.
+
+%==================================================================================================
+\section{Who: groups, sexes, regions, firms}\label{sec:s5}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Junior employment and pay gap by group (BH $q$ over the 24 tests).}\label{tab:s5}
+\begin{tabular}{@{}l rlr rlr@{}}
+\toprule
+ & \multicolumn{3}{c}{Junior employment} & \multicolumn{3}{c}{Pay gap} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Group & $\beta$ & 90\% CI & $q$ & $\beta$ & 90\% CI & $q$ \\
+\midrule
+\tabinput{tables/supp_s5.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Heterogeneity: junior hiring (QWI; firm age and size classes 1--5 as published) and junior
+employment (ACS) by sex and region (BH $q$ over the 22 tests).}\label{tab:s4}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Cell & $\beta$ & 90\% CI & $q$ \\
+\midrule
+\tabinput{tables/supp_s4.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The preregistration asked for missing jobs and pay by group; the frozen run stores the group
+coefficients only, so these are not computed.
+
+%==================================================================================================
+\section{Pipeline projection by group}\label{sec:m1}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Projected change in 31--34-year-olds (thousands), accounting, no label. $\pi$: synthetic-cohort
+ratio $N_{o,31\text{--}34,2019}/N_{o,22\text{--}25,2010}$. Groups 35 and 53 project about zero; groups
+37, 45, 47, 49 and 51 have no occupation above mean exposure. 2034 needs the 2025 ACS.}\label{tab:m1}
+\begin{tabular}{@{}lrrllrl@{}}
+\toprule
+SOC major group & $\pi$ & 2032 & 90\% band & 95\% band & 2033 & 90\% band \\
+\midrule
+\tabinput{tables/supp_m1.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==================================================================================================
+\section{Robustness figures}\label{sec:robfig}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../figures/p4_estimates.pdf}
+\caption{All preregistered estimates against their margins.}\label{fig:est}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{../figures/p4_robustness_h2.pdf}
+\caption{Junior employment: robustness, placebos and exposure measures.}\label{fig:rob2}
+\end{figure}
+
+%==================================================================================================
+\section{The design search}\label{sec:dryrun}
+
+\paragraph{Order of events.} Preregistration drafted 28 October 2026 and all seventeen author items
+decided the same day (among them: hiring made a secondary replication; the confirmatory family is
+employment and pay; the margins). First dry run on simulated layouts 31 October--1 November; five
+open items decided 1 November and re-checked on the same draws by rules committed beforehand; second
+round 2 November. Sources pulled and layout check 5 November (structure only). Dry run on the real
+layout 5 November; author decisions on its failures (test of record, software QWI descriptive) the
+same day; coverage check of the inverted intervals 7 November; text approved 7 November; merged 8
+November; tag logged 9 November; real run 9 November.
+
+\paragraph{Precision of record (real layout, simulated outcomes).} Minimum detectable effects at 80\%
+power: hiring 0.046--0.047 (1.03--1.05$\Delta$; power at $\Delta$ 0.775--0.795), employment 0.028
+(0.62$\Delta$; power 0.978), pay 0.012 (0.40$\Delta$; power 1.00), software 0.10--0.23 (against a
+margin of 0.10), job-to-job 0.066 (1.48$\Delta$; power 0.41).
+
+\paragraph{Checks and outcomes.}
+\begin{enumerate}
+\item Hiring (PPML, 200 replications per cell, overdispersion 1 and 3): bias passed; CR1 coverage
+0.88--0.895 and size 0.11--0.12 failed; randomisation size 0.11 at overdispersion 1 failed (0.075
+at 3). Wild score bootstrap: size 0.06 and 0.05; adopted (author decision P4-a).
+\item Employment and pay (500 replications): pay passed everything (coverage 0.934, 0.94; CR3 size
+0.066). Employment CR1 coverage 0.924 at 0 and 0.898 at $+\Delta$ (the latter failed); wild bootstrap
+size 0.054; adopted.
+\item Inverted intervals (coverage check, 7 November): 95\% coverage hiring 0.940, 0.930, 0.950,
+0.950; employment 0.946, 0.926; all pass under the two-standard-error rule. 90\% coverage (no
+criterion set): hiring 0.865--0.905, employment 0.868--0.884. The interval excluded zero exactly
+when $p<0.05$ in every replication.
+\item Pre-trend tests: asymptotic rejection 49\% (hiring), 14.4\% (employment), 11.4\% (pay) without
+a trend; bootstrap-calibrated sizes 0.050, 0.042, 0.072 (pay outside the band as written, inside
+the two-standard-error rule), adopted.
+\item Relative-magnitude bounds: two gap treatments compared by a rule fixed beforehand; both
+covered 100\%; the scaled-single-step version narrower in five of six cells, adopted.
+\item Rate control: biased by about $-\Delta/3$, bootstrap coverage 0.78--0.79; three fixes screened
+(bootstrap bias correction and clustered step-1 calibration failed screening; split-half calibration
+passed screening at 0.915 and 0.955 and failed confirmation at 0.945 and 0.890); fallback,
+descriptive.
+\item Software test: the first placebo pool over-sized (QWI 0.140, 0.110); size-matched pools 0.064
+(ACS) and 0.075 (QWI) on simulated layouts; on the real layout QWI failed at overdispersion 1 (size
+0.105, coverage 0.885), so the QWI version is descriptive (author decision P4-b).
+\item Shape check: the full pipeline on the real files with redrawn outcomes ran without a code-path
+error (20 minutes on one core).
+\end{enumerate}
+
+%==================================================================================================
+\section{The run and what the record lacks}\label{sec:run}
+
+\paragraph{Run.} \texttt{python -m ailabor.analysis.p4\_run}, 9 November 2026, from commit 09bd861
+(the tag plus deviation 1); the runner refused to start unless the tag existed, the frozen files were
+unchanged except for a diff whose sha256 was logged, the configuration hash matched and every raw
+input matched its provenance hash. Wall clock 35 min 40 s (29.3 min in the analysis), peak resident
+memory 31.9 GiB. Record \texttt{findings.yaml}, sha256 ec776f52\ldots28b1, checked by
+\texttt{make\_tables.py} before any table is written.
+
+\paragraph{Deviation 1.} The first launch grew to 94.5 GB because the 2014 ACS stores earnings and
+hours as text (text times an integer repeats the string) and was stopped before any estimate. The
+in-process watchdog did not fire: the main thread held the interpreter lock inside one long C call.
+A second launch under a kernel memory cap with an outside guard was stopped by the guard and located
+the cause. The author approved a loader fix (text outcome columns to numbers, blank to missing, any
+other text raises) and a runner change accepting a diff from the tag only if its hash is logged. The
+third launch ran to the end under the same cap and guard, which never fired. 2014 enters only the
+robustness row ``pre window from 2012'' and the 2014 employment rate.
+
+\paragraph{Log warnings.} 624 ``divide by zero in log'' warnings come from step 1 of the descriptive
+rate control: 29 unit-quarters with zero national junior or senior hires in two low-exposure
+industries (rail, NAICS 4821; other pipeline transportation, 4869), 2005--2019. The next line keeps
+only finite gaps, so no non-finite value reaches an estimate; the preregistration does not say how
+zeros enter the log gap.
+
+\paragraph{Not in the record.} Missing jobs and pay by group; level series for pay; the software
+placebo draws (five quantiles stored); a total band for the projection; the exploratory US timing
+test and the hiring event study through 2022. None was run after the freeze (author decision, 9
+November 2026).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
