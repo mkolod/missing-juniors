@@ -99,6 +99,38 @@
   "v9c8": {
    "file": "analysis/exploratory_v9/c8_quarterly_es.json",
    "sha256": "09f66ede6018f512a0995ca69fc2e4471109180f8ed399df717a3d988627bcbe"
+  },
+  "v9c9": {
+   "file": "analysis/exploratory_v9/c9_major_clusters.json",
+   "sha256": "2190a4312c975e9f092b5b094f5121a34b899e44f8dc97c1cabb56701fda691b"
+  },
+  "v92k1": {
+   "file": "analysis/exploratory_v92/k1_major_stable.json",
+   "sha256": "87bd0c19062ea1264f2f2b266d26f3321f53d3365b3c59b280903303ca36f7ff"
+  },
+  "v92k3": {
+   "file": "analysis/exploratory_v92/k3_composition.json",
+   "sha256": "8a8b8c625133ad29abfa50c214572484e14f5e07f76b2159f11e01503c7b820b"
+  },
+  "v92k3x": {
+   "file": "analysis/exploratory_v92/k3_crosswalk_vintages.csv",
+   "sha256": "2395770f003299afe73ec42269d2c54e13ad4659d5f74b4f6afdab4eb88a738d"
+  },
+  "v92k4": {
+   "file": "analysis/exploratory_v92/k4_decomp_weights.json",
+   "sha256": "0bdb77e7f6c893eb1ead5bca0fbd5f3e7f33f31b0a1c84b0ca20db5f225551d4"
+  },
+  "v92k4d": {
+   "file": "analysis/exploratory_v92/k4_draws.csv",
+   "sha256": "69f6332a8dfa5b979121d8166873bc167a809a95858656e2c226f642319dfa4e"
+  },
+  "v92k5": {
+   "file": "analysis/exploratory_v92/k5_quintile_separation.json",
+   "sha256": "0ba9f072581adac19480f535d50b1ea7c7ec3cef35544858ff163fd8005566f8"
+  },
+  "v92sims": {
+   "file": "analysis/exploratory_v92/v92_sims_summary.json",
+   "sha256": "66644a05611e233314fd28f6eb62c5d2704924b50e125b601c3f3870ac88b64b"
   }
  },
  "items": [
@@ -129,17 +161,136 @@
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
   },
   {
-   "item": "Main table: preregistered estimates",
-   "output": "tables/hypotheses.tex",
+   "item": "Main table: frozen estimates (compact; full in the supplement)",
+   "output": "tables/hypotheses.tex; tables/supp_hypotheses_full.tex",
    "script": "make_tables.py",
    "inputs": {
     "findings": {
      "file": "analysis/findings.yaml",
      "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "v9c9": {
+     "file": "analysis/exploratory_v9/c9_major_clusters.json",
+     "sha256": "2190a4312c975e9f092b5b094f5121a34b899e44f8dc97c1cabb56701fda691b"
+    },
+    "v92k1": {
+     "file": "analysis/exploratory_v92/k1_major_stable.json",
+     "sha256": "87bd0c19062ea1264f2f2b266d26f3321f53d3365b3c59b280903303ca36f7ff"
     }
    },
-   "status": "frozen",
+   "status": "frozen + post-freeze row",
    "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+  },
+  {
+   "item": "Main figure: headline under four uncertainty calculations",
+   "output": "../figures/p4_inference.pdf",
+   "script": "make_v92_figures.R",
+   "inputs": {
+    "findings": {
+     "file": "analysis/findings.yaml",
+     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    },
+    "v9c9": {
+     "file": "analysis/exploratory_v9/c9_major_clusters.json",
+     "sha256": "2190a4312c975e9f092b5b094f5121a34b899e44f8dc97c1cabb56701fda691b"
+    },
+    "v92k1": {
+     "file": "analysis/exploratory_v92/k1_major_stable.json",
+     "sha256": "87bd0c19062ea1264f2f2b266d26f3321f53d3365b3c59b280903303ca36f7ff"
+    }
+   },
+   "status": "frozen + post-freeze",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
+  },
+  {
+   "item": "Main text and supp.: major-group check with 99,999 draws; leave one group out",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v92.py k1",
+   "inputs": {
+    "v92k1": {
+     "file": "analysis/exploratory_v92/k1_major_stable.json",
+     "sha256": "87bd0c19062ea1264f2f2b266d26f3321f53d3365b3c59b280903303ca36f7ff"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+  },
+  {
+   "item": "Main text and supp.: composition of the 2024 widening; crosswalk completeness",
+   "output": "tables/supp_v92_comp.tex; tables/macros.tex",
+   "script": "exploratory_v92.py k3",
+   "inputs": {
+    "v92k3": {
+     "file": "analysis/exploratory_v92/k3_composition.json",
+     "sha256": "8a8b8c625133ad29abfa50c214572484e14f5e07f76b2159f11e01503c7b820b"
+    },
+    "v92k3x": {
+     "file": "analysis/exploratory_v92/k3_crosswalk_vintages.csv",
+     "sha256": "2395770f003299afe73ec42269d2c54e13ad4659d5f74b4f6afdab4eb88a738d"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+  },
+  {
+   "item": "Main table and supp.: split under junior weights and the major-group bootstrap",
+   "output": "tables/supp_v92_decomp.tex; tables/macros.tex",
+   "script": "exploratory_v92.py k4",
+   "inputs": {
+    "v92k4": {
+     "file": "analysis/exploratory_v92/k4_decomp_weights.json",
+     "sha256": "0bdb77e7f6c893eb1ead5bca0fbd5f3e7f33f31b0a1c84b0ca20db5f225551d4"
+    },
+    "v92k4d": {
+     "file": "analysis/exploratory_v92/k4_draws.csv",
+     "sha256": "69f6332a8dfa5b979121d8166873bc167a809a95858656e2c226f642319dfa4e"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+  },
+  {
+   "item": "Supp. figure: joint bootstrap draws of the split",
+   "output": "../figures/p4_decomp_joint.pdf",
+   "script": "make_v92_figures.R",
+   "inputs": {
+    "v92k4d": {
+     "file": "analysis/exploratory_v92/k4_draws.csv",
+     "sha256": "69f6332a8dfa5b979121d8166873bc167a809a95858656e2c226f642319dfa4e"
+    },
+    "draws": {
+     "file": "analysis/exploratory_v6/e5_draws.csv",
+     "sha256": "70581fa748744be679d7836d522e1eb9fa2a584a93cde4f63adec69f2b8ecb22"
+    }
+   },
+   "status": "post-freeze",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
+  },
+  {
+   "item": "Supp. validation of the major-group procedures; occupation test at -Delta",
+   "output": "tables/supp_v92_sims.tex; tables/supp_v92_occminus.tex",
+   "script": "sims_v92.py",
+   "inputs": {
+    "v92sims": {
+     "file": "analysis/exploratory_v92/v92_sims_summary.json",
+     "sha256": "66644a05611e233314fd28f6eb62c5d2704924b50e125b601c3f3870ac88b64b"
+    }
+   },
+   "status": "post-freeze, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize"
+  },
+  {
+   "item": "Main text: quintile separation of exposure",
+   "output": "tables/macros.tex",
+   "script": "inline (decisions log V92 text items)",
+   "inputs": {
+    "v92k5": {
+     "file": "analysis/exploratory_v92/k5_quintile_separation.json",
+     "sha256": "0ba9f072581adac19480f535d50b1ea7c7ec3cef35544858ff163fd8005566f8"
+    }
+   },
+   "status": "arithmetic on exposure",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
   },
   {
    "item": "Main table: decomposition across weights",
@@ -210,8 +361,8 @@
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
-   "item": "Main table: hiring vs published",
-   "output": "paper.tex",
+   "item": "Supp. table: hiring vs published",
+   "output": "supplement.tex",
    "script": "hand-written from macros",
    "inputs": {
     "findings": {
@@ -253,21 +404,17 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
-   "item": "Main figure: employment timing, inclusive beside frozen",
+   "item": "Main figure: employment timing, all years, occupation and major-group CR1",
    "output": "../figures/p4_timing_emp.pdf",
-   "script": "make_timing_v9.R",
+   "script": "make_v92_figures.R",
    "inputs": {
-    "e3acs": {
-     "file": "analysis/exploratory_v6/e3_acs.json",
-     "sha256": "7f9834e31298f2db36865150a59dcf31190dca25fedd54d4eda893814cc3d0ce"
-    },
-    "findings": {
-     "file": "analysis/findings.yaml",
-     "sha256": "ec776f521754a432632bff5d6a44acd65dd934bdcf08e23868602f3e1aae28b1"
+    "v92k3": {
+     "file": "analysis/exploratory_v92/k3_composition.json",
+     "sha256": "8a8b8c625133ad29abfa50c214572484e14f5e07f76b2159f11e01503c7b820b"
     }
    },
-   "status": "post-freeze + frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R"
+   "status": "post-freeze",
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
   },
   {
    "item": "Main figure: hiring by quarter, inclusive beside frozen",
@@ -287,17 +434,21 @@
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R"
   },
   {
-   "item": "Main figure: decomposition",
+   "item": "Main figure: decomposition (occupation and major-group bootstraps)",
    "output": "../figures/p4_decomposition.pdf",
-   "script": "make_decomposition_figure.R",
+   "script": "make_v92_figures.R",
    "inputs": {
     "decomp": {
      "file": "analysis/decomposition_v5/decomposition_v5.json",
      "sha256": "03ec4e628b9f710e70875ab77fedd5061d331be8fe32dd029384f0fd0aff2612"
+    },
+    "v92k4": {
+     "file": "analysis/exploratory_v92/k4_decomp_weights.json",
+     "sha256": "0bdb77e7f6c893eb1ead5bca0fbd5f3e7f33f31b0a1c84b0ca20db5f225551d4"
     }
    },
    "status": "post-freeze",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R"
+   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
   },
   {
    "item": "Post-2022 increments (text, hiring panel)",

@@ -1,7 +1,6 @@
-% Paper 4, manuscript draft v9 (2026-11-16; v9 adds the post-freeze checks of 16 November, the simulation designs, the CPS table,
-% the crosswalk and coverage concepts, the shift-share details and the archival annex; v8 merged with the 2026-11-12 text pass and checks C1-C4; v7 adds the archival accounting translations, the full prior-work table,
-% ACS coverage and the hiring support sensitivity; v6 adds the reconciliation, selection, timing and manifest; v4 adds deviation 2; v5 adds the decomposition, sample flow,
-% frozen gate record and the next-stage scenario moved from the main text), supplement. Render with paper.tex (see its header).
+% Paper 4, manuscript draft v9.2 (2026-11-17; v9.2 adds the post-freeze checks of 17 November (section S13),
+% the bootstrap algorithm box, split simulation tables with separate coverage targets, crosswalk and linkage
+% documentation and the full table of frozen estimates; v9 2026-11-16), supplement. Render with paper.tex (see its header).
 % Every number from ../analysis/findings.yaml through tables/ (make_tables.py), or quoted from
 % ../analysis/RESULTS.md, the preregistration (sections 12 and 13) and docs/decisions.md.
 \documentclass[11pt]{article}
@@ -37,32 +36,31 @@
 \newcommand{\supp}[1]{Section~\ref{#1}}
 \newcommand{\verify}{\textsuperscript{[verify]}}
 
-\title{Supplement to ``Fewer juniors, or more mid-career workers? Young workers' relative
-employment, pay and hiring in AI-exposed US occupations, 2015--2026''\\[4pt]\large Draft v9.1, not for circulation}
+\title{Supplement to ``Young workers lost relative ground in AI-exposed occupations: timing, age
+composition and uncertainty in US public data''\\[4pt]\large Draft v9.2, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 9.1 (draft), 16 November 2026}
+\date{Version 9.2 (draft), 17 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
 
 \noindent The main text asks whether generative AI is cutting entry-level employment in exposed
-occupations. It finds that young workers lost employment relative to mid-career workers; separate
-age-group estimates and a post-freeze common-weight decomposition point to stronger mid-career growth
-as the larger contribution at the point estimate, without establishing a majority share and with a
-junior contribution that cannot be ruled out; relative pay among employed full-time juniors did not
-fall; hiring is inconclusive; 55--64-year-olds lost similar ground; and exploratory yearly estimates
-show the employment gap already present by 2021--2022. AI's causal role is not identified.
+occupations. It finds that young workers lost employment relative to mid-career workers, clearly with
+occupation clusters and only borderline when shocks may be shared within SOC major groups; the gap was
+present by 2021--2022 and widened in 2024; an exploratory accounting split suggests, without establishing,
+a larger mid-career contribution; relative pay among employed full-time juniors did not fall; hiring is
+inconclusive; and 55--64-year-olds lost similar ground. AI's causal role is not identified.
 
 \paragraph{Reader's guide.} \emph{Construction:} data and samples (\ref{sec:data}), sample flow and
 coverage (\ref{sec:flow}), selection into the pay sample (\ref{sec:selection}). \emph{Estimates and
-sensitivity:} the decomposition (\ref{sec:decomp}), exposure measures (\ref{sec:measures}), hiring
-(\ref{sec:h1full}), software and groups (\ref{sec:s1}, \ref{sec:s5}), prior work (\ref{sec:prior}),
-robustness figures (\ref{sec:robfig}). \emph{Inference:} how the methods were chosen and the simulation
-designs (\ref{sec:dryrun}), and the post-freeze checks of 16 November, including the fresh-seed
-validation (\ref{sec:v9}). \emph{Record:} the run, the wording gate and the deviations (\ref{sec:run}).
-\emph{Archival scenarios} that are not empirical loss estimates are kept in an annex
-(\ref{sec:annex}).
+sensitivity:} the full table of frozen estimates (\ref{sec:hypfull}), the decomposition
+(\ref{sec:decomp}), exposure measures (\ref{sec:measures}), hiring (\ref{sec:h1full}), software and groups
+(\ref{sec:s1}, \ref{sec:s5}), prior work (\ref{sec:prior}), frozen event studies (\ref{sec:robfig}).
+\emph{Inference:} the bootstrap algorithm (\ref{sec:algo}), how the methods were chosen and the simulation
+designs (\ref{sec:dryrun}), the post-freeze checks of 16 November (\ref{sec:v9}) and of 17 November
+(\ref{sec:v92}). \emph{Record:} the run, the wording gate and the deviations (\ref{sec:run}).
+\emph{Archival scenarios} that are not empirical loss estimates are kept in an annex (\ref{sec:annex}).
 
 
 %==================================================================================================
@@ -102,13 +100,23 @@ exploratory timing estimates; 2020's experimental file is not used; 2025 was not
 the freeze). Persons aged 22--64 not in group quarters (RELP 16, 17 before 2019; RELSHIPP 37, 38
 from 2019). Employment status ESR: 1 and 2 (civilian employed) and 4 and 5 (armed forces employed)
 count as employed; members of the armed forces then drop out through the military occupation codes
-(OCCP 9800--9830), so the employment sample is civilian in effect. OCC2010 from the 2010 Census codes
-(2010--2011), their 2012 revision (2012--2017) and the 2018 codes, mapped with the program's
-crosswalk files \texttt{census2010\_to\_occ2010} and \texttt{census2018\_to\_occ2010} (Paper 3's
-build; each Census code maps to exactly one OCC2010 cell, checked as a unique key), so person records,
-their weights and their earnings are assigned whole, never split fractionally; 475 occupations have
-exposure. A unique key prevents duplicate records; it does not show that an OCC2010 cell keeps the same
-occupational concept across the 2010, 2012 and 2018 codings. \VcMerged{} of the 475 cells are fed by
+(OCCP 9800--9830), so the employment sample is civilian in effect. \emph{Occupation codes.} The PUMS
+occupation code follows three Census vintages: the 2010 list (data years 2010--2011, used here only for
+the annex's 2010 synthetic-cohort base), its 2012 revision (2012--2017) and the 2018 list (2018 on). Two
+crosswalk files of Paper 3's build map them to OCC2010: \texttt{census2010\_to\_occ2010} has one row per
+2010 code with its OCC2010 cell and, where the 2012 revision replaced the code, the 2012 code;
+\texttt{census2018\_to\_occ2010} has one row per 2018 code. The 2012-vintage map is the 2010 map with the
+revision layer applied (a 2010 code that the 2012 list folded into another code maps through that code), so
+it is a complete vintage-specific mapping, not only a revision layer: in every year 2015--2024, the
+weighted share of employed civilians whose code has no OCC2010 cell is \UnmHi\% (Section~\ref{sec:v92}).
+Each Census code maps to exactly one OCC2010 cell (checked as a unique key), so person records, their
+weights and their earnings are assigned whole, never split fractionally; 475 occupations have exposure.
+For example, OCC2010 430 (miscellaneous managers) is fed by three 2010 codes (0325, 0400, 0430), by the
+single 2012 code 0430 into which the revision folded them, and by five 2018 codes (0325, 0335, 0426, 0440,
+0705); the codes of every cell in every vintage are in \path{analysis/exploratory_v92/k3_crosswalk_vintages.csv}.
+A unique and complete key prevents duplicate and lost records; it does not show that an OCC2010 cell keeps
+the same occupational concept across the codings, which would need a label-level concordance audit not
+done here. \VcMerged{} of the 475 cells are fed by
 more than one Census code in at least one vintage (merged cells); they hold \VcMergedPreJ\% of junior
 and \VcMergedPreS\% of mid-career employment in 2015--2019. The merged cells, a stable-cell
 sensitivity and a coarser SOC-minor-group sensitivity are in Section~\ref{sec:v9}. Pay sample: wage and salary earnings above zero, 35 or more usual hours, 50--52 weeks
@@ -131,6 +139,15 @@ a divisor applied to a single quarter is not absorbed by the quarter effects in 
 Table~\ref{tab:cps} shows the fit without 2025Q4 and with an observed-month divisor. 2025Q4 entries come
 from December only (329 linked records, against 1,051--1,438 in other quarters). Link rates by age,
 exposure, period and rotation month, and an inverse-link-rate sensitivity, are in Section~\ref{sec:v9}.
+\emph{The linkage weights of that sensitivity.} The target is entries into employment, defined on the
+employed destination record of month $m$, which supplies the occupation and exposure (the origin record of
+a non-employed person has no current occupation). The backward link rate $r(a,q,t)$ is the
+WTFINL-weighted share, among month-$m$ records with a non-missing occupation, positive CPSIDP, rotation
+months 2--4 or 6--8 (so that the household was scheduled in $m-1$) and month $m-1$ collected, of those
+linked to a month-$(m-1)$ record, by band $a$ (22--25, 35--54, age at $m$), exposure quintile $q$ of the
+month-$m$ occupation and period $t$ (pre, post). Each entry is weighted by $\text{WTFINL}_m/r(a,q,t)$; no
+cell has $r=0$. Age-band transitions between the months are not adjusted (the band is that of month $m$),
+and rotation group enters only through the eligibility rule.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -250,18 +267,44 @@ Band & Quintile & Period & Cells & Zero & Dropped \\
 \centering\scriptsize
 \caption{Share of employed persons meeting the pay-sample restrictions (full-time, full-year,
 non-student wage and salary workers with positive earnings), by band, employment-weighted occupation
-exposure quintile and year; person-weighted (unweighted in brackets). Post-freeze, exploratory.}\label{tab:ftfy}
-\begin{tabular}{@{}llrrrrr@{}}
+exposure quintile and year (every year of the two windows, so the main-text averages can be
+reconstructed); person-weighted (unweighted in brackets). Post-freeze, exploratory.}\label{tab:ftfy}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-Band & Quintile & 2015 & 2017 & 2019 & 2023 & 2024 \\
+Band & Quintile & 2015 & 2016 & 2017 & 2018 & 2019 & 2023 & 2024 \\
 \midrule
 \tabinput{tables/supp_ftfy.tex}
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 About half of employed juniors and two-thirds to four-fifths of employed mid-career workers enter the
 pay sample. The junior rate rose by 4 to 7 points in every quintile from 2015 to 2024, most in the fourth; the pay estimate therefore describes a selected population whose composition moved.
+
+%==================================================================================================
+\section{The frozen estimates in full}\label{sec:hypfull}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{The estimates of the internally frozen plan with every column of the frozen classification
+(main-text Table~\ref{M-tab:hyp} shows a compact version). Percent is $100(e^\beta-1)$. Minimum detectable
+effects at 80\% power from the design simulations: employment 0.62$\Delta$, pay 0.40$\Delta$, hiring about
+$\Delta$, job-to-job 1.48$\Delta$, software 1--2.3$\Delta$; for hiring the achieved value, 2.1$\Delta$, is a
+precision summary (2.80 times the standard error implied by the interval's width), not a simulated
+power.}\label{tab:hypfull}
+\begin{adjustbox}{max width=\textwidth}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}rrllrrr>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.8cm}@{}}
+\toprule
+ & $\beta$ & \% & 90\% CI & 95\% CI & $p$ & Adj. & $\Delta$ & 90\% CI vs 0, $\pm\Delta$ & Label \\
+\midrule
+\tabinput{tables/supp_hypotheses_full.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
 
 %==================================================================================================
 \section{The common-weight decomposition}\label{sec:decomp}
@@ -322,10 +365,9 @@ Leave one major group out (range) & \LooJunLo{} to \LooJunHi & \LooMidLo{} to \L
 The bootstrap correlation of the growth slopes $b_J$ and $b_S$ is $+$\DecCorr{} (of the signed
 contributions $b_J$ and $-b_S$, $-$\DecCorr). A share above one means junior employment grew slightly
 faster where exposure is higher while mid-career employment grew much faster. Under every weighting and
-influence check the mid-career contribution is the larger one at the point estimate; no uncertainty is
-reported for the alternative weightings, and the junior slope's point estimate ranges from slightly
-negative (juniors' own weights) to positive (equal weights, or without office and administrative
-support).
+influence check the mid-career contribution is the larger one at the point estimate; the junior slope's
+point estimate ranges from slightly negative (juniors' own weights) to positive (equal weights, or without
+office and administrative support). Intervals for the junior-weighted split are in Section~\ref{sec:v92}.
 
 \paragraph{The majority contrast.} With $b_\text{rel}<0$, the share $-b_S/b_\text{rel}$ exceeds one-half
 exactly when $b_S+b_J>0$:
@@ -337,7 +379,10 @@ From the stored draws (\texttt{exploratory\_v6/e5\_draws.csv}, 999 draws, seed 2
 95\% \MajCNinetyFive), positive in \MajFrac\% of the draws. (The 14 November log reports the same
 contrast with the opposite sign, $D=(-b_S)-b_J=\DomD$.) The share of draws describes the bootstrap; it
 is not a posterior probability that the claim is true. The share's 95\% interval (\DecShareNinetyFive)
-allows less than half.
+allows less than half. The equivalence needs $b_\text{rel}<0$, which holds in every occupation draw but
+not in every major-group draw ($b_\text{rel}\geq 0$ in \CmMgNonneg\% of them, $|b_\text{rel}|<0.01$ in
+\CmMgNear\%), so under the major-group bootstrap the linear contrast, not the ratio, is the interpretable
+summary.
 
 \paragraph{What the bootstrap is uncertain about.} The target of inference is the gradient across a
 population of occupations of which these are treated as a draw, with each occupation's survey counts,
@@ -462,7 +507,11 @@ giving \SSakm{} (0.029 with residuals under the null). The \emph{effective numbe
 the same concentration measure over the 22 groups. The two counts describe different aggregation
 levels (occupations within the score, groups within the inference). AKM inference assumes the
 group-level residual terms are independent across groups and that there are many effective shocks;
-13.9 is few, so the standard error is itself imprecise. The scores are exposure measures, not
+13.9 is few, so the standard error is itself imprecise. The calculation is an approximation: it treats
+the projection of the residualized regressor on the 22 group shares as the regressor's shock-driven part,
+leaves within-group variation of exposure in the residual design, and has not been checked for
+finite-group size; it is a diagnostic beside the linear form, not an alternative interval for any
+headline. The scores are exposure measures, not
 randomized shocks, so a shock-robust variance does not create causal identification, and the check
 does not validate the inference of the nonlinear state--industry PPML, which is a different estimand.
 
@@ -552,18 +601,82 @@ Study & Their finding & Ours & Reading \\
 \end{tabularx}
 \end{table}
 
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\caption{The hiring estimate beside the published QWI results. Exposure measures, scales, age bands,
+outcomes and windows differ and have not been harmonized here, so only directions are compared.}\label{tab:repl}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.4cm}X@{}}
+\toprule
+Published result & Ours & Direction \\
+\midrule
+\citet{tucker2026}: early-career employment in the top vs bottom industry quintile, about $-12\%$ (22--24, same band) & hiring \HoneB; same exposure measure \GptOne & Not directly comparable (employment vs hires); opposite signs \\
+\citet{tucker2026}: the 22--24 hiring rate dropped and largely recovered by early 2025; counts stayed depressed & count gradient below 2019 after 2022 & Same sign as their counts; we did not estimate a time path of the hiring rate (our rate fit, \HireRate, is a single pooled coefficient) \\
+\citet{wu2026}: all hires $-0.0081$, stable hires $-0.0165$ per sd of his industry exposure (22--34) & \HoneB{} (all new hires); \Hirns{} (stable) & Opposite sign for all hires, same sign for stable hires; not harmonized \\
+\citet{wu2026}: stable hires split exactly into entry rate $+0.0031$ and base $-0.021$ & separate PPML fits: rate \HireRate; base \EmpBase & Same signs; ours do not add up to our headline (they sum to $-0.008$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 %==================================================================================================
 \section{Frozen event studies}\label{sec:robfig}
 
-
+The frozen employment event study was shown beside the inclusive path in earlier drafts; it is kept here,
+with the pay event study, for the record (main text, Section~\ref{M-sec:timing}).
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{../figures/p4_es_h2_h3.pdf}
 \caption{Frozen event studies of junior employment and the pay gap, reference 2019, 2020--2022
-excluded by design (the employment panel is also shown beside the inclusive path in the main text).
+excluded by design.
 Gray: $\pm\Delta$ for scale. Intervals: employment CR1, pay CR3, not the tests of record.}\label{fig:esacs}
 \end{figure}
+
+%==================================================================================================
+\section{The bootstrap algorithm}\label{sec:algo}
+
+The employment and hiring tests of record, and the major-group check, use one function,
+\path{p4_estimators.ppml_wild_record}; only the cluster codes passed to it differ (occupations, bridged
+industries or major groups). The box gives every convention needed to rebuild it.
+
+\begin{center}
+\fbox{\begin{minipage}{0.95\textwidth}\small
+\textbf{Restricted wild score bootstrap with test inversion} (frozen code, tag \texttt{prereg-p4-v1})
+\begin{enumerate}[leftmargin=1.4em]
+\item \emph{Draws.} One $B\times G$ matrix $W$ of Webb six-point weights ($\pm\sqrt{3/2}$, $\pm1$,
+$\pm\sqrt{1/2}$, equally likely) is drawn once from the stage's own random stream (config seed and stage
+name; e.g.\ key \texttt{v92\_major\_B99999}) and reused at every null value $b_0$. $G$ is the number of
+cluster codes.
+\item \emph{Restricted fit at $b_0$.} PPML of the outcome on the fixed effects alone with offset
+$b_0x$ (pyfixest \texttt{fepois}; fixed-effect tolerance $10^{-8}$, IWLS tolerance $10^{-10}$); the fixed
+effects are re-estimated at every $b_0$ (no other nuisance adjustment). Singletons and separated
+observations are dropped by pyfixest; a fit that fails raises an error (in simulations it is counted as
+a failed replication, never dropped).
+\item \emph{Scores.} $\tilde x$ = the regressor partialled on all fixed effects with weights $\mu_0$
+(pyfixest \texttt{demean}, tolerance $10^{-10}$; non-convergence raises); $r=y-\mu_0$; cluster scores
+$S_g=\sum_{i\in g}\tilde x_ir_i$. No leverage or small-sample correction is applied.
+\item \emph{Statistics.} $t=\sum_gS_g/\sqrt{\sum_gS_g^2}$ and, for each draw, the re-studentized
+$t^*_b=\sum_gw_{bg}S_g/\sqrt{\sum_gw_{bg}^2S_g^2}$.
+\item \emph{$p$-value.} Two-sided, symmetric: $p=B^{-1}\#\{b:|t^*_b|\geq|t|\}$, with no $+1$ finite-draw
+correction (so $1/B$ is the smallest positive value).
+\item \emph{Intervals.} For level $1-\alpha$, $c_\alpha(b_0)$ is the $\lceil\alpha B\rceil$-th largest
+$|t^*_b|$; $b_0$ is accepted when $|t(b_0)|\leq c_\alpha(b_0)$. The acceptance set is taken to be an
+interval around $\hat\beta$; each endpoint is the root of $|t(b_0)|-c_\alpha(b_0)$ found by Brent's method
+(tolerance $10^{-5}$) between the nearest accepted and rejected evaluations, searching outward from the
+CR1 Wald endpoint in steps growing by 1.5 up to $\hat\beta\pm6$ CR1 standard errors; a side still accepted
+there is reported open (an edge flag). Disconnected acceptance sets are not searched for.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+\paragraph{Procedure to output.} Frozen employment and hiring records: \path{p4_analysis.wild_record}
+inside \path{p4_run} (record \path{findings.yaml}). Major-group check: \path{exploratory_v9.py c9} (999
+draws, \path{c9_major_clusters.json}) and \path{exploratory_v92.py k1} (99,999 draws,
+\path{k1_major_stable.json}). Validation: \path{sims_v9.py} and \path{sims_v92.py} (summaries
+\path{c2_sims_summary.json}, \path{v92_sims_summary.json}). Decomposition bootstraps:
+\path{decomposition_v5.py}, \path{exploratory_v9.py c5}, \path{exploratory_v92.py k4}. Pay (CR3) uses
+\path{p4_estimators} through pyfixest and is not a bootstrap.
 
 %==================================================================================================
 \section{The design search}\label{sec:dryrun}
@@ -581,11 +694,16 @@ seeds, with the methods held fixed, and separate stress designs were run after t
 \paragraph{The simulation designs.} Code: \texttt{src/ailabor/analysis/p4\_sim.py} (generators),
 \texttt{p4\_realdry.py} (real layouts), \texttt{p4\_dryrun.py} (summaries and criteria); every parameter
 below is a stated assumption, not an estimate from data.
-\emph{Layouts.} Real cell structures: the QWI state $\times$ bridged industry $\times$ band $\times$
-quarter grid with its actual missing-cell pattern (Alaska and Michigan ending early), the 475 OCC2010
-occupations with their exposure and major groups, the real industry exposure, and the ACS sample
-persons per occupation and band (12-year mean, so no time change). Outcomes, cell sizes beyond those
-counts, and all shocks are simulated.
+\emph{Layouts: what is fixed and what is simulated.} Fixed in every run (selection, fresh-seed and
+stress): the QWI state $\times$ bridged industry $\times$ band $\times$ quarter grid with its actual
+missing-cell pattern (Alaska and Michigan ending early), the 475 OCC2010 occupations with their exposure
+and SOC major-group assignment (22 groups of 4 to 64 occupations), the real industry exposure, and the ACS
+sample persons per occupation and band (12-year mean, so no time change). Drawn once per seed (a
+``layout''): the absorbed occupation $\times$ band, band $\times$ year and occupation $\times$ year
+effects, the mid-career/junior ratios, and the pay-sample and education probabilities. Drawn in every
+replication: the unabsorbed shocks, the sampled persons and their weights, and the outcomes. So the
+fresh-seed runs hold out new layouts and new outcomes but not new occupations, exposures, groupings or
+missingness patterns.
 \emph{Employment (H2).} Population counts
 $N^*_{o,a,y}=\exp(\alpha_{o,a}+\gamma_{a,y}+\delta_{o,y}+\beta e_o\,\mathrm{Post}_y J_a+u_{o,a,y})$ with
 $\alpha$ from the real sample sizes and a lognormal mid-career/junior ratio, absorbed effects
@@ -634,27 +752,54 @@ linkage weights, and two code fixes in the crosswalk check before any stable-cel
 are exploratory: no label, outside every frozen family, and the frozen record is unchanged. They ran on
 three cores from the pinned raw view.
 
-\paragraph{Fresh-seed validation and stress designs.} The frozen procedures, unchanged, on new layouts
-and outcomes from the frozen generators with a new seed (20261116; the selection runs used 4800), and
-on five stress designs for employment and one for pay that change one feature at a time
-(Table~\ref{tab:v9sims}). The pre-trend designs add a linear junior $\times$ exposure trend that
-continues into the post years, which shifts the frozen pooled contrast by $6.5\times$ the yearly slope
-(0.029 and 0.059); for them the table reports how often the test of record rejects $\beta=0$ and how
-often the bootstrap-calibrated pre-trend test rejects.
+\subsection{Fresh-seed validation and stress designs}\label{sec:v9sims}
+
+The frozen procedures, unchanged, on new layouts and outcomes from the frozen generators with a new seed
+(20261116; the selection runs used 4800; what a new seed changes is listed in
+Section~\ref{sec:dryrun}), and on five stress designs for employment and one for pay that change one
+feature at a time. Table~\ref{tab:v9sims} is the calibration check at the planted effect;
+Table~\ref{tab:v9stress} the stress designs. The pre-trend designs add a linear junior $\times$ exposure
+trend that continues into the post years. That trend shifts the frozen pooled contrast itself, by
+$6.5\times$ the yearly slope (0.029 and 0.059; 6.5 is the distance between the mean post year and the mean
+pre year), so in those rows ``rejects $\beta=0$'' is not a size: the planted structural effect is zero but
+the pooled contrast the estimator targets is not. Their table therefore reports coverage of both targets
+separately.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Frozen inference on fresh seeds and stress designs (simulated outcomes, real layouts). Rates
-with Wilson 95\% Monte Carlo intervals in brackets (for 95\% coverage the interval is about
-$\pm0.014$ at 1,000 replications and $\pm0.02$ at 500). Employment and hiring: restricted wild score bootstrap test of
-record and its inverted intervals; pay: CR3 with $t(473)$. ``CR1 90\%'': coverage of the CR1 interval
-shown in the paper's figures. Bias: mean estimate minus the planted $\beta$.}\label{tab:v9sims}
+\caption{Calibration: the frozen inference on fresh seeds at the planted effect (simulated outcomes, real
+layouts). Rates with Wilson 95\% Monte Carlo intervals in brackets (for 95\% coverage about $\pm0.014$ at
+1,000 replications, $\pm0.02$ at 500 and $\pm0.03$ at 200--250). Employment and hiring: restricted wild
+score bootstrap test of record and its inverted intervals; pay: CR3 with $t(473)$. Rejection at 5\% is the
+size at $\beta=0$ and the power otherwise. ``CR1 90\%'': coverage of the CR1 interval. Bias: mean estimate
+minus the planted $\beta$.}\label{tab:v9sims}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lrllllrl@{}}
+\begin{tabular}{@{}lrlllrl@{}}
 \toprule
-Design & $R$ & Rejection at 5\% & 95\% coverage & 90\% coverage & CR1 90\% & Bias & Pre-test rejects \\
+Design & $R$ & Rejection at 5\% & 95\% coverage & 90\% coverage & CR1 90\% & Bias \\
 \midrule
 \tabinput{tables/supp_v9_sims.tex}
+\tabinput{tables/supp_v92_occminus.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Stress designs, one feature changed at a time, planted structural effect $\beta=0$. ``Rejects
+$\beta=0$'' is a size only where the pooled contrast is zero (all rows but the pre-trend rows). Coverage
+of the planted $\beta$ and, for the pre-trend rows, of the pooled trend-shifted contrast $\beta+6.5\lambda$
+that the estimator targets. Wilson 95\% Monte Carlo intervals in brackets. Mean minus planted $\beta$: for
+the pre-trend rows this is the trend shift, not an estimator bias.}\label{tab:v9stress}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrlllrrl@{}}
+\toprule
+Design & $R$ & Rejects $\beta=0$ & \multicolumn{2}{c}{95\% coverage of} & CR1 90\% & Mean $-$ planted & Pre-test \\
+\cmidrule(lr){4-5}
+ & & & planted $\beta$ & pooled contrast & & & rejects \\
+\midrule
+\tabinput{tables/supp_v9_stress.tex}
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -662,24 +807,30 @@ Design & $R$ & Rejection at 5\% & 95\% coverage & 90\% coverage & CR1 90\% & Bia
 
 On fresh seeds the frozen procedures behave as at selection, with 90\% coverage for employment closer
 to nominal than before (\SimENCovN{} and \SimEPCovN{}, against 0.884 and 0.868 at selection), so the
-selection-stage shortfall is consistent with Monte Carlo error; the CR1 intervals drawn in the figures remain
-below nominal. Pay and hiring are within Monte Carlo error of nominal, the hiring cell with only
-\SimHNR{} replications. Among the stress designs, serial dependence within occupations does not harm the
-test of record, sparse cells make it somewhat liberal, and a shock shared by the occupations of a major
-group makes it clearly liberal (size \SimEMgSize): occupation clusters cannot capture dependence across
-occupations, which is one reason the major-group bootstrap of the decomposition (below) is wider. Under
-the modest pre-trends, the estimate is shifted by the trend (mean \SimETaMean{} and \SimETbMean), the
-test of record rejects $\beta=0$ in most replications, its intervals cover the trend-shifted value at
-the nominal rate (\SimETaCovShift{} and \SimETbCovShift{} at 95\%), and the pre-trend test detects the trend
-in \SimETaPrePct\% and \SimETbPrePct\% of replications: these designs show what the pre-test cannot rule out,
-not a failure of the interval.
+selection-stage shortfall is consistent with Monte Carlo error; the CR1 intervals remain below nominal.
+The v9.2 run adds the observed, negative direction ($\beta=-\Delta$, last row of
+Table~\ref{tab:v9sims}), so symmetry is shown rather than presumed. Pay is within Monte Carlo error of
+nominal; the hiring cell, with only \SimHNR{} replications, is compatible with nominal size but is not a
+tight calibration. Among the stress designs, serial dependence within occupations does not harm the test
+of record, sparse cells make it somewhat liberal, and a shock shared by the occupations of a major group
+makes it clearly liberal (size \SimEMgSize): occupation clusters cannot capture dependence across
+occupations. The major-group procedures in that design are validated in Section~\ref{sec:v92}. Under the
+modest pre-trends, the test of record rejects $\beta=0$ in most replications, its intervals cover the
+trend-shifted contrast at the nominal rate (\SimETaCovShift{} and \SimETbCovShift{} at 95\%), and the
+pre-trend test detects the trend in \SimETaPrePct\% and \SimETbPrePct\% of replications. These designs show
+that a small drift can produce much of the observed scale and that the pre-test cannot rule it out; they
+do not estimate the drift in the data, and they are not a failure of the interval.
+
+\subsection{Decomposition and age-band checks}\label{sec:v9dec}
 
 \paragraph{Decomposition: two other uncertainty experiments.} \emph{Survey sampling.} Recomputing the
 whole decomposition with each of the 80 ACS replicate weights (the 455 occupations fixed, base weights
 replicated) gives successive-difference standard errors of \VcSdrJ{} ($b_J$), \VcSdrM{} ($b_S$),
 \VcSdrR{} ($b_\text{rel}$), \VcSdrMaj{} ($b_S+b_J$) and \VcSdrShare{} (share), against occupation-bootstrap
-standard deviations of \VcOccJ, \VcOccM, \VcOccR{} and \VcOccMaj: sampling error in the survey counts is
-a small part of the uncertainty next to variation across occupations. \emph{Dependence within major
+standard deviations of \VcOccJ, \VcOccM, \VcOccR{} and \VcOccMaj: in these calculations the survey-only
+standard errors are much smaller. The two experiments measure different sources of uncertainty, and no
+combined design is constructed (adding their variances would need a defended model of how the sources
+relate), so this is a comparison, not a decomposition of total uncertainty. \emph{Dependence within major
 groups.} Resampling the 22 SOC major groups (occupations kept together; 999 draws, seed 20261116) gives
 standard deviations of \VcMgJ, \VcMgM, \VcMgR{} and \VcMgMaj, and 95\% intervals of \VcMgJNinetyFive{} for
 $b_J$, \VcMgMNinetyFive{} for the mid-career contribution, \VcMgRNinetyFive{} for the relative slope and
@@ -694,7 +845,7 @@ pairwise fits.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Age-band slopes and contrasts (log points per sd of exposure; CR1, normal 95\% intervals; Wald
+\caption{Age-band slopes and contrasts (log points per sd of exposure; CR1, normal 95\% intervals for every row; Wald
 tests $F$ with $G-1=474$ denominator degrees of freedom).}\label{tab:v9bands}
 \begin{tabular}{@{}lrl@{}}
 \toprule
@@ -710,6 +861,8 @@ near-zero 26--34 slope. The junior gradient also depends on which part of the co
 against: the four sub-band slopes differ ($p=\VsSubP$), and against 45--49 the junior slope is
 \VsSubHi{} with an interval that includes zero. The headline comparator, 35--54, averages over
 sub-bands that moved differently.
+
+\subsection{Selection, linkage, crosswalk and coverage}\label{sec:v9other}
 
 \paragraph{Selection into the pay sample, aligned with the estimate.} Table~\ref{tab:v9sel} shows the
 share of employed persons meeting each pay-sample restriction in the two estimation windows (all
@@ -744,7 +897,7 @@ None of this measures selection on unobservables.
 (Table~\ref{tab:v9link}; mid-career 35--53, so that ageing out of the 22--54 extract does not count as
 attrition). Link rates fell in the post period for both bands, by similar amounts, and vary little
 across exposure quintiles. Weighting each entry by the inverse of its month-$m$ record's backward link
-rate (band $\times$ quintile $\times$ period) leaves the entries estimate at \VlinkEnt{}
+rate (Table~\ref{tab:v9back}; formula in Section~\ref{sec:data}) leaves the entries estimate at \VlinkEnt{}
 (Table~\ref{tab:cps}).
 
 \begin{table}[!htbp]
@@ -761,6 +914,28 @@ Quintile & pre & post & pre & post \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{CPS backward link rates used by the inverse-link weights (\%, WTFINL-weighted): among eligible
+month-$m$ records (rotation months 2--4, 6--8, month $m-1$ collected, occupation present), the share linked
+to a month-$(m-1)$ record, by band at $m$ and exposure quintile of the month-$m$ occupation.}\label{tab:v9back}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{22--25} & \multicolumn{2}{c}{35--54} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Quintile & pre & post & pre & post \\
+\midrule
+\tabinput{tables/supp_v92_backlink.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The backward rates (\BackLo--\BackHi\%) fell in the post period by similar amounts in both bands and vary
+little across quintiles, so the reweighting is a coarse adjustment. That the entries estimate barely moves
+under it is evidence about this adjustment only: it does not establish that attrition is ignorable, it is
+not a validation of occupation-only clustering for linked records (repeated persons and the survey design
+are not modeled), and effective sample sizes and rotation-group sensitivities were not computed.
 
 \paragraph{Occupation crosswalk.} \VcMerged{} of the 475 OCC2010 cells are fed by more than one Census
 code in at least one coding vintage (``merged''); they hold \VcMergedPreJ\% (2015--2019) and
@@ -801,6 +976,143 @@ freeze: main Figure~\ref{M-fig:esh1}, left; 2022Q1--Q4 coefficients \VqA, \VqB, 
 (CR1; output \path{exploratory_v9/c8_quarterly_es.json}).
 
 %==================================================================================================
+\section{Post-freeze checks of 17 November 2026}\label{sec:v92}
+
+The author approved these checks on 17 November after the v9.1 critiques; each was specified in the
+decisions log before it was run, including the number of bootstrap draws and replications, with one logged
+run note (the replication counts of two simulation cells were cut to 250 under a rule set in advance,
+before any result was read). They are exploratory: no label, outside every frozen family; the frozen record
+and the v9.1 outputs are unchanged. Scripts \path{analysis/exploratory_v92.py} and
+\path{analysis/sims_v92.py}; outputs in \path{analysis/exploratory_v92/}.
+
+\subsection{The major-group check with 99,999 draws}
+
+The v9.1 major-group test of record used 999 draws and gave $p=0.049$, whose Monte Carlo standard error,
+about \MgOldPmc, is large next to its distance from 0.05. Recomputed once with \MgBB{} draws from a new
+stream (the draw count fixed in advance; a precision fix, not a new test): $p=\MgBP$ (Monte Carlo standard
+error \MgBPmc, Monte Carlo 95\% interval \MgBPmcLo--\MgBPmcHi), 95\% interval \MgBNinetyFive{} and 90\%
+interval \MgBNinety{}, from \MgBFits{} restricted fits with no open endpoint. The result is borderline in
+either case and is reported as an estimate with its interval and $p$, not as a pass or fail. Leaving out
+one major group at a time (CR1 by occupation), the estimate ranges from \LogoLo{} (without group
+\LogoMinG) to \LogoHi{} (without group \LogoMaxG). The groups are unequal, from 4 to 64 occupations.
+
+\subsection{Validation of the major-group procedures}
+
+The occupation-clustered test is liberal when a shock is shared by the occupations of a major group
+(Table~\ref{tab:v9stress}). Table~\ref{tab:v92sims} runs the two major-group procedures used in the main
+text in that design and without it: the restricted wild score test with 22 clusters, and the
+major-group pairs bootstrap of the accounting split. The layout is the real one (the real, unequal group
+sizes), with a fresh layout draw (seed 20261117). Decomposition targets are the same split computed on
+the expected counts of the layout. A replication whose fit failed counts as neither rejecting nor
+covering.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{The major-group procedures in simulation (real layout, 22 SOC major groups). Test of record:
+restricted wild score bootstrap with 22 clusters, 999 draws, inverted intervals; CR1 with 22 clusters
+beside it. Split: 95\% percentile intervals of the major-group pairs bootstrap (999 draws) for the relative
+slope, the majority contrast $b_S+b_J$ and the junior slope $b_J$. Rejection (size at $\beta=0$, power at $-\Delta$) with a Wilson 95\% Monte Carlo
+interval; coverage intervals are about $\pm0.02$ at 500 and $\pm0.03$ at 250 replications.}\label{tab:v92sims}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrlrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Test of record (22 clusters)} & \multicolumn{2}{c}{CR1 (22 clusters)} & \multicolumn{3}{c}{Split, 95\% coverage} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+Design & $R$ & Rejection at 5\% & 95\% cov. & 90\% cov. & Rejection & 95\% cov. & $b_\text{rel}$ & $b_S+b_J$ & $b_J$ & Failed \\
+\midrule
+\tabinput{tables/supp_v92_sims.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+With a shock shared within major groups, the 22-cluster test of record had size \MgSNSize{}
+\MgSNSizeMc{} and 95\% coverage \MgSNCovNF{} at $\beta=0$, and coverage \MgSMCovNF{} at the observed
+direction $\beta=-\Delta$ (power \MgSMSize); without a shared shock its size was \MgNNSize{} \MgNNSizeMc{} over
+\MgNNR{} replications, within Monte Carlo error of nominal but on the liberal side. CR1 with the same 22
+clusters was liberal in every design (size \MgSNCrSize{} and \MgNNCrSize), so the paper uses the bootstrap
+test, not the 22-cluster CR1 interval, for the coarse-cluster reading. No fit failed and no interval
+endpoint was open. The major-group bootstrap of the accounting split covered the majority contrast at
+about the nominal rate (\MgSNDecMaj, \MgSMDecMaj{} and \MgNNDecMaj) and the junior slope slightly below it
+(\MgSNDecJ, \MgSMDecJ, \MgNNDecJ), and the relative slope below it (\MgSNDecRel, \MgSMDecRel{} and
+\MgNNDecRel): its relative-slope interval is somewhat too narrow, so the statement that the relative
+slope stays negative under that bootstrap is a little less secure than its interval suggests. The check
+used one shock size (sd 0.04), the real group layout and three designs; other shock sizes, influential
+single groups and other dependence structures were not simulated.
+
+\subsection{Composition of the 2024 widening}
+
+Table~\ref{tab:v92comp} refits the frozen pooled form and the event study (frozen years, reference 2019)
+on subsets of persons and on a standardized sample. Standardization reweights each person by
+$\pi_{a,k,2015\text{--}19}/\pi_{a,k,y}$, the national share of composition cell $k$ (single year of age
+$\times$ bachelor's degree $\times$ native-born) within band $a$ in the base period over its share in year
+$y$, so each band keeps its 2015--2019 mix on these margins in every year. With every year included, the
+2024 minus 2023 step is \IncTT{} (95\% \IncTTNinetyFive{} clustered by occupation, \IncTTMgNinetyFive{} by
+major group).
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Where the 2024 widening sits (descriptive; CR1 by occupation, normal 95\% intervals). Subsets
+keep both bands' persons in the subset (single-age rows: juniors of that age against all 35--54-year-olds).
+Differences between rows are not tested.}\label{tab:v92comp}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrlrrrl@{}}
+\toprule
+ & \multicolumn{2}{c}{Pooled 2023--24 vs 2015--19} & \multicolumn{2}{c}{Event study (ref.\ 2019)} & \multicolumn{2}{c}{2024 minus 2023} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Sample & $\beta$ & 95\% CI & 2023 & 2024 & Step & 95\% CI \\
+\midrule
+\tabinput{tables/supp_v92_comp.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+So what: holding the age, education and nativity mix fixed leaves the level of the gradient unchanged and
+removes about a quarter of the 2024 step; the step appears among natives and graduates' gradient is near
+zero throughout. A change in these margins of composition is therefore not the explanation of the
+widening, but other margins and the revision's age detail were not checked, so an artifact is narrowed, not
+excluded. \emph{Crosswalk completeness:} in every year 2015--2024 the weighted share of employed civilians
+whose occupation code has no OCC2010 cell is \UnmHi\%, and every mapped civilian code has an exposure score.
+
+\subsection{The split under other weights and the major-group bootstrap}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{The accounting split (log points per sd) with 95\% percentile intervals under two weightings and
+two bootstraps (999 draws each). Last column: share of draws with $b_\text{rel}\geq0$, where the ratio
+share is undefined or reversed. Common weights, occupation bootstrap: the stored v5 draws; major-group
+bootstrap: regenerated with its seed (20261116) and checked to reproduce the stored intervals
+(\CmMgRepro).}\label{tab:v92decomp}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lllllr@{}}
+\toprule
+ & Junior $b_J$ & Mid-career $b_S$ & Relative $b_\text{rel}$ & Majority $b_S+b_J$ & $b_\text{rel}\geq0$ (\%) \\
+\midrule
+\tabinput{tables/supp_v92_decomp.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{../figures/p4_decomp_joint.pdf}
+\caption{Bootstrap draws of the junior slope $b_J$ and the mid-career slope $b_S$ (common weights; 999
+draws each, resampling occupations or major groups). The draws lie along the diagonal: the relative slope
+$b_J-b_S$ (distance above the solid line $b_S=b_J$) is well determined, while the split along the line is
+not. Above the dashed line $b_S=-b_J$ the mid-career contribution is the larger part.}\label{fig:joint}
+\end{figure}
+
+The two slopes are strongly correlated across draws (\CmOccCorr{} resampling occupations, \CmMgCorr{}
+resampling major groups), which is why the relative slope is far better determined than its parts
+(Figure~\ref{fig:joint}). With juniors' own weights the junior slope is \JwJ{} and the relative slope
+\JwR; its majority contrast, \JwMaj, has a 95\% interval of \JwOccMaj{} resampling occupations and
+\JwMgMaj{} resampling major groups. Under the major-group bootstrap the relative slope is non-negative in
+\CmMgNonneg\% (common) and \JwMgNonneg\% (junior weights) of draws, so the ratio share is not a usable
+summary there.
+
+%==================================================================================================
 \section{The run and what the record lacks}\label{sec:run}
 
 \paragraph{Provenance.} The analysis plan (\texttt{preregistration/p4\_missing\_juniors.md}) was
@@ -837,11 +1149,16 @@ Record & sha256 \\
 \end{table}
 
 \paragraph{File names and versions.} Script and output names carry the draft version that introduced
-them (\path{decomposition_v5.py}, \path{exploratory_v6.py}, \path{exploratory_v9.py}, \path{sims_v9.py});
-the v9.1 PDFs are built from branch \path{p4-v8}, which merges \path{p4-v2}. Bootstrap and simulation
+them (\path{decomposition_v5.py}, \path{exploratory_v6.py}, \path{exploratory_v9.py}, \path{sims_v9.py},
+\path{exploratory_v92.py}, \path{sims_v92.py}); the v9.2 PDFs are built from branch \path{p4-v8}, which
+merges \path{p4-v2}. Bootstrap and simulation
 draws are stored from v8 on; regenerated draws use the frozen seeds and the frozen record is never
 overwritten. \path{tests/unit/test_p4_employment_rate_audit.py} checks the audit below. Hashes establish
-file identity, not chronology or correctness; no immutable archive has been deposited yet.
+file identity, not chronology or correctness. \emph{Release status:} no immutable release of v9.2 exists
+yet; the commit of branch \path{p4-v8} that builds these PDFs is the reference until an archive is
+deposited. The JSON manifest keeps its v6 file name but is regenerated for every draft and lists the v9.2
+outputs; the ACS, QWI and CPS microdata and the exposure scores with redistribution limits (Webb) must be
+obtained separately, as listed in \path{data/provenance.jsonl} and \path{docs/permissions.md}.
 
 \paragraph{Regeneration.} Environment: \path{uv.lock} and \path{renv.lock}. Frozen record:
 \path{python -m ailabor.analysis.p4_run}; post-freeze outputs: the scripts above with
@@ -877,11 +1194,10 @@ variants, is in \path{analysis/audit_employment_rate.json}.
 
 \paragraph{Not in the record.} \emph{Never computed:} jobs and pay by group in level terms; level
 series for pay; a total band for the next-stage calculation; the exploratory US timing test after
-Lodefalk et al. \emph{Computed after the freeze:} the preregistered exploratory quarterly QWI display
-showing 2022 quarter by quarter (main Figure~\ref{M-fig:esh1}, left; check V9-C8), which differs from the
-yearly ACS timing estimates of main Figure~\ref{M-fig:timing}. \emph{Computed but not retained:} the 999 software placebo draws, of which
-the frozen run stored five quantiles. \emph{Not rerun or reconstructed:} none of these after the
-freeze.
+Lodefalk et al. \emph{Planned in the frozen plan but computed only after the freeze:} the exploratory
+quarterly QWI display showing 2022 quarter by quarter (main Figure~\ref{M-fig:esh1}, left; check V9-C8).
+\emph{Computed but draws not retained:} the 999 software placebo draws, of which the frozen run stored
+five quantiles. \emph{Not reconstructed:} none of the above has been rebuilt from the frozen run.
 
 %==================================================================================================
 \section{Annex: archival accounting scenarios (not an empirical loss estimate)}\label{sec:annex}
@@ -900,7 +1216,9 @@ a cohort of juniors missing from exposed occupations, and nothing else adjusted,
 31--34-year-olds would those occupations have nine years later? The decomposition
 (\ref{sec:decomp}) does not support that premise at the point estimate. The calculation multiplies the
 junior shortfall in each major group by the synthetic-cohort ratio
-$\pi_o=N_{o,31\text{--}34,2019}/N_{o,22\text{--}25,2010}$, which is not a retention probability. The
+$\pi_o=N_{o,31\text{--}34,2019}/N_{o,22\text{--}25,2010}$, which is not a retention probability and not an
+estimated response parameter: nothing here identifies how later entry would respond to a junior shortfall,
+and no confidence band could repair an unidentified mapping from an age-stock gradient to missing entrants. The
 group centers sum to \MoneThirtyTwo{} fewer 31--34-year-olds in 2032 and \MoneThirtyThree{} in 2033.
 The ranges below come from crossing the input intervals (the junior estimate's 90\% or 95\% interval
 and the replicate-weight range of $\pi$); they have no stated output coverage, and no aggregate

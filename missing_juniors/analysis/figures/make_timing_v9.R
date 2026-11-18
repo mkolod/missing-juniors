@@ -50,7 +50,9 @@ fig_emp <- function(mode) {
         "Left: post-freeze, exploratory (decisions 2026-11-12). Right: frozen. Dashed: ChatGPT (30 Nov 2022).", sep = "\n"),
       theme = theme_ailabor(mode))
 }
-ail_save(fig_emp, "p4_timing_emp", out, height = 3.9)
+# v9.2: the employment timing figure is now drawn by make_v92_figures.R (all years, occupation and
+# major-group intervals); the frozen panel is in the supplement (p4_es_h2_h3). Kept for the record:
+# ail_save(fig_emp, "p4_timing_emp", out, height = 3.9)
 
 # ---- hiring: exploratory quarterly incl. 2020-22 (V9-C8) | frozen quarterly ---------------------------
 hq <- rd(file.path(pp, "analysis/exploratory_v9/c8_quarterly_es.csv"))

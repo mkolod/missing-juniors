@@ -284,7 +284,7 @@ def main() -> None:
         for r in ft:
             piv.setdefault((r["band"], int(r["quintile"])), {})[int(r["year"])] = (float(r["weighted"]), float(r["unweighted"]))
         write("supp_ftfy.tex", "\n".join(
-            f"{b} & Q{q} & " + " & ".join(f"{v[y][0]:.3f} ({v[y][1]:.3f})" for y in (2015, 2017, 2019, 2023, 2024)) + " \\\\"
+            f"{b} & Q{q} & " + " & ".join(f"{v[y][0]:.3f} ({v[y][1]:.3f})" for y in (2015, 2016, 2017, 2018, 2019, 2023, 2024)) + " \\\\"
             for (b, q), v in sorted(piv.items())) + "\n")
         fl = list(csv.DictReader(open(xd / "e2_qwi_flow.csv")))
         agg: dict = {}
@@ -349,6 +349,7 @@ def main() -> None:
             c = C3[key]["cr1"]
             M[nm + "CrNinetyFive"] = ci(c["lo95"], c["hi95"])
     v9_tables(d, M, xd)
+    v92_tables(M)
     aud = HERE.parent / "analysis" / "audit_employment_rate.json"
     if aud.exists():
         import json
@@ -360,25 +361,39 @@ def main() -> None:
     write("macros.tex", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
 
     # ---- Table: the preregistered hypotheses --------------------------------------------------------
-    rows = []
+    rows, crows = [], []
     def hrow(name, b, rec, p, adj, delta, pos, lab):
         rows.append(f"{name} & {f(b, 3, True)} & {pct(b)} & {ci(rec['lo90'], rec['hi90'])} & {ci(rec['lo95'], rec['hi95'])} & "
                     f"{pval(p)} & {adj} & {delta} & {pos} & {lab} \\\\")
+        crows.append(f"{name} & {f(b, 3, True)} & {ci(rec['lo90'], rec['hi90'])} & {ci(rec['lo95'], rec['hi95'])} & "
+                     f"{pval(p)} & {adj} & {lab} \\\\")
     rows.append(r"\multicolumn{10}{@{}l}{\emph{Confirmatory family (Holm over two)}}\\")
+    crows.append(rows[-1])
     hrow("Junior employment, ACS (H2)", H2r["beta"], H2r, H2r["p"], pval(fam["H2"]["p_holm"]), "0.045", "excludes 0; crosses $-\\Delta$", "detected")
     mgf = HERE.parent / "analysis" / "exploratory_v9" / "c9_major_clusters.json"
     if mgf.exists():
         import json
         MG = json.loads(mgf.read_text())["major_group"]
         R_ = MG["record"]
-        rows.append(f"\\quad clustered by 22 SOC major groups (post-freeze; no label) & {f(R_['beta'], 3, True)} & {pct(R_['beta'])} & "
+        rows.append(f"\\quad clustered by 22 SOC major groups, 999 draws (v9.1; post-freeze; no label) & {f(R_['beta'], 3, True)} & {pct(R_['beta'])} & "
                     f"{ci(R_['lo90'], R_['hi90'])} & {ci(R_['lo95'], R_['hi95'], 4)} & {pval(R_['p'])} & & & & \\\\")
+        k1 = HERE.parent / "analysis" / "exploratory_v92" / "k1_major_stable.json"
+        if k1.exists():
+            R2 = json.loads(k1.read_text())["record_B99999"]
+            for tgt, pcol in ((rows, True), (crows, False)):
+                mid = f" & {pct(R2['beta'])}" if pcol else ""
+                tail = " & & & & \\\\" if pcol else " & & \\\\"
+                tgt.append(f"\\quad clustered by 22 SOC major groups, {R2['B']:,} draws (post-freeze; no label) & {f(R2['beta'], 3, True)}{mid} & "
+                           f"{ci(R2['lo90'], R2['hi90'])} & {ci(R2['lo95'], R2['hi95'], 4)} & {R2['p']:.3f}{tail}")
     hrow("Junior--mid-career pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
     rows.append(r"\addlinespace\multicolumn{10}{@{}l}{\emph{Secondary family (Benjamini--Hochberg at 10\%)}}\\")
+    crows.append(rows[-1])
     hrow("Junior new hires, QWI (H1)", H1r["beta"], H1r, H1r["p"], pval(fam["H1"]["q_bh"]), "0.045", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
     hrow("Software group, ACS employment (S1)", s1e["beta"], s1e, s1e["p"], pval(fam["S1_acs_employment"]["q_bh"]), "0.10", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
     hrow("Job-to-job hires 25--34, J2J (S2)", s2["beta"], s2, s2["p_wild"], pval(fam["S2"]["q_bh"]), "0.045", "includes 0; beyond $\\pm\\Delta$", "inconclusive")
-    write("hypotheses.tex", "\n".join(rows) + "\n")
+    write("supp_hypotheses_full.tex", "\n".join(rows) + "\n")
+    crows = [r.replace("\\multicolumn{10}", "\\multicolumn{7}") for r in crows]
+    write("hypotheses.tex", "\n".join(crows) + "\n")
 
     # ---- Table: H2 and H3 robustness side by side -------------------------------------------------------
     pairs = [
@@ -514,9 +529,9 @@ def main() -> None:
         f"ACS pay, matched test (no family) & {f(s1p['beta'], 3, True)} & {ci(s1p['lo90'], s1p['hi90'])} & {pval(s1p['p'])} \\\\",
         f"QWI, CR1 (not of record) & {f(h1['s1_qwi_cr']['beta'], 3, True)} & {ci(h1['s1_qwi_cr']['lo90'], h1['s1_qwi_cr']['hi90'])} & {pval(h1['s1_qwi_cr']['p'])} \\\\",
         f"ACS employment, CR1 (not of record) & {f(h2['s1_acs_employment_cr']['beta'], 3, True)} & {ci(h2['s1_acs_employment_cr']['lo90'], h2['s1_acs_employment_cr']['hi90'])} & {pval(h2['s1_acs_employment_cr']['p'])} \\\\",
-        f"NAICS 518, CR1 & {f(h1['s1_qwi_related_518_cr']['beta'], 3, True)} & {ci(h1['s1_qwi_related_518_cr']['lo90'], h1['s1_qwi_related_518_cr']['hi90'])} & {pval(h1['s1_qwi_related_518_cr']['p'])} \\\\",
-        f"Computer and information research scientists, CR1 & {f(h2['s1_acs_comp_research_15_1221_cr']['beta'], 3, True)} & {ci(h2['s1_acs_comp_research_15_1221_cr']['lo90'], h2['s1_acs_comp_research_15_1221_cr']['hi90'])} & {pval(h2['s1_acs_comp_research_15_1221_cr']['p'])} (stored as 0, numerical underflow) \\\\",
-        f"Data scientists (mixed cell), CR1 & {f(h2['s1_acs_data_scientists_mixed_15_2051_cr']['beta'], 3, True)} & {ci(h2['s1_acs_data_scientists_mixed_15_2051_cr']['lo90'], h2['s1_acs_data_scientists_mixed_15_2051_cr']['hi90'])} & {pval(h2['s1_acs_data_scientists_mixed_15_2051_cr']['p'])} \\\\",
+        f"NAICS 518, CR1 & {f(h1['s1_qwi_related_518_cr']['beta'], 3, True)} & \\multicolumn{{2}}{{l}}{{not valid for inference (one treated cluster)}} \\\\",
+        f"Computer and information research scientists, CR1 & {f(h2['s1_acs_comp_research_15_1221_cr']['beta'], 3, True)} & \\multicolumn{{2}}{{l}}{{not valid for inference (one treated cluster)}} \\\\",
+        f"Data scientists (mixed cell), CR1 & {f(h2['s1_acs_data_scientists_mixed_15_2051_cr']['beta'], 3, True)} & \\multicolumn{{2}}{{l}}{{not valid for inference (one treated cluster)}} \\\\",
     ]
     write("supp_s1.tex", "\n".join(rows) + "\n")
     popsci_inputs(d)
@@ -643,7 +658,7 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                  VsSubLo=f(min(v["estimate"] for v in sub.values())), VsSubHi=f(max(v["estimate"] for v in sub.values())),
                  VsSubP=pval(b["wald_subbands_equal"]["p"]))
         dd = lambda s: s.replace("-", "--")
-        lines = [f"{dd(k)} against 35--54 & {f(v['beta'])} & se {f(v['se'], 4)} \\\\" for k, v in a["slopes"].items()]
+        lines = [f"{dd(k)} against 35--54 & {f(v['beta'])} & {ci(v['beta'] - 1.96 * v['se'], v['beta'] + 1.96 * v['se'])} \\\\" for k, v in a["slopes"].items()]
         lines.append("\\midrule")
         lines += [f"{dd(k)} & {f(v['estimate'])} & {ci(v['lo95'], v['hi95'])} \\\\" for k, v in a["contrasts"].items()]
         lines.append(f"Wald: all three slopes equal & \\multicolumn{{2}}{{l}}{{$F({a['wald_all_equal']['df1']},{a['wald_all_equal']['df2']})={a['wald_all_equal']['F']:.2f}$, $p={pval(a['wald_all_equal']['p'])}$}} \\\\")
@@ -685,16 +700,25 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                "pay_fresh_null": "Pay, fresh seed, $\\beta=0$", "pay_fresh_plus": "Pay, fresh seed, $\\beta=+\\Delta$",
                "pay_ar06_null": "\\quad AR(1) $\\rho=0.6$ wage shock", "hire_fresh_null_phi3": "Hiring, fresh seed, $\\beta=0$, $\\varphi=3$"}
         mc = lambda x, iv: f"{x:.3f} [{iv[0]:.3f}, {iv[1]:.3f}]"
-        lines = []
+        calib = ("emp_fresh_null", "emp_fresh_plus", "pay_fresh_null", "pay_fresh_plus", "hire_fresh_null_phi3")
+        lines, slines = [], []
         for k, nm in lab.items():
             if k not in C:
                 continue
             c = C[k]
             cr1 = f"{c['cr1_cover90']:.3f}" if "cr1_cover90" in c else "--"
-            pt = f"{c['pretest_reject5']:.3f}" if "pretest_reject5" in c else "--"
-            lines.append(f"{nm} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {c['cover95_beta']:.3f} & "
-                         f"{mc(c['cover90_beta'], c['cover90_beta_mc95'])} & {cr1} & {f(c['bias'], 4)} & {pt} \\\\")
+            nm = nm.replace("\\quad ", "")
+            if k in calib:
+                lines.append(f"{nm} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {c['cover95_beta']:.3f} & "
+                             f"{mc(c['cover90_beta'], c['cover90_beta_mc95'])} & {cr1} & {f(c['bias'], 4)} \\\\")
+            else:
+                part = "Pay" if k.startswith("pay") else "Employment"
+                shifted = f"{c['cover95_trend_shifted']:.3f}" if "cover95_trend_shifted" in c else "--"
+                pt = f"{c['pretest_reject5']:.3f}" if "pretest_reject5" in c else "--"
+                slines.append(f"{part}: {nm} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {c['cover95_beta']:.3f} & {shifted} & "
+                              f"{cr1} & {f(c['bias'], 4)} & {pt} \\\\")
         write("supp_v9_sims.tex", "\n".join(lines) + "\n")
+        write("supp_v9_stress.tex", "\n".join(slines) + "\n")
         g = lambda k, m: C[k][m] if k in C else float("nan")
         for k, nm in (("emp_fresh_null", "SimEN"), ("emp_fresh_plus", "SimEP"), ("pay_fresh_null", "SimPN"),
                       ("pay_fresh_plus", "SimPP"), ("hire_fresh_null_phi3", "SimHN"), ("emp_ar06_null", "SimEAr"),
@@ -720,6 +744,172 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                 M[nm + "PrePct"] = f"{100 * c['pretest_reject5']:.0f}"
                 M[nm + "CovShift"] = f"{c['cover95_trend_shifted']:.3f}"
             M[nm + "Mean"] = f(c["mean_beta"], 4)
+
+
+def v92_tables(M: dict) -> None:
+    """Macros and tables of the post-freeze checks V92-1 to V92-4 (docs/decisions.md 2026-11-17,
+    specified before running). Stored outputs only."""
+    import csv
+    import json
+    v = HERE.parent / "analysis" / "exploratory_v92"
+    if not v.exists():
+        return
+    pc = lambda x: f"{100 * x:.1f}"
+    pctx = lambda b, d=1: f(100 * (math.exp(b) - 1), d)
+    h2r = load()["h2"]["record"]
+    dec = lambda b: f"{100 * (1 - math.exp(b)):.1f}"     # a decline, as a positive percent
+    M.update(HtwoPctPos=dec(h2r["beta"]), HtwoPctNinetyFivePos=f"{dec(h2r['hi95'])} to {dec(h2r['lo95'])}")
+    k5 = v / "k5_quintile_separation.json"
+    if k5.exists():
+        M["QsepSd"] = f"{json.loads(k5.read_text())['top_minus_bottom_sd']:.2f}"
+    k1 = v / "k1_major_stable.json"
+    if k1.exists():
+        K = json.loads(k1.read_text())
+        R_ = K["record_B99999"]
+        M.update(MgBP=f"{R_['p']:.3f}", MgBPmc=f"{R_['p_mcse']:.4f}", MgBB=f"{R_['B']:,}",
+                 MgBPmcLo=f"{R_['p_mc95'][0]:.3f}", MgBPmcHi=f"{R_['p_mc95'][1]:.3f}",
+                 MgBNinetyFive=ci(R_["lo95"], R_["hi95"], 4), MgBNinety=ci(R_["lo90"], R_["hi90"]),
+                 MgBHiNF=f(R_["hi95"], 4), MgBFits=str(R_["n_fits"]),
+                 MgBPctNinetyFive=f"{pctx(R_['lo95'])} to {pctx(R_['hi95'], 2)}",
+                 MgOldPmc=f"{K['record_B999_v91']['p_mcse']:.4f}",
+                 LogoLo=f(K["leave_one_major_out"]["range"][0]), LogoHi=f(K["leave_one_major_out"]["range"][1]),
+                 LogoMinG=K["leave_one_major_out"]["argmin"], LogoMaxG=K["leave_one_major_out"]["argmax"])
+        # tidy file for the inference figure
+        mgf = HERE.parent / "analysis" / "exploratory_v9" / "c9_major_clusters.json"
+        C9 = json.loads(mgf.read_text())
+        rec = load()["h2"]["record"]
+        rows = [("Occupations (475), CR1", C9["occupation_cr1"]), ("Occupations (475), test of record (frozen)", rec),
+                ("Major groups (22), CR1", C9["major_group"]), (f"Major groups (22), test of record, B = {R_['B']:,}", R_)]
+        fd = HERE.parent / "figures" / "data"
+        fd.mkdir(parents=True, exist_ok=True)
+        with open(fd / "p4_inference.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["procedure", "estimate", "lower_0.9", "upper_0.9", "lower_0.95", "upper_0.95"])
+            for nm, r in rows:
+                w.writerow([nm, r["beta"], r["lo90"], r["hi90"], r["lo95"], r["hi95"]])
+    k3 = v / "k3_composition.json"
+    if k3.exists():
+        K = json.loads(k3.read_text())
+        io_, im = K["all_years_occ"]["inc_2024_minus_2023"], K["all_years_major"]["inc_2024_minus_2023"]
+        M.update(IncTT=f(io_["estimate"]), IncTTNinetyFive=ci(io_["lo95"], io_["hi95"]), IncTTMgNinetyFive=ci(im["lo95"], im["hi95"]),
+                 IncTTP=pval(io_["p"]), IncTTMgP=pval(im["p"]))
+        um = [u["unmatched_share_w"] for u in K["unmatched_mass"]]
+        ne = [u["mapped_no_exposure_share_w"] for u in K["unmatched_mass"]]
+        M.update(UnmLo=f"{100 * min(um):.2f}", UnmHi=f"{100 * max(um):.2f}", NoExpLo=f"{100 * min(ne):.2f}", NoExpHi=f"{100 * max(ne):.2f}")
+        lab = {"all": "All persons (frozen sample)", "native": "Natives only", "foreign_born": "Foreign-born only",
+               "ba_plus": "Bachelor's degree or more", "less_than_ba": "Less than a bachelor's degree",
+               "age_22": "Juniors aged 22 only", "age_23": "Juniors aged 23 only", "age_24": "Juniors aged 24 only",
+               "age_25": "Juniors aged 25 only"}
+        rows = list(K["subgroups"].items()) + [("standardized", K["standardized"])]
+        lab["standardized"] = "Composition held at 2015--19 (age $\\times$ BA $\\times$ nativity)"
+        lines = []
+        for k, r in rows:
+            pm, es, inc = r["pooled"], r["es"], r["inc_2024_minus_2023"]
+            lines.append(f"{lab[k]} & {f(pm['beta'])} & {ci(pm['lo95'], pm['hi95'])} & {f(es['es_2023']['beta'])} & "
+                         f"{f(es['es_2024']['beta'])} & {f(inc['estimate'])} & {ci(inc['lo95'], inc['hi95'])} \\\\")
+            if k == "all":
+                lines.append("\\addlinespace")
+        write("supp_v92_comp.tex", "\n".join(lines) + "\n")
+        g = K["subgroups"]
+        nm = {"native": "Nat", "foreign_born": "For", "ba_plus": "Ba", "less_than_ba": "NoBa", "age_22": "Atwo",
+              "age_23": "Athree", "age_24": "Afour", "age_25": "Afive", "all": "All"}
+        for k, t in nm.items():
+            M["Comp" + t] = f(g[k]["pooled"]["beta"])
+            M["Comp" + t + "Inc"] = f(g[k]["inc_2024_minus_2023"]["estimate"])
+            M["Comp" + t + "IncNinetyFive"] = ci(g[k]["inc_2024_minus_2023"]["lo95"], g[k]["inc_2024_minus_2023"]["hi95"])
+        st = K["standardized"]
+        M.update(CompStd=f(st["pooled"]["beta"]), CompStdNinetyFive=ci(st["pooled"]["lo95"], st["pooled"]["hi95"]),
+                 CompStdInc=f(st["inc_2024_minus_2023"]["estimate"]),
+                 CompStdIncNinetyFive=ci(st["inc_2024_minus_2023"]["lo95"], st["inc_2024_minus_2023"]["hi95"]))
+        # yearly path with both cluster levels, for the timing figure
+        fd = HERE.parent / "figures" / "data"
+        with open(fd / "p4_timing_v92.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["clusters", "year", "estimate", "se", "reference", "lower_0.9", "upper_0.9", "lower_0.95", "upper_0.95"])
+            for cl, key in (("occupations", "all_years_occ"), ("major groups", "all_years_major")):
+                es = K[key]["es"]
+                w.writerow([cl, 2019, 0, 0, True, 0, 0, 0, 0])
+                for kk, r in es.items():
+                    b_, se = r["beta"], r["se"]
+                    w.writerow([cl, int(kk[3:]), b_, se, False, b_ - 1.6449 * se, b_ + 1.6449 * se, b_ - 1.96 * se, b_ + 1.96 * se])
+    k4 = v / "k4_decomp_weights.json"
+    if k4.exists():
+        K = json.loads(k4.read_text())
+        cm, jm, jo = K["common"]["major_bootstrap"], K["junior"]["major_bootstrap"], K["junior"]["occ_bootstrap"]
+        jp = K["junior"]["point"]
+        M.update(JwJ=f(jp["bJ"], 3, True), JwS=f(jp["bS"], 3, True), JwR=f(jp["brel"]), JwMaj=f(jp["maj"], 3, True),
+                 JwOccJ=ci(*jo["junior_95"]), JwOccS=ci(*jo["midcareer_slope_95"]), JwOccR=ci(*jo["relative_95"]),
+                 JwOccMaj=ci(*jo["maj_95"]), JwOccFrac=pc(jo["frac_maj_pos"]),
+                 JwMgJ=ci(*jm["junior_95"]), JwMgS=ci(*jm["midcareer_slope_95"]), JwMgR=ci(*jm["relative_95"]),
+                 JwMgMaj=ci(*jm["maj_95"]), JwMgFrac=pc(jm["frac_maj_pos"]),
+                 CmMgNonneg=pc(cm["frac_rel_nonneg"]), CmMgNear=pc(cm["frac_rel_abs_lt_0.01"]),
+                 CmMgS=ci(*cm["midcareer_slope_95"]), CmMgCorr=f(cm["corr_bJ_bS"], 2),
+                 JwMgNonneg=pc(jm["frac_rel_nonneg"]), JwOccNonneg=pc(jo["frac_rel_nonneg"]),
+                 CmOccCorr=f(K["common"]["occ_bootstrap_stored"]["corr_bJ_bS"], 2),
+                 CmMgRepro="yes" if K["common_major_reproduces_v9_c5"] else "no")
+        lines = []
+        for nm_, r, pt in (("Common weights, occupation bootstrap", K["common"]["occ_bootstrap_stored"], K["common"]["point"]),
+                           ("Common weights, major-group bootstrap", cm, K["common"]["point"]),
+                           ("Junior weights, occupation bootstrap", jo, jp), ("Junior weights, major-group bootstrap", jm, jp)):
+            lines.append(f"{nm_} & {f(pt['bJ'], 3, True)} {ci(*r['junior_95'])} & {f(pt['bS'], 3, True)} {ci(*r['midcareer_slope_95'])} & "
+                         f"{f(pt['brel'])} {ci(*r['relative_95'])} & {f(pt['maj'], 3, True)} {ci(*r['maj_95'])} & {pc(r['frac_rel_nonneg'])} \\\\")
+        write("supp_v92_decomp.tex", "\n".join(lines) + "\n")
+        # tidy file for the decomposition figure: components under both bootstraps
+        fd = HERE.parent / "figures" / "data"
+        with open(fd / "p4_decomp_v92.csv", "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["weights", "bootstrap", "component", "estimate", "lower_0.95", "upper_0.95", "lower_0.9", "upper_0.9"])
+            for wn, pt, sets in (("common", K["common"]["point"], (("occupations", K["common"]["occ_bootstrap_stored"]), ("major groups", cm))),
+                                 ("junior", jp, (("occupations", jo), ("major groups", jm)))):
+                for bn, r in sets:
+                    for comp, est_, k95, k90 in (("junior slope", pt["bJ"], "junior_95", "junior_90"),
+                                                 ("mid-career contribution", -pt["bS"], "midcareer_contrib_95", None),
+                                                 ("relative slope", pt["brel"], "relative_95", "relative_90"),
+                                                 ("majority contrast", pt["maj"], "maj_95", "maj_90")):
+                        lo95, hi95 = r[k95]
+                        lo90, hi90 = r[k90] if k90 else (float("nan"), float("nan"))
+                        w.writerow([wn, bn, comp, est_, lo95, hi95, lo90, hi90])
+    bl = HERE.parent / "analysis" / "exploratory_v9" / "c3_backward_linkage.csv"
+    if bl.exists():
+        R3 = {(r["band"], int(r["quintile"]), r["period"]): float(r["rate_back_w"]) for r in csv.DictReader(open(bl))}
+        bands = sorted({k[0] for k in R3})
+        lines = [f"Q{q} & " + " & ".join(pc(R3[(b_, q, p_)]) for b_ in bands for p_ in ("pre", "post")) + " \\\\"
+                 for q in sorted({k[1] for k in R3})]
+        write("supp_v92_backlink.tex", "\n".join(lines) + "\n")
+        M["BackLo"], M["BackHi"] = pc(min(R3.values())), pc(max(R3.values()))
+    sm = v / "v92_sims_summary.json"
+    if sm.exists():
+        C = json.loads(sm.read_text())["cells"]
+        mc = lambda x, iv: f"{x:.3f} [{iv[0]:.3f}, {iv[1]:.3f}]"
+        lab = {"mg_shock_null": "Major-group shock (sd 0.04), $\\beta=0$", "mg_shock_minus": "Major-group shock (sd 0.04), $\\beta=-\\Delta$",
+               "mg_noshock_null": "No shared shock, $\\beta=0$"}
+        lines = []
+        for k, nm_ in lab.items():
+            if k not in C:
+                continue
+            c = C[k]
+            lines.append(f"{nm_} & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {c['cover95']:.3f} & {c['cover90']:.3f} & "
+                         f"{c['cr1_reject5']:.3f} & {c['cr1_cover95']:.3f} & {c['dec_rel_cover95']:.3f} & {c['dec_maj_cover95']:.3f} & "
+                         f"{c['dec_bJ_cover95']:.3f} & {c['failed']} \\\\")
+        write("supp_v92_sims.tex", "\n".join(lines) + "\n")
+        for k, t in (("mg_shock_null", "MgSN"), ("mg_shock_minus", "MgSM"), ("mg_noshock_null", "MgNN"), ("occ_fresh_minus", "OcFM")):
+            if k not in C:
+                continue
+            c = C[k]
+            M.update({t + "Size": f"{c['reject5']:.3f}", t + "SizeMc": f"[{c['reject5_mc95'][0]:.3f}, {c['reject5_mc95'][1]:.3f}]",
+                      t + "CovNF": f"{c['cover95']:.3f}", t + "CovNFMc": f"[{c['cover95_mc95'][0]:.3f}, {c['cover95_mc95'][1]:.3f}]",
+                      t + "CovN": f"{c['cover90']:.3f}", t + "CrSize": f"{c['cr1_reject5']:.3f}", t + "CrCovNF": f"{c['cr1_cover95']:.3f}",
+                      t + "CrCovN": f"{c['cr1_cover90']:.3f}", t + "R": str(c["R"]), t + "Fail": str(c["failed"]),
+                      t + "Bias": f(c["bias"], 4), t + "Open": str(c["open_endpoints"])})
+            if "dec_rel_cover95" in c:
+                M.update({t + "DecRel": f"{c['dec_rel_cover95']:.3f}", t + "DecMaj": f"{c['dec_maj_cover95']:.3f}",
+                          t + "DecJ": f"{c['dec_bJ_cover95']:.3f}", t + "DecS": f"{c['dec_bS_cover95']:.3f}",
+                          t + "DecFail": str(c.get("dec_failed", 0))})
+        if "occ_fresh_minus" in C:
+            c = C["occ_fresh_minus"]
+            lines = [f"Employment, fresh seed, $\\beta=-\\Delta$ (v9.2) & {c['R']} & {mc(c['reject5'], c['reject5_mc95'])} & {c['cover95']:.3f} & "
+                     f"{mc(c['cover90'], c['cover90_mc95'])} & {c['cr1_cover90']:.3f} & {f(c['bias'], 4)} \\\\"]
+            write("supp_v92_occminus.tex", "\n".join(lines) + "\n")
 
 
 def popsci_inputs(d: dict) -> None:

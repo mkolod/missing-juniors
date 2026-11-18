@@ -1,17 +1,24 @@
 % Written by make_manifest.py; do not edit.
 Main table: analysis status & documentation & hand-written \\
 Main table: estimands & documentation & hand-written \\
-Main table: preregistered estimates & frozen & make\_tables.py \\
+Main table: frozen estimates (compact; full in the supplement) & frozen + post-freeze row & make\_tables.py \\
+Main figure: headline under four uncertainty calculations & frozen + post-freeze & make\_v92\_figures.R \\
+Main text and supp.: major-group check with 99,999 draws; leave one group out & post-freeze, exploratory & exploratory\_v92.py k1 \\
+Main text and supp.: composition of the 2024 widening; crosswalk completeness & post-freeze, exploratory & exploratory\_v92.py k3 \\
+Main table and supp.: split under junior weights and the major-group bootstrap & post-freeze, exploratory & exploratory\_v92.py k4 \\
+Supp. figure: joint bootstrap draws of the split & post-freeze & make\_v92\_figures.R \\
+Supp. validation of the major-group procedures; occupation test at -Delta & post-freeze, exploratory & sims\_v92.py \\
+Main text: quintile separation of exposure & arithmetic on exposure & inline (decisions log V92 text items) \\
 Main table: decomposition across weights & post-freeze, exploratory & decomposition\_v5.py, exploratory\_v6.py e1 \\
 Main table: robustness & frozen & make\_tables.py \\
 Main table: pay-sample selection & post-freeze, exploratory & exploratory\_v6.py e2acs \\
 Main table: hiring baseline panel & frozen + post-freeze & make\_tables.py; exploratory\_v6.py e3qwi, e4inc, e4bal \\
-Main table: hiring vs published & frozen & hand-written from macros \\
+Supp. table: hiring vs published & frozen & hand-written from macros \\
 Main table: prior work & frozen + post-freeze & hand-written from macros \\
 Main figure: growth by quintile & frozen & make\_figures.R \\
-Main figure: employment timing, inclusive beside frozen & post-freeze + frozen & make\_timing\_v9.R \\
+Main figure: employment timing, all years, occupation and major-group CR1 & post-freeze & make\_v92\_figures.R \\
 Main figure: hiring by quarter, inclusive beside frozen & post-freeze + frozen & make\_timing\_v9.R \\
-Main figure: decomposition & post-freeze & make\_decomposition\_figure.R \\
+Main figure: decomposition (occupation and major-group bootstraps) & post-freeze & make\_v92\_figures.R \\
 Post-2022 increments (text, hiring panel) & post-freeze, exploratory & exploratory\_v6.py e4inc \\
 Employment rate 22-25 (text, deviation 2) & corrected & audit\_employment\_rate.py \\
 Supp. sample flow, QWI drop reasons, ACS coverage & frozen counts + post-freeze classification & exploratory\_v6.py e2qwi, e4acscov \\
