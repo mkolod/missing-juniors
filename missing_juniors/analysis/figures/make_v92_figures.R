@@ -72,6 +72,11 @@ ail_save(fig_t, "p4_timing_emp", out, height = 3.5)
 lv <- rd(file.path(pp, "analysis/decomposition_v5/decomposition_levels.csv"))
 post <- aggregate(index ~ band + quintile, data = lv[lv$year %in% c(2023, 2024), ], FUN = mean)
 post$x <- post$quintile + ifelse(grepl("^juniors", post$band), -0.12, 0.12)
+sdrf <- file.path(out, "data/p4_levels_sdr.csv")
+if (file.exists(sdrf)) {
+  sd_ <- rd(sdrf)
+  post <- merge(post, sd_[, c("band", "quintile", "lower_0.95", "upper_0.95")], by = c("band", "quintile"), all.x = TRUE)
+} else { post$`lower_0.95` <- NA; post$`upper_0.95` <- NA }
 dc <- rd(file.path(out, "data/p4_decomp_v92.csv"))
 dc <- dc[dc$weights == "common" & dc$component != "majority contrast", ]
 comps <- c("junior slope", "mid-career contribution", "relative slope")
@@ -87,11 +92,13 @@ fig_d <- function(mode) {
                     colour = c(ail_col(blue, mode), ail_col(verm, mode)))
   a <- ggplot() +
     geom_hline(yintercept = 100, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
-    geom_point(data = j, aes(x = x, y = index), colour = ail_col(blue, mode), size = 2.2) +
-    geom_point(data = s, aes(x = x, y = index), colour = ail_col(verm, mode), size = 2.2) +
+    geom_linerange(data = j[is.finite(j$`lower_0.95`), ], aes(x = x, ymin = `lower_0.95`, ymax = `upper_0.95`), colour = ail_col(blue, mode), linewidth = ail_lw(0.8)) +
+    geom_linerange(data = s[is.finite(s$`lower_0.95`), ], aes(x = x, ymin = `lower_0.95`, ymax = `upper_0.95`), colour = ail_col(verm, mode), linewidth = ail_lw(0.8)) +
+    geom_point(data = j, aes(x = x, y = index), colour = ail_col(blue, mode), shape = 16, size = 2.2) +
+    geom_point(data = s, aes(x = x, y = index), colour = ail_col(verm, mode), shape = 17, size = 2.2) +
     ail_end_labels(lab, size_pt = 8) +
     scale_x_continuous(breaks = 1:5, labels = c("Q1\n(least)", "Q2", "Q3", "Q4", "Q5\n(most)"), limits = c(0.7, 6.4)) +
-    labs(subtitle = "Employment in 2023–24, index 2015–19 = 100\n(absolute; 475 occupations; no intervals)",
+    labs(subtitle = "Employment in 2023–24, index 2015–19 = 100 (absolute;\n475 occupations; bars: 95% survey-sampling ranges only)",
          x = "exposure quintile", y = "index") +
     theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
   col <- ail_col(green, mode)

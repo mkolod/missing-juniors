@@ -57,17 +57,20 @@ fig_levels <- function(mode) {
                     colour = c(ail_col(blue, mode), ail_col(verm, mode)))
   ggplot() +
     geom_hline(yintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
-    geom_point(data = j, aes(x = x, y = pct), colour = ail_col(blue, mode), size = 3) +
-    geom_point(data = s, aes(x = x, y = pct), colour = ail_col(verm, mode), size = 3) +
+    { if (all(is.finite(lv$`lower_0.95`))) list(
+        geom_linerange(data = j, aes(x = x, ymin = `lower_0.95` - 100, ymax = `upper_0.95` - 100), colour = ail_col(blue, mode), linewidth = ail_lw(0.9)),
+        geom_linerange(data = s, aes(x = x, ymin = `lower_0.95` - 100, ymax = `upper_0.95` - 100), colour = ail_col(verm, mode), linewidth = ail_lw(0.9))) } +
+    geom_point(data = j, aes(x = x, y = pct), colour = ail_col(blue, mode), shape = 16, size = 3) +
+    geom_point(data = s, aes(x = x, y = pct), colour = ail_col(verm, mode), shape = 17, size = 3) +
     ail_end_labels(lab, size_pt = 9) +
     scale_x_continuous(breaks = 1:5, labels = c("1st\n(least exposed)", "2nd", "3rd", "4th", "5th\n(most exposed)"),
                        limits = c(0.6, 6.1)) +
     scale_y_continuous(labels = function(x) sub("^-", "−", paste0(ifelse(x > 0, "+", ""), formatC(x, format = "f", digits = 0), "%"))) +
     labs(title = "Young workers' estimated employment grew in the four more-exposed groups",
-         subtitle = "Estimated change in employment, 2015–19 to 2023–24, each age group against its own earlier level",
+         subtitle = "Growth in estimated worker counts, 2015–19 to 2023–24, each age group against its own earlier level",
          x = "fifth of jobs by AI exposure", y = "estimated change",
-         caption = paste("Survey estimates (American Community Survey) without uncertainty ranges: small differences are not precisely measured.",
-                         "Different people are counted in each period. Fifths have about the same 2021 employment.", sep = "\n")) +
+         caption = paste("Survey estimates (American Community Survey). Bars: 95% survey-sampling ranges of the counts (80 replicate weights),",
+                         "not the study's uncertainty about the gap. Different people are counted in each period. Fifths have about the same 2021 employment.", sep = "\n")) +
     theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
 }
 ail_save(fig_levels, "popsci_levels", out, height = 3.8)

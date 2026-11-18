@@ -350,6 +350,7 @@ def main() -> None:
             M[nm + "CrNinetyFive"] = ci(c["lo95"], c["hi95"])
     v9_tables(d, M, xd)
     v92_tables(M)
+    v94_tables(M)
     aud = HERE.parent / "analysis" / "audit_employment_rate.json"
     if aud.exists():
         import json
@@ -771,6 +772,7 @@ def v92_tables(M: dict) -> None:
                  MgBNinetyFive=ci(R_["lo95"], R_["hi95"], 4), MgBNinety=ci(R_["lo90"], R_["hi90"]),
                  MgBHiNF=f(R_["hi95"], 4), MgBFits=str(R_["n_fits"]),
                  MgBPctNinetyFive=f"{pctx(R_['lo95'])} to {pctx(R_['hi95'], 2)}",
+                 MgBPctNinetyFivePos=f"{f(100 * (1 - math.exp(R_['hi95'])), 2)} to {dec(R_['lo95'])}",
                  MgOldPmc=f"{K['record_B999_v91']['p_mcse']:.4f}",
                  LogoLo=f(K["leave_one_major_out"]["range"][0]), LogoHi=f(K["leave_one_major_out"]["range"][1]),
                  LogoMinG=K["leave_one_major_out"]["argmin"], LogoMaxG=K["leave_one_major_out"]["argmax"])
@@ -912,6 +914,122 @@ def v92_tables(M: dict) -> None:
             write("supp_v92_occminus.tex", "\n".join(lines) + "\n")
 
 
+V94_PENDING = "[pending]"
+
+
+def v94_tables(M: dict) -> None:
+    """Macros and tables of the post-result checks V94-1 to V94-6 (docs/decisions.md 2026-11-18, logged
+    before computing). Stored outputs only; a check not yet run prints as [pending]."""
+    import csv
+    import json
+    v = HERE.parent / "analysis" / "exploratory_v94"
+    T = {"11": "Management", "13": "Business and financial", "15": "Computer and mathematical",
+         "17": "Architecture and engineering", "19": "Life, physical and social science", "21": "Community and social service",
+         "23": "Legal", "25": "Education", "27": "Arts, design and media", "29": "Healthcare practitioners",
+         "31": "Healthcare support", "33": "Protective service", "35": "Food preparation", "37": "Building and grounds",
+         "39": "Personal care", "41": "Sales", "43": "Office and administrative support", "45": "Farming, fishing, forestry",
+         "47": "Construction and extraction", "49": "Installation and repair", "51": "Production", "53": "Transportation"}
+    k1 = HERE.parent / "analysis" / "exploratory_v92" / "k1_major_stable.json"
+    if k1.exists():
+        lo = json.loads(k1.read_text())["leave_one_major_out"]
+        M.update(LogoMinTitle=T.get(lo["argmin"], lo["argmin"]).lower(), LogoMaxTitle=T.get(lo["argmax"], lo["argmax"]).lower())
+    names = ["InfTopThree", "InfGOne", "InfGTwo", "InfGThree", "InfKish", "InfKishOcc", "TmAbstract", "TmTiming",
+             "TmA", "TmAMgNinetyFive", "TmAMgP", "TmAOccNinetyFive", "TmAOccP", "TmB", "TmBMgNinetyFive", "TmBMgP",
+             "TmC", "TmCMgNinetyFive", "TmCMgP", "SupOcc", "SupMg", "CcCumV", "CcCumEmp", "CcMerged", "WnCorr", "WnB",
+             "WnRecNinetyFive", "WnMgNinetyFive", "WnOccNinetyFive", "WnRecP", "WnMaxDiff", "SdrSentence", "SdrLo", "SdrHi",
+             "CpsCwB", "CpsCwOccNinetyFive", "CpsCwMgNinetyFive", "AcsCwB", "AcsCwOccNinetyFive", "AcsCwMgNinetyFive",
+             "CpsCwSentence"]
+    M["HirA"] = f(load()["h1_robustness"]["r1_hira"]["beta"], 3, True)
+    for n in names:
+        M.setdefault(n, V94_PENDING)
+    for t in ("supp_v94_infl.tex", "supp_v94_timing.tex", "supp_v94_concord.tex", "supp_v94_cps.tex", "supp_v94_sdr.tex"):
+        if not (OUT / t).exists() or (OUT / t).read_text().count("pending"):
+            write(t, "\\multicolumn{2}{l}{[pending]} \\\\\n")
+    if not v.exists():
+        return
+    m1 = v / "m1_influence.json"
+    if m1.exists():
+        R = json.loads(m1.read_text())
+        g = R["groups"]
+        M.update(InfTopThree=f"{100 * R['top3_score_sq_share']:.0f}", InfKish=f"{R['kish_effective_groups']:.1f}",
+                 InfKishOcc=f"{R['kish_effective_occupations']:.0f}",
+                 InfGOne=T[g[0]["major"]].lower(), InfGTwo=T[g[1]["major"]].lower(), InfGThree=T[g[2]["major"]].lower())
+        lines = [f"{T[r['major']]} & {r['n_occ']} & {f(r['score'], 0) if abs(r['score']) >= 1 else f(r['score'])} & "
+                 f"{100 * r['score_sq_share']:.1f} & {f(r['beta_without'])} \\\\" for r in g[:8]]
+        write("supp_v94_infl.tex", "\n".join(lines) + "\n")
+    m2 = v / "m2_timing_major.json"
+    if m2.exists():
+        R = json.loads(m2.read_text())
+        lines = []
+        for key, nm, lab in (("a_2024_minus_2023", "TmA", "2024 minus 2023"),
+                             ("b_mean2324_minus_2022", "TmB", "Mean of 2023--24 minus 2022"),
+                             ("c_2024_minus_2022", "TmC", "2024 minus 2022")):
+            r = R[key]
+            rm = r["record_major"]
+            M[nm] = f(rm["beta"]); M[nm + "MgNinetyFive"] = ci(rm["lo95"], rm["hi95"]); M[nm + "MgP"] = pval(rm["p"])
+            if "record_occ" in r:
+                ro = r["record_occ"]
+                M[nm + "OccNinetyFive"] = ci(ro["lo95"], ro["hi95"]); M[nm + "OccP"] = pval(ro["p"])
+            occ = r.get("record_occ")
+            lines.append(f"{lab} & {f(rm['beta'])} & {ci(r['cr1_occ']['lo95'], r['cr1_occ']['hi95'])} & "
+                         f"{ci(occ['lo95'], occ['hi95']) + ' (' + pval(occ['p']) + ')' if occ else '[c3]'} & "
+                         f"{ci(r['cr1_major']['lo95'], r['cr1_major']['hi95'])} & {ci(rm['lo95'], rm['hi95'])} ({pval(rm['p'])}) \\\\")
+        write("supp_v94_timing.tex", "\n".join(lines) + "\n")
+        st = R["supt"]
+        M.update(SupOcc=f"{st['occ']['crit95']:.2f}", SupMg=f"{st['mg']['crit95']:.2f}")
+    m3 = v / "m3_concordance.json"
+    if m3.exists():
+        R = json.loads(m3.read_text())
+        M.update(CcCumV=f"{100 * R['cum_v_share']:.0f}", CcCumEmp=f"{100 * R['cum_emp_share']:.0f}", CcMerged=str(R["n_top_merged"]))
+        rd = v / "m3_reading.csv"
+        reading = {int(r["occ2010"]): r for r in csv.DictReader(open(rd))} if rd.exists() else {}
+        lines = []
+        for r in R["top20"]:
+            rr = reading.get(r["occ2010"], {})
+            lines.append(f"{r['occ2010']} {esc(rr.get('short', ''))} & {esc(r['codes_2012'])} & {esc(r['codes_2018'])} & {f(r['e'], 2)} & "
+                         f"{100 * r['emp_share']:.1f} & {100 * r['v_share']:.1f} & {f(r['dlog_2017_2018'], 2)} & {esc(rr.get('reading', '[to read]'))} \\\\")
+        write("supp_v94_concord.tex", "\n".join(lines) + "\n")
+    m4 = v / "m4_weights2019.json"
+    if m4.exists():
+        R = json.loads(m4.read_text())
+        M.update(WnCorr=f"{R['corr_2019_2021']:.3f}", WnB=f(R["cr1_occ"]["beta"]), WnMaxDiff=f(R["max_abs_diff"], 2),
+                 WnOccNinetyFive=ci(R["cr1_occ"]["lo95"], R["cr1_occ"]["hi95"]),
+                 WnMgNinetyFive=ci(R["cr1_major"]["lo95"], R["cr1_major"]["hi95"]),
+                 WnRecNinetyFive=ci(R["record_occ"]["lo95"], R["record_occ"]["hi95"]), WnRecP=pval(R["record_occ"]["p"]))
+    m5 = v / "m5_levels_sdr.json"
+    if m5.exists():
+        R = json.loads(m5.read_text())["rows"]
+        se = [r["sdr_se"] for r in R if r["band"] != "difference"]
+        M.update(SdrLo=f"{min(se):.1f}", SdrHi=f"{max(se):.1f}")
+        lines = []
+        for q in range(1, 6):
+            rr = {r["band"]: r for r in R if r["quintile"] == q}
+            lines.append(f"Q{q} & " + " & ".join(f"{rr[b]['index'] - (0 if b == 'difference' else 100):+.1f} [{rr[b]['lo95'] - (0 if b == 'difference' else 100):+.1f}, {rr[b]['hi95'] - (0 if b == 'difference' else 100):+.1f}]".replace("-", "$-$")
+                                         for b in ("juniors 22-25", "mid-career 35-54", "difference")) + " \\\\")
+        write("supp_v94_sdr.tex", "\n".join(lines) + "\n")
+        fd = HERE.parent / "figures" / "data"
+        fd.mkdir(parents=True, exist_ok=True)
+        with open(fd / "p4_levels_sdr.csv", "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["band", "quintile", "index", "lower_0.95", "upper_0.95"])
+            for r in R:
+                if r["band"] != "difference":
+                    w.writerow([r["band"], r["quintile"], r["index"], r["lo95"], r["hi95"]])
+    m6 = v / "m6_acs_cps.json"
+    if m6.exists():
+        R = json.loads(m6.read_text())
+        c, a = R["cps_2023_24"], R["acs_2023_24"]
+        M.update(CpsCwB=f(c["occ"]["beta"]), CpsCwOccNinetyFive=ci(c["occ"]["lo95"], c["occ"]["hi95"]),
+                 CpsCwMgNinetyFive=ci(c["mg"]["lo95"], c["mg"]["hi95"]), AcsCwB=f(a["occ"]["beta"]),
+                 AcsCwOccNinetyFive=ci(a["occ"]["lo95"], a["occ"]["hi95"]), AcsCwMgNinetyFive=ci(a["mg"]["lo95"], a["mg"]["hi95"]))
+        lines = [f"ACS, 2023--24 (frozen pooled form) & {f(a['occ']['beta'])} & {ci(a['occ']['lo95'], a['occ']['hi95'])} & {ci(a['mg']['lo95'], a['mg']['hi95'])} \\\\",
+                 f"CPS, 2023Q1--2024Q4 & {f(c['occ']['beta'])} & {ci(c['occ']['lo95'], c['occ']['hi95'])} & {ci(c['mg']['lo95'], c['mg']['hi95'])} \\\\"]
+        write("supp_v94_cps.tex", "\n".join(lines) + "\n")
+
+
+def esc(x: str) -> str:
+    return str(x).replace("&", "\\&").replace("%", "\\%").replace("_", "\\_").replace("#", "\\#")
+
+
 def popsci_inputs(d: dict) -> None:
     """Tidy CSVs for the plain-language figures (presentation only; percent = 100(e^b - 1)).
 
@@ -941,10 +1059,14 @@ def popsci_inputs(d: dict) -> None:
         for r in L:
             if int(r["year"]) in (2023, 2024):
                 agg.setdefault((r["band"], int(r["quintile"])), []).append(float(r["index"]))
+        import json
+        m5 = HERE.parent / "analysis" / "exploratory_v94" / "m5_levels_sdr.json"
+        sdr = {(r["band"], r["quintile"]): r for r in json.loads(m5.read_text())["rows"]} if m5.exists() else {}
         with open(out / "popsci_levels_index.csv", "w", newline="") as fh:
-            w = csv.writer(fh); w.writerow(["band", "quintile", "index"])
+            w = csv.writer(fh); w.writerow(["band", "quintile", "index", "lower_0.95", "upper_0.95"])
             for (band, q), v in sorted(agg.items()):
-                w.writerow([band, q, sum(v) / len(v)])
+                r = sdr.get((band, q))
+                w.writerow([band, q, sum(v) / len(v), r["lo95"] if r else "", r["hi95"] if r else ""])
     rows = []
     s6 = d["s6"]["acs_employment"]
     for series in ("junior", "senior"):
