@@ -212,8 +212,11 @@ def _w2019() -> pd.Series:
     with zipfile.ZipFile(z) as f:
         d = pd.read_excel(f.open("oesm19in4/national_owner_M2019_dl.xlsx"), dtype=str)
     d = d[(d.o_group == "detailed") & d.own_code.isin(["5", "123"])]
-    emp = pd.to_numeric(d.tot_emp.str.replace(",", ""), errors="coerce").fillna(0.0)
-    return pd.Series(emp.values, index=d.occ_code.values).groupby(level=0).sum().rename("emp")
+    # Suppressed ("**") is unknown, not zero: left missing, as oews_weights() leaves the May 2021 file, so the
+    # frozen builder imputes it (cell mean, else equal weights). A code suppressed in every ownership stays
+    # missing (min_count=1). decisions.md 2026-11-20.
+    emp = pd.to_numeric(d.tot_emp.str.replace(",", ""), errors="coerce")
+    return pd.Series(emp.values, index=d.occ_code.values).groupby(level=0).sum(min_count=1).rename("emp")
 
 
 def m4() -> None:
@@ -240,7 +243,7 @@ def m4() -> None:
         z = L._std(raw, emp.reindex(raw.index))
         return z.reindex(ex.occ2010.to_numpy()).to_numpy(), o
 
-    e21, _ = score(w21)
+    e21, o21 = score(w21)
     e19, o19 = score(w19)
     e = ex.e.to_numpy()
     res = {"rebuild_2021_max_abs_diff": float(np.nanmax(np.abs(e21 - e))),
@@ -248,7 +251,11 @@ def m4() -> None:
            "corr_2019_2021": float(np.corrcoef(e19[~np.isnan(e19)], e[~np.isnan(e19)])[0, 1]),
            "max_abs_diff": float(np.nanmax(np.abs(e19 - e))),
            "share_abs_diff_gt_0.1": float(np.nanmean(np.abs(e19 - e) > 0.1)),
-           "soc_weight_2019_matched_share": float(w19[w19.index.isin(elo.soc)].sum() / w19.sum())}
+           "soc_weight_2019_matched_share": float(w19[w19.index.isin(elo.soc)].sum() / w19.sum()),
+           "n_soc_suppressed_all_ownerships_2019": int(w19.isna().sum()),
+           "suppressed_socs_2019": sorted(w19.index[w19.isna()].tolist()),
+           "n_cells_weights_fully_imputed_2019": int((o19.drop_duplicates("occ2010").eloundou_wt_imputed == 1).sum()),
+           "n_cells_weights_fully_imputed_2021": int((o21.drop_duplicates("occ2010").eloundou_wt_imputed == 1).sum())}
     top = np.argsort(-np.nan_to_num(np.abs(e19 - e)))[:5]
     res["largest_diffs"] = [{"occ2010": int(ex.occ2010.to_numpy()[i]), "e2021": float(e[i]), "e2019": float(e19[i])}
                             for i in top]

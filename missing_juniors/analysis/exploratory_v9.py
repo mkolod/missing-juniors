@@ -315,7 +315,8 @@ def _rep_sums(c: dict, ex: pd.DataFrame, years) -> pd.DataFrame:
         d["occ"] = d.occ2010.astype(int).map(occ_ix)
         emp = d.ESR.isin(a["employed_esr"])
         mil = d.occp.astype(float).between(*a["military_occp"])
-        d = d[emp & ~mil & d.occ.notna()]
+        d = d[emp & ~mil & d.occ.notna()].copy()
+        d["occ"] = d.occ.astype(int)  # as X6.persons: .map() leaves float64 until unmatched rows are dropped
         d = d.assign(band=np.where(d.AGEP.between(*b["junior"]), "J", np.where(d.AGEP.between(*b["senior"]), "S", "")))
         d = d[d.band != ""]
         s = d.groupby(["occ", "band"])[["PWGTP"] + reps].sum()
