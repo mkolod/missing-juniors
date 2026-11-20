@@ -936,7 +936,8 @@ def v94_tables(M: dict) -> None:
     names = ["InfTopThree", "InfGOne", "InfGTwo", "InfGThree", "InfKish", "InfKishOcc", "TmAbstract", "TmTiming",
              "TmA", "TmAMgNinetyFive", "TmAMgP", "TmAOccNinetyFive", "TmAOccP", "TmB", "TmBMgNinetyFive", "TmBMgP",
              "TmC", "TmCMgNinetyFive", "TmCMgP", "SupOcc", "SupMg", "CcCumV", "CcCumEmp", "CcMerged", "WnCorr", "WnB",
-             "WnRecNinetyFive", "WnMgNinetyFive", "WnOccNinetyFive", "WnRecP", "WnMaxDiff", "SdrSentence", "SdrLo", "SdrHi",
+             "WnRecNinetyFive", "WnMgNinetyFive", "WnOccNinetyFive", "WnRecP", "WnMaxDiff", "WnPct", "WnSupp",
+             "WnImpNineteen", "WnImpTwentyOne", "SdrSentence", "SdrLo", "SdrHi",
              "CpsCwB", "CpsCwOccNinetyFive", "CpsCwMgNinetyFive", "AcsCwB", "AcsCwOccNinetyFive", "AcsCwMgNinetyFive",
              "CpsCwSentence"]
     M["HirA"] = f(load()["h1_robustness"]["r1_hira"]["beta"], 3, True)
@@ -995,12 +996,17 @@ def v94_tables(M: dict) -> None:
         M.update(WnCorr=f"{R['corr_2019_2021']:.3f}", WnB=f(R["cr1_occ"]["beta"]), WnMaxDiff=f(R["max_abs_diff"], 2),
                  WnOccNinetyFive=ci(R["cr1_occ"]["lo95"], R["cr1_occ"]["hi95"]),
                  WnMgNinetyFive=ci(R["cr1_major"]["lo95"], R["cr1_major"]["hi95"]),
-                 WnRecNinetyFive=ci(R["record_occ"]["lo95"], R["record_occ"]["hi95"]), WnRecP=pval(R["record_occ"]["p"]))
+                 WnRecNinetyFive=ci(R["record_occ"]["lo95"], R["record_occ"]["hi95"]), WnRecP=pval(R["record_occ"]["p"]),
+                 WnPct=pct(R["cr1_occ"]["beta"]), WnSupp=str(R["n_soc_suppressed_all_ownerships_2019"]),
+                 WnImpNineteen=str(R["n_cells_weights_fully_imputed_2019"]),
+                 WnImpTwentyOne=str(R["n_cells_weights_fully_imputed_2021"]))
     m5 = v / "m5_levels_sdr.json"
     if m5.exists():
         R = json.loads(m5.read_text())["rows"]
         se = [r["sdr_se"] for r in R if r["band"] != "difference"]
-        M.update(SdrLo=f"{min(se):.1f}", SdrHi=f"{max(se):.1f}")
+        hw = [1.96 * r["sdr_se"] for r in R if r["band"] != "difference"]
+        M.update(SdrLo=f"{min(se):.1f}", SdrHi=f"{max(se):.1f}",
+                 SdrSentence=f"survey-sampling 95\\% intervals at most $\\pm${max(hw):.1f} points, \\supp{{sec:v94}}")
         lines = []
         for q in range(1, 6):
             rr = {r["band"]: r for r in R if r["quintile"] == q}

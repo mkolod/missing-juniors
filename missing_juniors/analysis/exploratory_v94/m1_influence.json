@@ -1,0 +1,211 @@
+{
+ "beta": -0.03780585004543218,
+ "groups": [
+  {
+   "major": "43",
+   "title": "Office and administrative support",
+   "n_occ": 49,
+   "score": -245482.69949274132,
+   "score_sq_share": 0.6818608026957446,
+   "beta_without": -0.024681531391419684,
+   "change": 0.013124318654012496
+  },
+  {
+   "major": "49",
+   "title": "Installation, maintenance and repair",
+   "n_occ": 32,
+   "score": -98687.19222836792,
+   "score_sq_share": 0.11019846127623396,
+   "beta_without": -0.031881872190765104,
+   "change": 0.005923977854667077
+  },
+  {
+   "major": "47",
+   "title": "Construction and extraction",
+   "n_occ": 33,
+   "score": -81526.32913100036,
+   "score_sq_share": 0.07520552031310644,
+   "beta_without": -0.03458100430029113,
+   "change": 0.00322484574514105
+  },
+  {
+   "major": "51",
+   "title": "Production",
+   "n_occ": 64,
+   "score": -59873.146719827164,
+   "score_sq_share": 0.040561883371584034,
+   "beta_without": -0.0359920909563886,
+   "change": 0.0018137590890435831
+  },
+  {
+   "major": "17",
+   "title": "Architecture and engineering",
+   "n_occ": 18,
+   "score": 44401.565452538576,
+   "score_sq_share": 0.022307479825265222,
+   "beta_without": -0.041760214380897366,
+   "change": -0.003954364335465185
+  },
+  {
+   "major": "11",
+   "title": "Management",
+   "n_occ": 27,
+   "score": -33238.49365554576,
+   "score_sq_share": 0.012500765599129108,
+   "beta_without": -0.03657959873641511,
+   "change": 0.0012262513090170735
+  },
+  {
+   "major": "25",
+   "title": "Educational instruction and library",
+   "n_occ": 11,
+   "score": -32660.979184211843,
+   "score_sq_share": 0.012070141078041276,
+   "beta_without": -0.03580742115550697,
+   "change": 0.0019984288899252134
+  },
+  {
+   "major": "27",
+   "title": "Arts, design, entertainment, sports and media",
+   "n_occ": 18,
+   "score": -31452.70937391073,
+   "score_sq_share": 0.011193607349536578,
+   "beta_without": -0.03673911119623353,
+   "change": 0.0010667388491986535
+  },
+  {
+   "major": "35",
+   "title": "Food preparation and serving",
+   "n_occ": 12,
+   "score": 29194.648795548273,
+   "score_sq_share": 0.009644072240331801,
+   "beta_without": -0.0429988580157134,
+   "change": -0.005193007970281216
+  },
+  {
+   "major": "41",
+   "title": "Sales and related",
+   "n_occ": 18,
+   "score": -25121.093939591974,
+   "score_sq_share": 0.007140539725424796,
+   "beta_without": -0.0379399336406471,
+   "change": -0.00013408359521491914
+  },
+  {
+   "major": "53",
+   "title": "Transportation and material moving",
+   "n_occ": 30,
+   "score": -25031.876492319898,
+   "score_sq_share": 0.007089910603230847,
+   "beta_without": -0.03937722684489923,
+   "change": -0.0015713767994670474
+  },
+  {
+   "major": "15",
+   "title": "Computer and mathematical",
+   "n_occ": 14,
+   "score": 18463.2402589589,
+   "score_sq_share": 0.003857178939294951,
+   "beta_without": -0.04204364206503612,
+   "change": -0.004237792019603941
+  },
+  {
+   "major": "23",
+   "title": "Legal",
+   "n_occ": 4,
+   "score": 16145.844938449287,
+   "score_sq_share": 0.0029496840452576246,
+   "beta_without": -0.039151786693789076,
+   "change": -0.001345936648356895
+  },
+  {
+   "major": "29",
+   "title": "Healthcare practitioners and technical",
+   "n_occ": 31,
+   "score": -13241.927938983281,
+   "score_sq_share": 0.0019840672335285684,
+   "beta_without": -0.03721852867967489,
+   "change": 0.0005873213657572943
+  },
+  {
+   "major": "31",
+   "title": "Healthcare support",
+   "n_occ": 12,
+   "score": 5813.421531697827,
+   "score_sq_share": 0.00038239972756308043,
+   "beta_without": -0.039526512177550696,
+   "change": -0.0017206621321185153
+  },
+  {
+   "major": "39",
+   "title": "Personal care and service",
+   "n_occ": 19,
+   "score": -5328.6095045830525,
+   "score_sq_share": 0.0003212785527033705,
+   "beta_without": -0.03817861359322688,
+   "change": -0.00037276354779469667
+  },
+  {
+   "major": "19",
+   "title": "Life, physical and social science",
+   "n_occ": 18,
+   "score": 4938.210408076076,
+   "score_sq_share": 0.0002759263178754245,
+   "beta_without": -0.038585028369477706,
+   "change": -0.000779178324045525
+  },
+  {
+   "major": "45",
+   "title": "Farming, fishing and forestry",
+   "n_occ": 7,
+   "score": 3995.696969400552,
+   "score_sq_share": 0.0001806504438809577,
+   "beta_without": -0.0384687713724316,
+   "change": -0.0006629213269994175
+  },
+  {
+   "major": "37",
+   "title": "Building and grounds cleaning and maintenance",
+   "n_occ": 6,
+   "score": 3234.0825919382487,
+   "score_sq_share": 0.00011834670149313274,
+   "beta_without": -0.04029608843919733,
+   "change": -0.002490238393765151
+  },
+  {
+   "major": "33",
+   "title": "Protective service",
+   "n_occ": 16,
+   "score": -3013.5148897953404,
+   "score_sq_share": 0.00010275444736389121,
+   "beta_without": -0.03776510186550624,
+   "change": 4.0748179925942374e-05
+  },
+  {
+   "major": "21",
+   "title": "Community and social service",
+   "n_occ": 8,
+   "score": -1688.5904135620792,
+   "score_sq_share": 3.226283917727572e-05,
+   "beta_without": -0.03772753411940536,
+   "change": 7.831592602682014e-05
+  },
+  {
+   "major": "13",
+   "title": "Business and financial operations",
+   "n_occ": 28,
+   "score": 1402.815983061988,
+   "score_sq_share": 2.226667423293649e-05,
+   "beta_without": -0.04112130683038,
+   "change": -0.0033154567849478164
+  }
+ ],
+ "kish_effective_groups": 2.0596218029599034,
+ "G": 22,
+ "top3_score_sq_share": 0.8672647842850849,
+ "sum_scores_sign": -1.0,
+ "share_of_score_sum_from_negative_groups": 1.2413005850591243,
+ "kish_effective_occupations": 2.5523219105637867,
+ "n_occupations": 475,
+ "top10_occ_score_sq_share": 0.8296606490347103
+}

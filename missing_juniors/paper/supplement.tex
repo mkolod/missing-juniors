@@ -1060,16 +1060,26 @@ OCC2010 & 2012 codes & 2018 codes & $e$ & Emp. & Var. & $\Delta\ln$ 17--18 & Rea
 \end{adjustbox}
 \end{table}
 
-\paragraph{Exposure weights from before the pandemic.} The primary score rebuilt with OEWS May 2019 national
-employment (private plus all government; suppressed cells as zero) through the same aggregation code correlates
-\WnCorr{} with the May 2021 score (largest change \WnMaxDiff{} sd). The frozen employment form with it gives \WnB{}
-(CR1 95\% \WnOccNinetyFive{} by occupation, \WnMgNinetyFive{} by major group; test of record \WnRecNinetyFive,
-$p=\WnRecP$). Industry exposure and hiring were not refitted.
+\paragraph{Exposure weights from before the pandemic (exploratory).} The primary score rebuilt with OEWS May 2019
+national employment (private plus all government) through the same aggregation code correlates \WnCorr{} with
+the May 2021 score (largest change \WnMaxDiff{} sd). Suppressed counts are treated as unknown, as the builder
+treats them in the May 2021 file: their weights are imputed with the cell's mean weight, else equal weights.
+\WnSupp{} SOC codes are suppressed in every ownership, and \WnImpNineteen{} cells have fully imputed weights
+(\WnImpTwentyOne{} with May 2021). The first run counted suppressed codes as zero and stopped on two
+single-code cells whose weights summed to zero; the fix was logged before the rerun (decisions log,
+20 November). The frozen employment form with this score gives \WnB{}, or \WnPct\% per sd (CR1 95\%
+\WnOccNinetyFive{} by occupation, \WnMgNinetyFive{} by major group; test of record \WnRecNinetyFive,
+$p=\WnRecP$), against the frozen \HtwoB. Industry exposure and hiring were not refitted. \emph{So what:} the
+estimate does not depend on weighting the score by post-pandemic employment, which removes one route by
+which the pandemic's reshuffling of jobs could have built the gradient into the exposure measure itself.
 
-\paragraph{Survey-design intervals for the absolute levels.} Successive-difference standard errors from the
-80 replicate weights for the 2023--24 indices of main Figure~\ref{M-fig:decomp} range from \SdrLo{} to \SdrHi{}
-index points (Table~\ref{tab:v94sdr}). They describe survey sampling of the counts, with occupations held fixed,
-and are not the occupation-bootstrap uncertainty of the split.
+\paragraph{Survey-design intervals for the absolute levels (exploratory).} Successive-difference standard
+errors from the 80 replicate weights for the 2023--24 indices of main Figure~\ref{M-fig:decomp} range from
+\SdrLo{} to \SdrHi{} index points (Table~\ref{tab:v94sdr}). They describe survey sampling of the counts, with
+occupations held fixed, and are not the occupation-bootstrap uncertainty of the split. \emph{So what:} survey
+sampling cannot account for the absolute pattern (juniors above their 2015--19 level in the four more exposed
+quintiles and below it in the least exposed), nor for the junior minus mid-career gaps of 3 to 14 points, whose
+95\% half-widths are at most 1.7 points. The live uncertainty in that display is occupation-level, which these intervals leave out.
 
 \begin{table}[!htbp]
 \centering\scriptsize

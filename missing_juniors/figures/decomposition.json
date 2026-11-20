@@ -6,18 +6,20 @@
     "layer1": 1,
     "layer2": 5,
     "layer3": 5,
-    "layer4": 2,
-    "layer5": 1,
-    "layer6": 3,
-    "layer7": 3,
-    "layer8": 3
+    "layer4": 5,
+    "layer5": 5,
+    "layer6": 2,
+    "layer7": 1,
+    "layer8": 3,
+    "layer9": 3,
+    "layer10": 3
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 23899,
-  "vector_render_s": 0.161,
-  "final_pdf_bytes": 23899,
-  "final_render_s": 0.161,
+  "vector_pdf_bytes": 24058,
+  "vector_render_s": 0.236,
+  "final_pdf_bytes": 24058,
+  "final_render_s": 0.236,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -34,7 +36,7 @@
     "png_dark": "p4_decomposition-dark.png"
   },
   "versions": {
-    "R": "4.6.1",
+    "R": "4.6.2",
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
