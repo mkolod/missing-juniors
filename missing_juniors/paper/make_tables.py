@@ -978,6 +978,29 @@ def v94_tables(M: dict) -> None:
         write("supp_v94_timing.tex", "\n".join(lines) + "\n")
         st = R["supt"]
         M.update(SupOcc=f"{st['occ']['crit95']:.2f}", SupMg=f"{st['mg']['crit95']:.2f}")
+        # interpretation (docs/decisions.md 2026-11-22): stored outputs only, percent per sd, no verdicts
+        pc = lambda r: f"{pct(r['beta'])}\\%"
+        pci = lambda r: f"[{pct(r['lo95'])}\\%, {pct(r['hi95'])}\\%]"
+        ra, rb, rc = (R[k]["record_major"] for k in ("a_2024_minus_2023", "b_mean2324_minus_2022", "c_2024_minus_2022"))
+        bands = {k: st[k]["band"] for k in ("occ", "mg")}
+        pre_in = all(b[f"es_{y}"]["lo"] < 0 < b[f"es_{y}"]["hi"] for b in bands.values() for y in (2015, 2016, 2017, 2018))
+        post_out = all(b[f"es_{y}"]["hi"] < 0 for b in bands.values() for y in (2021, 2022, 2023, 2024))
+        assert pre_in and post_out, "sup-t wording no longer matches the stored bands"
+        assert all(r["hi95"] < 0 for r in (ra, rb, rc)), "timing wording no longer matches the stored intervals"
+        half = rc["beta"] / bands["occ"]["es_2024"]["beta"]
+        assert 0.5 < half < 0.67, "'a little more than half' no longer matches"
+        drop = lambda b: f(-100 * (math.exp(b) - 1), 1)
+        M["TmAbstract"] = (f"The ratio kept falling after 2022, by a further {drop(rc['beta'])}\\% per standard deviation from "
+                           f"2022 to 2024 (95\\% {drop(rc['hi95'])}\\% to {drop(rc['lo95'])}\\% with shocks shared within "
+                           f"major groups), a little more than half of the 2024 gap against 2019: the full gap overstates what the years "
+                           f"of wide AI use added, and even this later step may carry an older drift.")
+        M["TmTiming"] = (f"Under the major-group test of record the three contrasts are {pc(ra)} per sd for 2024 minus 2023 "
+                         f"(95\\% {pci(ra)}), {pc(rb)} for the 2023--24 mean minus 2022 ({pci(rb)}) and {pc(rc)} for 2024 "
+                         f"minus 2022 ({pci(rc)}), so the post-2022 decline does not rest on treating occupations as "
+                         f"independent. A simultaneous 95\\% band for the yearly path (critical value \\SupMg{{}} by major "
+                         f"group, \\SupOcc{{}} by occupation) covers zero in every year 2015--2018 but not in 2021 or 2022: "
+                         f"the gap was already open before 2023, so the 2024 level overstates what the later years added, "
+                         f"and these contrasts cannot say how much of the later step continues an earlier drift.")
     m3 = v / "m3_concordance.json"
     if m3.exists():
         R = json.loads(m3.read_text())
@@ -1029,6 +1052,15 @@ def v94_tables(M: dict) -> None:
                  AcsCwOccNinetyFive=ci(a["occ"]["lo95"], a["occ"]["hi95"]), AcsCwMgNinetyFive=ci(a["mg"]["lo95"], a["mg"]["hi95"]))
         lines = [f"ACS, 2023--24 (frozen pooled form) & {f(a['occ']['beta'])} & {ci(a['occ']['lo95'], a['occ']['hi95'])} & {ci(a['mg']['lo95'], a['mg']['hi95'])} \\\\",
                  f"CPS, 2023Q1--2024Q4 & {f(c['occ']['beta'])} & {ci(c['occ']['lo95'], c['occ']['hi95'])} & {ci(c['mg']['lo95'], c['mg']['hi95'])} \\\\"]
+        full = load()["s3"]["employment"]["pooled"]["beta"]
+        gap_full, gap_cw = full - a["occ"]["beta"], c["occ"]["beta"] - a["occ"]["beta"]
+        assert gap_full < gap_cw < 0 and 0.4 < gap_cw / gap_full < 0.6, "'about half' no longer matches"
+        assert max(c["occ"]["hi95"], c["mg"]["hi95"], a["occ"]["hi95"], a["mg"]["hi95"]) < 0
+        M["CpsCwSentence"] = (f"On the common window the CPS gradient is {pct(c['occ']['beta'])}\\% per sd, against "
+                              f"{pct(full)}\\% on its full post window and {pct(a['occ']['beta'])}\\% in the ACS: about half of "
+                              f"the distance between the two surveys comes from the CPS quarters after 2024. Both surveys show "
+                              f"juniors losing ground in exposed occupations, so the direction does not depend on the survey; "
+                              f"the remaining difference in size is not tested and is left unresolved.")
         write("supp_v94_cps.tex", "\n".join(lines) + "\n")
 
 
