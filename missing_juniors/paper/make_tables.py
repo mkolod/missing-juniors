@@ -174,6 +174,9 @@ def main() -> None:
     M.update(SsixSenQthree=f(s6["senior"]["bin2"]["beta"], 2), SsixSenQfour=f(s6["senior"]["bin3"]["beta"], 2),
              SsixSenQfive=f(s6["senior"]["bin4"]["beta"], 2), SsixJunQfive=f(s6["junior"]["bin4"]["beta"], 2, True),
              SsixJunQtwo=f(s6["junior"]["bin1"]["beta"], 2, True))
+    jb = [s6["junior"][f"bin{i}"]["beta"] for i in range(1, 5)]
+    M.update(SsixJunPctLo=pct(min(jb)), SsixJunPctHi=pct(max(jb)))
+    M.update(**{f"SsixSenPctQ{w}": pct(s6["senior"][f"bin{i}"]["beta"]) for i, w in ((2, "three"), (3, "four"), (4, "five"))})  # percent, 100(exp(b)-1) (2026-11-22)
     # M1 totals
     m1 = mag["m1"]
     tot32 = sum(v for v in m1["projected_2032"]["central"].values())
@@ -795,6 +798,9 @@ def v92_tables(M: dict) -> None:
         io_, im = K["all_years_occ"]["inc_2024_minus_2023"], K["all_years_major"]["inc_2024_minus_2023"]
         M.update(IncTT=f(io_["estimate"]), IncTTNinetyFive=ci(io_["lo95"], io_["hi95"]), IncTTMgNinetyFive=ci(im["lo95"], im["hi95"]),
                  IncTTP=pval(io_["p"]), IncTTMgP=pval(im["p"]))
+        # the same step in percent, 100(exp(x)-1) of the estimate and of each interval end (2026-11-22)
+        M.update(IncTTPct=pct(io_["estimate"]), IncTTPctNinetyFive=f"[{pct(io_['lo95'])}, {pct(io_['hi95'])}]",
+                 IncTTPctMgNinetyFive=f"[{pct(im['lo95'])}, {pct(im['hi95'])}]")
         um = [u["unmatched_share_w"] for u in K["unmatched_mass"]]
         ne = [u["mapped_no_exposure_share_w"] for u in K["unmatched_mass"]]
         M.update(UnmLo=f"{100 * min(um):.2f}", UnmHi=f"{100 * max(um):.2f}", NoExpLo=f"{100 * min(ne):.2f}", NoExpHi=f"{100 * max(ne):.2f}")
@@ -1006,12 +1012,15 @@ def v94_tables(M: dict) -> None:
         R = json.loads(m3.read_text())
         M.update(CcCumV=f"{100 * R['cum_v_share']:.0f}", CcCumEmp=f"{100 * R['cum_emp_share']:.0f}", CcMerged=str(R["n_top_merged"]))
         rd = v / "m3_reading.csv"
-        reading = {int(r["occ2010"]): r for r in csv.DictReader(open(rd))} if rd.exists() else {}
+        # m3_reading.csv (agent reading, 2026-11-22) enters the table only after the author has checked it:
+        # awaiting author check, so the reading column shows [pending].
+        M3_AUTHOR_CHECKED = False
+        reading = {int(r["occ2010"]): r for r in csv.DictReader(open(rd))} if (M3_AUTHOR_CHECKED and rd.exists()) else {}
         lines = []
         for r in R["top20"]:
             rr = reading.get(r["occ2010"], {})
             lines.append(f"{r['occ2010']} {esc(rr.get('short', ''))} & {esc(r['codes_2012'])} & {esc(r['codes_2018'])} & {f(r['e'], 2)} & "
-                         f"{100 * r['emp_share']:.1f} & {100 * r['v_share']:.1f} & {f(r['dlog_2017_2018'], 2)} & {esc(rr.get('reading', '[to read]'))} \\\\")
+                         f"{100 * r['emp_share']:.1f} & {100 * r['v_share']:.1f} & {f(r['dlog_2017_2018'], 2)} & {esc(rr.get('reading', '[pending]'))} \\\\")
         write("supp_v94_concord.tex", "\n".join(lines) + "\n")
     m4 = v / "m4_weights2019.json"
     if m4.exists():

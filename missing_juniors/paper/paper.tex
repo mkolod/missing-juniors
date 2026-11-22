@@ -266,7 +266,7 @@ replications, while the bootstrap-calibrated pre-trend test detected it in only 
 drift of a few thousandths per year would produce an estimate of roughly the size found here.
 
 \paragraph{Margins and labels, fixed in advance.} The margin $\Delta$ for employment and hiring is
-0.045 log points per sd, a prespecified approximation from the smallest firm-adjusted estimate of
+0.045 per sd on the log scale (4.6\% per sd), a prespecified approximation from the smallest firm-adjusted estimate of
 \citet{canaries2025} as reported when the design was drafted (13\% for the top exposure quintile
 against the bottom, data to July 2025) divided by 2.8, the distance in sd between the top and bottom
 quintile means of a normal variable; the exact log conversion is about 0.050, and 2.8 is itself an
@@ -314,8 +314,8 @@ effects is in \supp{sec:hypfull}. Intervals nominal (Section~\ref{sec:methods}).
 \end{adjustbox}
 \end{table}
 
-Employment of 22--25-year-olds relative to 35--54-year-olds changed by \HtwoB{} log points per sd of
-exposure (Table~\ref{tab:hyp}): \HtwoPct\% per sd, 95\% interval \HtwoPctNinetyFive\% (90\%
+Employment of 22--25-year-olds relative to 35--54-year-olds changed by \HtwoPct\% per sd of
+exposure (coefficient \HtwoB, Table~\ref{tab:hyp}), 95\% interval \HtwoPctNinetyFive\% (90\%
 \HtwoPctNinety\%), test-of-record $p=\HtwoP$ (Holm \HtwoHolm). The estimate uses \HtwoUsed{} of
 \HtwoCells{} occupation $\times$ band $\times$ year cells in \HtwoG{} occupations. It is of a similar order
 to the payroll benchmark of \citet{canaries2025}: their 13\% for the top against the bottom exposure
@@ -408,7 +408,7 @@ groups (post-freeze, no label), the CR1 standard error is \MgCrSe{}, and the tes
 with \MgBB{} draws, which makes simulation noise small (Monte Carlo standard error of $p$
 \MgBPmc{}, against \MgOldPmc{} at 999 draws), gives $p=\MgBP$ and a 95\% interval of \MgBNinetyFive{}
 (90\% \MgBNinety). The estimate is the same under both calculations; what changes is the reach of the
-interval, which under major groups extends to within a thousandth of a log point of zero. More draws remove
+interval, which under major groups extends to within 0.1\% of zero. More draws remove
 simulation noise, not the coarseness of 22 groups or dependence between them, so we read the two intervals
 together rather than ask whether $p$ falls on one side of 0.05. \emph{Influential groups.} The test
 statistic's score is concentrated: \InfTopThree\% of its sum of squares comes from three groups
@@ -434,8 +434,8 @@ Adding the 2021 and 2022 ACS years, the yearly employment coefficients are \Tacs
 \TacsYb{} in 2022, close to the 2023 coefficient (\TacsYc), and \TacsYd{} in 2024, against $-0.010$ to
 $-0.003$ in 2015--2018 (Figure~\ref{fig:timing}). The gap was already present by 2021--2022, before the
 widespread use of tools such as ChatGPT; annual data without a standard 2020 file cannot locate its onset.
-What the post-2022 period adds is mostly the step from 2023 to 2024: \IncTT{} log points in the all-years
-event study (CR1 95\% \IncTTNinetyFive{} by occupation, \IncTTMgNinetyFive{} by major group). Two longer contrasts
+What the post-2022 period adds is mostly the step from 2023 to 2024: \IncTTPct\% in the all-years
+event study (CR1 95\% \IncTTPctNinetyFive\% by occupation, \IncTTPctMgNinetyFive\% by major group). Two longer contrasts
 answer different questions: the average of 2023 and 2024 minus 2022 is \IncAcs{} (CR1 95\%
 \IncAcsNinetyFive), and the change from 2022 to 2024 is \IncAcsB{} (CR1 95\% \IncAcsBNinetyFive). Fitted on
 the 2022--2024 years alone, so that the frozen test of record applies, they are \TrIncAcs{} (95\%
@@ -493,9 +493,9 @@ both. In absolute terms, junior employment in 2023--2024 was 3--6\% above its 20
 more exposed quintiles and about 2\% below in the least exposed (Figure~\ref{fig:decomp}, left; \SdrSentence).
 The plan also required model-based estimates for each band relative to the least exposed quintile
 (Figure~\ref{fig:levels}). Relative to the
-least exposed quintile, junior employment growth in the four more exposed quintiles was 0.05 to 0.08
-log points, with intervals including zero: not detectably different, which is not the same as equal.
-Mid-career growth was \SsixSenQthree, \SsixSenQfour{} and \SsixSenQfive{} higher in quintiles 3--5. The
+least exposed quintile, junior employment growth in the four more exposed quintiles was \SsixJunPctLo\% to
+\SsixJunPctHi\% higher, with intervals including zero: not detectably different, which is not the same as equal.
+Mid-career growth was \SsixSenPctQthree\%, \SsixSenPctQfour\% and \SsixSenPctQfive\% higher in quintiles 3--5. The
 separate fits weight cells differently and do not decompose the relative estimate.
 
 \subsection{An accounting split that cannot separate the two sides}\label{sec:decomp}

@@ -667,7 +667,7 @@ demographic effects $+\,\beta e_o\,\mathrm{Post}_y J_p$ + an occupation $\times$
 (sd 0.03) + person noise (sd 0.5).
 \emph{Effect grid.} $\beta\in\{0,\pm\Delta,\pm2\Delta\}$ in the first dry run; the real-layout checks
 used 0 and $+\Delta$. \emph{Pre-trends.} A linear junior $\times$ exposure trend with annual slope
-$d=\lambda\Delta$ log points per sd, $\lambda\in\{0,1\}$ dimensionless. \emph{Bootstrap.} As in the box of Section~\ref{sec:algo}, 999 draws per test.
+$d=\lambda\Delta$ per sd on the log scale, $\lambda\in\{0,1\}$ dimensionless. \emph{Bootstrap.} As in the box of Section~\ref{sec:algo}, 999 draws per test.
 \emph{Pass/fail.} Bias within $2.576$ Monte Carlo standard errors of zero; 95\% coverage in
 $[0.93,0.97]$ and size in $[0.04,0.06]$, a miss counted only if the estimate lies more than two Monte
 Carlo standard errors (at the nominal rate) outside the band.
@@ -934,7 +934,7 @@ on subsets of persons and on a standardized sample. Standardization reweights ea
 $\pi_{a,k,2015\text{--}19}/\pi_{a,k,y}$, the national share of composition cell $k$ (single year of age
 $\times$ bachelor's degree $\times$ native-born) within band $a$ in the base period over its share in year
 $y$, so each band keeps its 2015--2019 mix on these margins in every year. With every year included, the
-2024 minus 2023 step is \IncTT{} (95\% \IncTTNinetyFive{} clustered by occupation, \IncTTMgNinetyFive{} by
+2024 minus 2023 step is \IncTTPct\% (95\% \IncTTPctNinetyFive\% clustered by occupation, \IncTTPctMgNinetyFive\% by
 major group).
 
 \begin{table}[!htbp]
