@@ -22,10 +22,10 @@
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 29395,
-  "vector_render_s": 0.23,
-  "final_pdf_bytes": 29395,
-  "final_render_s": 0.23,
+  "vector_pdf_bytes": 29345,
+  "vector_render_s": 0.127,
+  "final_pdf_bytes": 29345,
+  "final_render_s": 0.127,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -42,7 +42,7 @@
     "png_dark": "p4_timing_hire-dark.png"
   },
   "versions": {
-    "R": "4.6.1",
+    "R": "4.6.2",
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"

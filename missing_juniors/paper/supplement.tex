@@ -138,7 +138,7 @@ and rotation group enters only through the eligibility rule.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{CPS results (S3, secondary): pooled junior gradients (log points per sd; CR1 by occupation) and
+\caption{CPS results (S3, secondary): pooled junior gradients (percent per sd, $100(e^{x}-1)$ of each estimate and interval end; CR1 by occupation) and
 the yearly mean of the quarterly event-study coefficients (reference: the four quarters of 2019, not
 shown). Variants post-freeze
 (checks of 14 and 16 November).}\label{tab:cps}
@@ -289,16 +289,16 @@ intervals.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Decomposition of the relative gradient (log points per sd of exposure; percentile bootstrap
-intervals). The share is $-b_S/b_\text{rel}$; no bootstrap draw has $b_\text{rel}\geq 0$ and
+\caption{Decomposition of the relative gradient (percent per sd of exposure, $100(e^{x}-1)$ of each estimate and interval end; percentile bootstrap
+intervals; the share is a ratio of log-scale slopes). The share is $-b_S/b_\text{rel}$; no bootstrap draw has $b_\text{rel}\geq 0$ and
 \FracNear\% have $|b_\text{rel}|<0.01$.}\label{tab:decomp}
 \begin{tabular}{@{}lrll@{}}
 \toprule
 Component & Estimate & 90\% interval & 95\% interval \\
 \midrule
-Junior ($b_J$) & \DecJ & \DecJNinety & \DecJNinetyFive \\
-Mid-career contribution ($-b_S$) & \DecM & \DecMNinety & \DecMNinetyFive \\
-Relative ($b_J-b_S$) & \DecR & \DecRNinety & \DecRNinetyFive \\
+Junior ($b_J$) & \DecJPc & \DecJNinetyPc & \DecJNinetyFivePc \\
+Mid-career contribution ($-b_S$) & \DecMPc & \DecMNinetyPc & \DecMNinetyFivePc \\
+Relative ($b_J-b_S$) & \DecRPc & \DecRNinetyPc & \DecRNinetyFivePc \\
 Mid-career share of the relative gradient & \DecShare & \DecShareNinety & \DecShareNinetyFive \\
 \bottomrule
 \end{tabular}
@@ -561,7 +561,7 @@ these coefficients is \path{figures/p4_es_h2_h3.pdf}.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Frozen event-study coefficients (log points per sd; reference 2019). Pre-test: bootstrap-calibrated
+\caption{Frozen event-study coefficients (percent per sd, $100(e^{x}-1)$; standard errors in parentheses by the delta method, $100e^{x}\,\mathrm{se}$; reference 2019). Pre-test: bootstrap-calibrated
 joint $p$ of record. RM: relative-magnitude interval at $\bar M=1$.}\label{tab:eventacs}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lllllllrl@{}}
@@ -778,7 +778,7 @@ pairwise fits.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Age-band slopes and contrasts (log points per sd of exposure; CR1, normal 95\% intervals for every row; Wald
+\caption{Age-band slopes and contrasts (percent per sd of exposure, $100(e^{x}-1)$ of each estimate and interval end; CR1, normal 95\% intervals on the log scale for every row; Wald
 tests $F$ with $G-1=474$ denominator degrees of freedom).}\label{tab:v9bands}
 \begin{tabular}{@{}lrl@{}}
 \toprule
@@ -846,8 +846,7 @@ code in at least one coding vintage (``merged''); they hold \VcMergedPreJ\% (201
 employment (every cell: \path{analysis/exploratory_v9/c4_crosswalk_cells.csv}). At the 2018 coding change, the interquartile range of the
 2017-to-2018 log change in employment is \VcDlStableIqr{} for the \VcStable{} single-code cells (one
 feeding code in every vintage; not a check that the concept is unchanged) and
-\VcDlMergedIqr{} for the merged cells; \VcDlStable\% and \VcDlMerged\% of them move by more than 0.5 log
-points. The employment gradient on the single-code cells alone is \VcStab{} (test of record 95\%
+\VcDlMergedIqr{} for the merged cells; \VcDlStable\% and \VcDlMerged\% of them move by more than 0.5 on the log scale (a rise of more than \HalfUpPct\% or a fall of more than \HalfDownPct\%). The employment gradient on the single-code cells alone is \VcStab{} (test of record 95\%
 \VcStabRec, $p=\VcStabP$). On \VcMinorN{} SOC minor groups, with exposure the employment-weighted mean
 within the group (not re-standardized; its employment-weighted sd is about 0.97), it is \VcMinor{} (test
 of record 95\% \VcMinorRec, $p=\VcMinorP$; CR1 \VcMinorCr): the same sign and a similar size, less precise
@@ -1024,7 +1023,7 @@ a simultaneous 95\% band for the whole 2015--2024 path needs a critical value of
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{The emphasized timing contrasts (log points per sd), 95\% intervals, $p$ in parentheses. The
+\caption{The emphasized timing contrasts (percent per sd, $100(e^{x}-1)$ of each estimate and interval end), 95\% intervals, $p$ in parentheses. The
 occupation test of record for the two 2022-based contrasts is in main Section~\ref{M-sec:timing}.}\label{tab:v94timing}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrllll@{}}
@@ -1042,7 +1041,7 @@ $w_o(e_o-\bar e)^2$ (weights: both bands' 2015--2019 employment) cover \CcCumV\%
 \CcCumEmp\% of employment (Table~\ref{tab:v94concord}); \CcMerged{} of them are fed by more than one Census code in
 some vintage. For each we read the Census titles of the 2012 and 2018 codings. The reading is a judgment on
 titles, not on job content, and the full code-and-title mapping is in \path{exploratory_v94/m3_census_titles.csv}
-and \path{exploratory_v92/k3_crosswalk_vintages.csv}.
+and \path{exploratory_v92/k3_crosswalk_vintages.csv}. \CcReading
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -1102,7 +1101,7 @@ tested.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{The pooled junior gradient over the common window (log points per sd), CR1 95\% intervals.}\label{tab:v94cps}
+\caption{The pooled junior gradient over the common window (percent per sd, $100(e^{x}-1)$ of each estimate and interval end), CR1 95\% intervals.}\label{tab:v94cps}
 \begin{tabular}{@{}lrll@{}}
 \toprule
 Survey and window & Estimate & Occupations & Major groups \\

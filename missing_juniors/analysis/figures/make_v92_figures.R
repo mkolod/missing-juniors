@@ -12,6 +12,10 @@ blue <- AIL_OKABE_ITO[["blue"]]
 verm <- AIL_OKABE_ITO[["vermillion"]]
 green <- AIL_OKABE_ITO[["green"]]
 num <- function(x, d = 2) sub("^-", "−", formatC(x, format = "f", digits = d))
+# Log-scale axes are labelled in percent, 100(exp(x) - 1), at round percent values (author decision 2026-11-22);
+# the plotted geometry is unchanged.
+pc_breaks <- function(lim) log1p(pretty(100 * expm1(lim)) / 100)
+pc_lab <- function(x) sub("^-", "−", format(round(100 * expm1(x), 1), trim = TRUE))
 ink_mix <- function(mode, w) ail_mix(ail_mode(mode)$ink, ail_mode(mode)$paper, w)
 isref <- function(x) x %in% c("True", "TRUE", TRUE)
 CHATGPT <- 2022 + 333 / 365
@@ -26,10 +30,10 @@ fig_inf <- function(mode) {
     ail_pointintervals(inf[inf$grp == "occ", ], blue, mode, x = "row", horizontal = TRUE, levels = c(0.9, 0.95)) +
     ail_pointintervals(inf[inf$grp == "mg", ], verm, mode, x = "row", horizontal = TRUE, levels = c(0.9, 0.95)) +
     scale_y_continuous(breaks = inf$row, labels = inf$procedure, expand = expansion(add = 0.6)) +
-    scale_x_continuous(labels = function(x) num(x, 3)) +
+    scale_x_continuous(breaks = pc_breaks, labels = pc_lab) +
     labs(title = "Same estimate, four uncertainty calculations",
-         subtitle = "Junior employment gradient, log points per sd of exposure (ACS 2015–19 vs 2023–24)",
-         x = "log points per sd", y = NULL,
+         subtitle = "Junior employment gradient, percent per sd of exposure (ACS 2015–19 vs 2023–24)",
+         x = "percent per sd", y = NULL,
          caption = paste("Intervals 90% (thick) and 95% (thin). Blue: clusters = 475 occupations; vermillion: clusters = 22 SOC major groups",
                          "(post-freeze). Test of record: restricted wild score bootstrap with inverted intervals.", sep = "\n")) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
@@ -57,11 +61,11 @@ fig_t <- function(mode) {
                colour = col, stroke = 0.9) +
     geom_point(data = tm[tm$reference, ][1, ], aes(x = year, y = estimate), shape = 4, size = 1.6, colour = ink_mix(mode, 0.6)) +
     scale_x_continuous(breaks = 2015:2024, labels = function(x) sprintf("’%02d", x %% 100)) +
-    scale_y_continuous(labels = num) +
+    scale_y_continuous(breaks = pc_breaks, labels = pc_lab) +
     coord_cartesian(ylim = c(-0.10, 0.045)) +
     labs(title = "Junior employment gradient by year, reference 2019 (×): a descriptive path",
          subtitle = "Every available ACS year; 95% intervals clustered by occupation (thick) and by major group (thin)",
-         x = NULL, y = "log points per sd of exposure",
+         x = NULL, y = "percent per sd of exposure",
          caption = paste("ACS 1-year PUMS, 475 occupations, ages 22–25 vs 35–54, PPML with occupation × band, band × year and occupation × year effects.",
                          "CR1 intervals, not validated for the event study and not the tests of record. Post-freeze, exploratory. Dashed: ChatGPT (30 Nov 2022).", sep = "\n")) +
     theme_ailabor(mode)
@@ -110,9 +114,9 @@ fig_d <- function(mode) {
                    colour = ail_mix(col, m$paper, 0.8), linewidth = ail_lw(1.8)) +
     geom_point(data = oc2, aes(y = row, x = estimate), shape = 21, size = 1.8, fill = m$paper, colour = col, stroke = 0.9) +
     scale_y_continuous(breaks = seq_along(comps), labels = rev(comps), expand = expansion(add = 0.6)) +
-    scale_x_continuous(labels = function(x) num(x)) +
+    scale_x_continuous(breaks = pc_breaks, labels = pc_lab) +
     labs(subtitle = "Accounting split (455 occupations); 95% intervals\nresampling occupations (thick) or major groups (thin)",
-         x = "log points per sd", y = NULL) +
+         x = "percent per sd", y = NULL) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
   (a | b) + plot_layout(widths = c(1.1, 1)) +
     plot_annotation(

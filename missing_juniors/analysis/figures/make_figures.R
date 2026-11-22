@@ -17,6 +17,10 @@ green <- AIL_OKABE_ITO[["green"]]
 purple <- AIL_OKABE_ITO[["purple"]]
 rd <- function(f) utils::read.csv(file.path(data_dir, f), check.names = FALSE, encoding = "UTF-8")
 num <- function(x, d = 3) sub("^-", "−", formatC(x, format = "f", digits = d))
+# Log-scale axes are labelled in percent, 100(exp(x) - 1), at round percent values (author decision 2026-11-22);
+# the plotted geometry is unchanged.
+pc_breaks <- function(lim) log1p(pretty(100 * expm1(lim)) / 100)
+pc_lab <- function(x) sub("^-", "−", format(round(100 * expm1(x), 1), trim = TRUE))
 pv <- function(p) ifelse(is.na(p), "–", ifelse(p < 0.001, "<0.001", formatC(p, format = "f", digits = 3)))
 peq <- function(p) ifelse(p < 0.001, "p < 0.001", paste("p =", pv(p)))
 ci <- function(lo, hi, d = 3) sprintf("[%s, %s]", num(lo, d), num(hi, d))
@@ -147,8 +151,8 @@ panel_lv <- function(src, mode) {
     ail_end_labels(lab, size_pt = 8) +
     scale_x_continuous(breaks = 1:5, labels = c("Q1\n(reference)", "Q2", "Q3", "Q4", "Q5\n(most exposed)"),
                        limits = c(0.7, 6.2)) +
-    scale_y_continuous(labels = function(x) num(x, 2)) +
-    labs(subtitle = src, x = "employment-weighted exposure quintile", y = "post − pre, log points") +
+    scale_y_continuous(breaks = pc_breaks, labels = pc_lab) +
+    labs(subtitle = src, x = "employment-weighted exposure quintile", y = "post − pre, percent") +
     theme_ailabor(mode) + theme(plot.margin = margin(6, 62, 6, 6))
 }
 fig_levels <- function(mode) {

@@ -14,10 +14,10 @@
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 25140,
-  "vector_render_s": 0.098,
-  "final_pdf_bytes": 25140,
-  "final_render_s": 0.098,
+  "vector_pdf_bytes": 25130,
+  "vector_render_s": 0.09,
+  "final_pdf_bytes": 25130,
+  "final_render_s": 0.09,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -34,7 +34,7 @@
     "png_dark": "p4_timing_emp-dark.png"
   },
   "versions": {
-    "R": "4.6.1",
+    "R": "4.6.2",
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"

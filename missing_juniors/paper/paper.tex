@@ -295,12 +295,12 @@ adjusted for; exposed work turned before ChatGPT on other measures \citep{frank2
 \begin{table}[!htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.15}
-\caption{The estimates of the internally frozen plan. Log points per sd of occupation exposure
-(software row: log points for the group indicator, not per sd). Tests of record: inverted wild score
+\caption{The estimates of the internally frozen plan. Percent per sd of occupation exposure, $100(e^{x}-1)$
+of each estimate and of each interval end (software row: percent for the group indicator, not per sd). Tests of record: inverted wild score
 bootstrap (employment, hiring), CR3 with $t(473)$ (pay), matched randomization (software), wild score
 bootstrap $p$ with CR1 interval (job-to-job). Adj.: Holm (confirmatory) or BH $q$ (secondary). Labels are
-the frozen classifications against the margins $\Delta$ (0.045 for employment and hiring, 0.03 for pay,
-0.10 for software; legend in Section~\ref{sec:methods}); the full table with percent changes, margins, interval positions and minimum detectable
+the frozen classifications against the margins $\Delta$ (on the log scale 0.045 for employment and hiring, \DeltaEmpPct\%;
+0.03 for pay, \DeltaPayPct\%; 0.10 for software, \DeltaSwPct\%; legend in Section~\ref{sec:methods}); the full table with percent changes, margins, interval positions and minimum detectable
 effects is in \supp{sec:hypfull}. Intervals nominal (Section~\ref{sec:methods}).}\label{tab:hyp}
 \begin{adjustbox}{max width=\textwidth}
 \setlength{\tabcolsep}{4pt}
@@ -516,8 +516,8 @@ reported with their own intervals.
 \begin{table}[!htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{The accounting split (exploratory; not a decomposition of the frozen estimate), log points per
-sd. The majority contrast $b_S+b_J$ is positive exactly when, with $b_\text{rel}<0$, mid-career growth
+\caption{The accounting split (exploratory; not a decomposition of the frozen estimate), percent per
+sd, $100(e^{x}-1)$ of each estimate and interval end. The majority contrast $b_S+b_J$ is positive exactly when, with $b_\text{rel}<0$, mid-career growth
 accounts for more than half of the relative slope. 95\% percentile intervals from pairs bootstraps
 (999 draws) that resample occupations or whole SOC major groups.}\label{tab:decomp}
 \begin{adjustbox}{max width=\textwidth}
@@ -525,17 +525,17 @@ accounts for more than half of the relative slope. 95\% percentile intervals fro
 \toprule
 Weights & Bootstrap & Junior slope $b_J$ & Mid-career slope $b_S$ & Relative slope & Majority contrast \\
 \midrule
-Both bands' base employment & & \DecJ & $+$0.045 & \DecR & \MajC \\
- & occupations & \DecJNinetyFive & [0.015, 0.080] & \DecRNinetyFive & \MajCNinetyFive \\
- & major groups & \VcMgJNinetyFive & \CmMgS & \VcMgRNinetyFive & \VcMgMajNinetyFive \\
+Both bands' base employment & & \DecJPc & \DecSPc & \DecRPc & \MajCPc \\
+ & occupations & \DecJNinetyFivePc & \DecSNinetyFivePc & \DecRNinetyFivePc & \MajCNinetyFivePc \\
+ & major groups & \VcMgJNinetyFivePc & \CmMgSPc & \VcMgRNinetyFivePc & \VcMgMajNinetyFivePc \\
 \addlinespace
-Juniors' base employment & & \JwJ & \JwS & \JwR & \JwMaj \\
- & occupations & \JwOccJ & \JwOccS & \JwOccR & \JwOccMaj \\
- & major groups & \JwMgJ & \JwMgS & \JwMgR & \JwMgMaj \\
+Juniors' base employment & & \JwJPc & \JwSPc & \JwRPc & \JwMajPc \\
+ & occupations & \JwOccJPc & \JwOccSPc & \JwOccRPc & \JwOccMajPc \\
+ & major groups & \JwMgJPc & \JwMgSPc & \JwMgRPc & \JwMgMajPc \\
 \addlinespace
-Mid-career base employment & & \DecMwJ & $+$0.047 & \DecMwR & \\
-Equal & & \DecEwJ & $+$0.070 & \DecEwR & \\
-Leave one major group out (range) & & \LooJunLo{} to \LooJunHi & & \LooRelLo{} to \LooRelHi & \\
+Mid-career base employment & & \DecMwJPc & \DecMwSPc & \DecMwRPc & \\
+Equal & & \DecEwJPc & \DecEwSPc & \DecEwRPc & \\
+Leave one major group out (range) & & \LooJunLoPc{} to \LooJunHiPc & & \LooRelLoPc{} to \LooRelHiPc & \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -574,8 +574,8 @@ growth was, not what would have happened otherwise.
 If AI does junior tasks and makes senior judgment more valuable, juniors' relative pay could fall
 \citep{hosseini2025,acemoglu2011}; it need not, if wages are sticky or adjustment runs through
 employment, as \citet{canaries2025} report. Among employed full-time, full-year wage and salary
-workers, excluding enrolled students, the junior--mid-career earnings gap changed by \HthreeB{} log
-points per sd (Table~\ref{tab:hyp}; 95\% \HthreeNinetyFive, Holm $p=\HthreeHolm$), reported as
+workers, excluding enrolled students, the junior--mid-career earnings gap changed by \HthreeBPc\%
+per sd (Table~\ref{tab:hyp}; 95\% \HthreeNinetyFivePc\%, Holm $p=\HthreeHolm$), reported as
 \emph{detected, and smaller than the practical-size margin}. Robustness point estimates lie inside
 $\pm0.03$; the median gap is \HthreeMed{} (90\% \HthreeMedNinety) and, with teleworkability $\times$
 Post, the estimate is \TeleThree{} with an interval that crosses zero (90\% \TeleThreeNinety). The
@@ -618,7 +618,8 @@ mechanism.
 \begin{table}[!htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{Hiring gradient under different comparisons (log points per sd). The frozen estimate and the
+\caption{Hiring gradient under different comparisons (percent per sd, $100(e^{x}-1)$ of each estimate and
+interval end). The frozen estimate and the
 exploratory alternatives differ in sign because the pre-period gradient was rising; all are
 inconclusive. This is baseline sensitivity, not contradictory findings.}\label{tab:hirepanel}
 \begin{adjustbox}{max width=\textwidth}
@@ -626,10 +627,10 @@ inconclusive. This is baseline sensitivity, not contradictory findings.}\label{t
 \toprule
 Comparison & Windows & Estimate & 95\% interval & Status \\
 \midrule
-Frozen (test of record) & 2015Q1--19Q4 vs 2023Q1--25Q4 & \HoneB & \HoneNinetyFive & frozen; inconclusive \\
-2019 baseline (CR1) & 2019Q1--Q4 vs 2023Q1--25Q4 & \BaseQwi & \BaseQwiNinetyFive & exploratory; inconclusive \\
-Post-2022 increment (CR1) & mean of 2023--25 minus 2022 & \IncQwi & \IncQwiNinetyFive & exploratory; inconclusive \\
-Balanced observed support (CR1) & as frozen; \BalPairs{} of \BalPairsTot{} pairs & \BalB & \BalNinetyFive & exploratory; inconclusive \\
+Frozen (test of record) & 2015Q1--19Q4 vs 2023Q1--25Q4 & \HoneBPc & \HoneNinetyFivePc & frozen; inconclusive \\
+2019 baseline (CR1) & 2019Q1--Q4 vs 2023Q1--25Q4 & \BaseQwiPc & \BaseQwiNinetyFivePc & exploratory; inconclusive \\
+Post-2022 increment (CR1) & mean of 2023--25 minus 2022 & \IncQwiPc & \IncQwiNinetyFivePc & exploratory; inconclusive \\
+Balanced observed support (CR1) & as frozen; \BalPairs{} of \BalPairsTot{} pairs & \BalBPc & \BalNinetyFivePc & exploratory; inconclusive \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

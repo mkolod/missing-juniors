@@ -29,7 +29,22 @@ def load() -> dict:
     return yaml.safe_load(raw)
 
 
+class _N(str):
+    """A formatted number that remembers the values it was formatted from (for the percent macros)."""
+    raw: tuple = ()
+
+
+def _tag(s: str, *raw: float) -> "_N":
+    r = _N(s)
+    r.raw = raw
+    return r
+
+
 def f(x: float, d: int = 3, plus: bool = False) -> str:
+    return _tag(_f(x, d, plus), x)
+
+
+def _f(x: float, d: int = 3, plus: bool = False) -> str:
     s = f"{x:.{d}f}"
     if s.startswith("-"):
         if float(s) == 0:
@@ -52,11 +67,37 @@ def ci(lo: float, hi: float, d: int = 3) -> str:
     # interval includes zero is visible (v5 review: median-pay endpoint)
     fl = f(lo, d + 1) if lo != 0 and abs(lo) < 0.5 * 10 ** -d else f(lo, d)
     fh = f(hi, d + 1) if hi != 0 and abs(hi) < 0.5 * 10 ** -d else f(hi, d)
-    return f"[{fl}, {fh}]"
+    return _tag(f"[{fl}, {fh}]", lo, hi)
 
 
 def pct(b: float) -> str:
     return f(100 * (math.exp(b) - 1), 1)
+
+
+def _pf(x: float, plus: bool = False) -> str:
+    # percent with one decimal; a value that rounds to zero keeps one significant digit, so its sign shows
+    d = 1 if x == 0 or abs(x) >= 0.05 else int(-math.floor(math.log10(abs(x))))
+    return _f(x, d, plus)
+
+
+def P(b: float, plus: bool = True) -> str:
+    """100(exp(b) - 1) of a log-scale estimate, in percent (author decision 2026-11-22)."""
+    return _pf(100 * (math.exp(b) - 1), plus)
+
+
+def Pci(lo: float, hi: float) -> str:
+    """The same transform applied to each interval end separately."""
+    return f"[{_pf(100 * (math.exp(lo) - 1))}, {_pf(100 * (math.exp(hi) - 1))}]"
+
+
+def Pm(v: str) -> str:
+    """Percent version of a macro formatted by f() (estimate) or ci() (interval)."""
+    raw = getattr(v, "raw", ())
+    if len(raw) == 1:
+        return P(raw[0])
+    if len(raw) == 2:
+        return Pci(*raw)
+    raise ValueError(f"macro value {v!r} carries no raw value")
 
 
 def thousands(x: float) -> str:
@@ -66,6 +107,16 @@ def thousands(x: float) -> str:
 def write(name: str, body: str) -> None:
     OUT.mkdir(exist_ok=True)
     (OUT / name).write_text("% Written by make_tables.py from ../analysis/findings.yaml; do not edit.\n" + body)
+
+
+# Coefficient macros (log scale) that the tables show in percent, 100(exp(x) - 1) of the estimate and of each
+# interval end (author decision 2026-11-22); each gets a twin named <macro>Pc.
+PCT_MACROS = ("DecJ", "DecS", "DecR", "MajC", "DecJNinetyFive", "DecSNinetyFive", "DecRNinetyFive", "MajCNinetyFive",
+              "VcMgJNinetyFive", "CmMgS", "VcMgRNinetyFive", "VcMgMajNinetyFive",
+              "JwJ", "JwS", "JwR", "JwMaj", "JwOccJ", "JwOccS", "JwOccR", "JwOccMaj", "JwMgJ", "JwMgS", "JwMgR", "JwMgMaj",
+              "DecMwJ", "DecMwS", "DecMwR", "DecEwJ", "DecEwS", "DecEwR", "LooJunLo", "LooJunHi", "LooRelLo", "LooRelHi",
+              "HoneB", "HoneNinetyFive", "BaseQwi", "BaseQwiNinetyFive", "IncQwi", "IncQwiNinetyFive", "BalB", "BalNinetyFive",
+              "DecM", "DecJNinety", "DecMNinety", "DecRNinety", "DecMNinetyFive", "HthreeB", "HthreeNinetyFive")
 
 
 def main() -> None:
@@ -243,6 +294,8 @@ def main() -> None:
                  f(E1["excluded"]["included_exposure_quantiles"][2], 2),
                  DecJNinetyFive=ci(*E1["junior_95"]), DecMNinetyFive=ci(*E1["midcareer_95"]),
                  DecRNinetyFive=ci(*E1["relative_95"]),
+                 DecS=f(-E1["components_both_weights"]["midcareer"] if "components_both_weights" in E1 else -D["midcareer_component"], 3, True),
+                 DecSNinetyFive=ci(-E1["midcareer_95"][1], -E1["midcareer_95"][0]),
                  DecShareNinetyFive=f"{E1['ratio']['share_pct95'][0]:.2f} to {E1['ratio']['share_pct95'][1]:.2f}",
                  DecShareMed=f"{E1['ratio']['share_median']:.2f}",
                  FracCross=f"{100*E1['ratio']['frac_brel_ge0']:.1f}",
@@ -258,6 +311,7 @@ def main() -> None:
             M["Dec" + nm + "J"] = f(cc["junior"], 3, True)
             M["Dec" + nm + "M"] = f(cc["midcareer"], 3, True)
             M["Dec" + nm + "R"] = f(cc["relative"], 3, True)
+            M["Dec" + nm + "S"] = f(-cc["midcareer"], 3, True)
             M["Dec" + nm + "Share"] = f"{cc['midcareer'] / cc['relative']:.2f}"
         Q = json.loads((xd / "e2_qwi.json").read_text())
         M.update(QAllZero=f"{Q['dropped_allzero_fe_group']:,}", QSep=f"{Q['dropped_other_separation']:,}",
@@ -362,6 +416,10 @@ def main() -> None:
     M["HoneDropped"] = f"{h1['n_cells'] - h1['n_missing'] - h1['main']['n_obs']:,}"
     M["HoneNonMissing"] = f"{h1['n_cells'] - h1['n_missing']:,}"
     M["HtwoDropped"] = f"{h2['n_cells'] - h2['main']['n_obs']:,}"
+    M.update(HalfUpPct=pct(0.5), HalfDownPct=pct(-0.5).replace("$-$", ""), DeltaEmpPct=pct(0.045), DeltaPayPct=pct(0.03), DeltaSwPct=pct(0.10))  # the frozen margins in percent
+    for k in PCT_MACROS:
+        if k in M:
+            M[k + "Pc"] = Pm(M[k])
     write("macros.tex", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
 
     # ---- Table: the preregistered hypotheses --------------------------------------------------------
@@ -369,7 +427,7 @@ def main() -> None:
     def hrow(name, b, rec, p, adj, delta, pos, lab):
         rows.append(f"{name} & {f(b, 3, True)} & {pct(b)} & {ci(rec['lo90'], rec['hi90'])} & {ci(rec['lo95'], rec['hi95'])} & "
                     f"{pval(p)} & {adj} & {delta} & {pos} & {lab} \\\\")
-        crows.append(f"{name} & {f(b, 3, True)} & {ci(rec['lo90'], rec['hi90'])} & {ci(rec['lo95'], rec['hi95'])} & "
+        crows.append(f"{name} & {P(b)} & {Pci(rec['lo90'], rec['hi90'])} & {Pci(rec['lo95'], rec['hi95'])} & "
                      f"{pval(p)} & {adj} & {lab} \\\\")
     rows.append(r"\multicolumn{10}{@{}l}{\emph{Confirmatory family (Holm over two)}}\\")
     crows.append(rows[-1])
@@ -387,8 +445,10 @@ def main() -> None:
             for tgt, pcol in ((rows, True), (crows, False)):
                 mid = f" & {pct(R2['beta'])}" if pcol else ""
                 tail = " & & & & \\\\" if pcol else " & & \\\\"
-                tgt.append(f"\\quad clustered by 22 SOC major groups, {R2['B']:,} draws (post-freeze; no label) & {f(R2['beta'], 3, True)}{mid} & "
-                           f"{ci(R2['lo90'], R2['hi90'])} & {ci(R2['lo95'], R2['hi95'], 4)} & {R2['p']:.3f}{tail}")
+                b_ = f(R2['beta'], 3, True) if pcol else P(R2['beta'])
+                i_ = f"{ci(R2['lo90'], R2['hi90'])} & {ci(R2['lo95'], R2['hi95'], 4)}" if pcol else f"{Pci(R2['lo90'], R2['hi90'])} & {Pci(R2['lo95'], R2['hi95'])}"
+                tgt.append(f"\\quad clustered by 22 SOC major groups, {R2['B']:,} draws (post-freeze; no label) & {b_}{mid} & "
+                           f"{i_} & {R2['p']:.3f}{tail}")
     hrow("Junior--mid-career pay gap, ACS (H3)", H3m["beta"], H3m, H3m["p"], pval(fam["H3"]["p_holm"]), "0.03", "excludes 0; inside $\\pm\\Delta$", "detected; smaller than $\\Delta$")
     rows.append(r"\addlinespace\multicolumn{10}{@{}l}{\emph{Secondary family (Benjamini--Hochberg at 10\%)}}\\")
     crows.append(rows[-1])
@@ -444,8 +504,8 @@ def main() -> None:
     for nm, h in (("H2 employment", h2), ("H3 pay gap", h3)):
         es = h["event_study"]
         ys = [k for k in es["coef"]]  # H2 keys es_2015..., H3 keys es_15... (as stored)
-        cs = " & ".join(f"{f(es['coef'][y], 3, True)} ({f(es['se'][y], 3)})" for y in ys)
-        rows.append(f"{nm} & {cs} & {pval(es['pretest_p_boot'])} & {ci(es['rm']['Mbar1']['lb'], es['rm']['Mbar1']['ub'])} \\\\")
+        cs = " & ".join(f"{P(es['coef'][y])} ({_pf(100 * math.exp(es['coef'][y]) * es['se'][y])})" for y in ys)
+        rows.append(f"{nm} & {cs} & {pval(es['pretest_p_boot'])} & {Pci(es['rm']['Mbar1']['lb'], es['rm']['Mbar1']['ub'])} \\\\")
     write("event_acs.tex", "\n".join(rows) + "\n")
 
     # ---- Table: H1 against Tucker and Wu (numbers ours from the record; theirs as in prereg §0.2) ----------
@@ -561,7 +621,7 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
         lk = v9 / "c3_linkage.json"
         if lk.exists():
             rows.append(("\\quad weighted by the inverse link rate", json.loads(lk.read_text())["entries_inverse_linkage"]))
-        lines = [f"{n} & {f(r['beta'], 3)} & {ci(r['lo95'], r['hi95'])} \\\\" for n, r in rows]
+        lines = [f"{n} & {P(r['beta'])} & {Pci(r['lo95'], r['hi95'])} \\\\" for n, r in rows]
         es = d["s3"]["employment"]["event_study"]
         yr: dict = {}
         for k, v in es.items():
@@ -569,7 +629,7 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
             yr.setdefault(t // 4, []).append(v["beta"])
         lines.append("\\midrule")
         lines.append("Yearly mean of the quarterly coefficients & & \\\\")
-        lines += [f"\\quad {y} & {f(sum(v) / len(v), 3)} & ({len(v)} quarters) \\\\" for y, v in sorted(yr.items())]
+        lines += [f"\\quad {y} & {P(sum(v) / len(v))} & ({len(v)} quarters) \\\\" for y, v in sorted(yr.items())]
         write("supp_cps.tex", "\n".join(lines) + "\n")
     if not v9.exists():
         return
@@ -662,12 +722,12 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                  VsSubLo=f(min(v["estimate"] for v in sub.values())), VsSubHi=f(max(v["estimate"] for v in sub.values())),
                  VsSubP=pval(b["wald_subbands_equal"]["p"]))
         dd = lambda s: s.replace("-", "--")
-        lines = [f"{dd(k)} against 35--54 & {f(v['beta'])} & {ci(v['beta'] - 1.96 * v['se'], v['beta'] + 1.96 * v['se'])} \\\\" for k, v in a["slopes"].items()]
+        lines = [f"{dd(k)} against 35--54 & {P(v['beta'])} & {Pci(v['beta'] - 1.96 * v['se'], v['beta'] + 1.96 * v['se'])} \\\\" for k, v in a["slopes"].items()]
         lines.append("\\midrule")
-        lines += [f"{dd(k)} & {f(v['estimate'])} & {ci(v['lo95'], v['hi95'])} \\\\" for k, v in a["contrasts"].items()]
+        lines += [f"{dd(k)} & {P(v['estimate'])} & {Pci(v['lo95'], v['hi95'])} \\\\" for k, v in a["contrasts"].items()]
         lines.append(f"Wald: all three slopes equal & \\multicolumn{{2}}{{l}}{{$F({a['wald_all_equal']['df1']},{a['wald_all_equal']['df2']})={a['wald_all_equal']['F']:.2f}$, $p={pval(a['wald_all_equal']['p'])}$}} \\\\")
         lines.append("\\midrule")
-        lines += [f"22--25 against {dd(k)} & {f(v['estimate'])} & {ci(v['lo95'], v['hi95'])} \\\\" for k, v in sub.items()]
+        lines += [f"22--25 against {dd(k)} & {P(v['estimate'])} & {Pci(v['lo95'], v['hi95'])} \\\\" for k, v in sub.items()]
         w = b["wald_subbands_equal"]
         lines.append(f"Wald: four sub-band slopes equal & \\multicolumn{{2}}{{l}}{{$F({w['df1']},{w['df2']})={w['F']:.2f}$, $p={pval(w['p'])}$}} \\\\")
         write("supp_v9_bands.tex", "\n".join(lines) + "\n")
@@ -978,9 +1038,9 @@ def v94_tables(M: dict) -> None:
                 ro = r["record_occ"]
                 M[nm + "OccNinetyFive"] = ci(ro["lo95"], ro["hi95"]); M[nm + "OccP"] = pval(ro["p"])
             occ = r.get("record_occ")
-            lines.append(f"{lab} & {f(rm['beta'])} & {ci(r['cr1_occ']['lo95'], r['cr1_occ']['hi95'])} & "
-                         f"{ci(occ['lo95'], occ['hi95']) + ' (' + pval(occ['p']) + ')' if occ else '[c3]'} & "
-                         f"{ci(r['cr1_major']['lo95'], r['cr1_major']['hi95'])} & {ci(rm['lo95'], rm['hi95'])} ({pval(rm['p'])}) \\\\")
+            lines.append(f"{lab} & {P(rm['beta'])} & {Pci(r['cr1_occ']['lo95'], r['cr1_occ']['hi95'])} & "
+                         f"{Pci(occ['lo95'], occ['hi95']) + ' (' + pval(occ['p']) + ')' if occ else '[c3]'} & "
+                         f"{Pci(r['cr1_major']['lo95'], r['cr1_major']['hi95'])} & {Pci(rm['lo95'], rm['hi95'])} ({pval(rm['p'])}) \\\\")
         write("supp_v94_timing.tex", "\n".join(lines) + "\n")
         st = R["supt"]
         M.update(SupOcc=f"{st['occ']['crit95']:.2f}", SupMg=f"{st['mg']['crit95']:.2f}")
@@ -1012,10 +1072,27 @@ def v94_tables(M: dict) -> None:
         R = json.loads(m3.read_text())
         M.update(CcCumV=f"{100 * R['cum_v_share']:.0f}", CcCumEmp=f"{100 * R['cum_emp_share']:.0f}", CcMerged=str(R["n_top_merged"]))
         rd = v / "m3_reading.csv"
-        # m3_reading.csv (agent reading, 2026-11-22) enters the table only after the author has checked it:
-        # awaiting author check, so the reading column shows [pending].
-        M3_AUTHOR_CHECKED = False
+        # m3_reading.csv (agent reading, 2026-11-22) enters the table only after the author has checked it;
+        # the author checked and accepted it as is on 2026-11-22 (docs/decisions.md).
+        M3_AUTHOR_CHECKED = True
         reading = {int(r["occ2010"]): r for r in csv.DictReader(open(rd))} if (M3_AUTHOR_CHECKED and rd.exists()) else {}
+        if reading:
+            top = {r["occ2010"]: r for r in R["top20"]}
+            assert set(reading) == set(top), "m3_reading.csv does not cover the 20 cells"
+            n = {lab: sum(r["reading"] == lab for r in reading.values()) for lab in ("same concept", "renamed", "split/merged", "unclear")}
+            assert sum(n.values()) == len(reading), "unknown reading label"
+            nm = lambda lab: ", ".join(esc(r["short"]).lower() for o, r in reading.items() if r["reading"] == lab)
+            vs = lambda lab: 100 * sum(top[o]["v_share"] for o, r in reading.items() if r["reading"] == lab)
+            w = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+            M["CcReading"] = (
+                f"Read this way, {n['same concept']} of the {len(reading)} cells keep the same concept, "
+                f"{w.get(n['renamed'], n['renamed'])} {'is' if n['renamed'] == 1 else 'are'} renamed, "
+                f"{w.get(n['split/merged'], n['split/merged'])} are split or merged ({nm('split/merged')}; "
+                f"{vs('split/merged'):.1f}\\% of the identifying variation) and {w.get(n['unclear'], n['unclear'])} are unclear, "
+                f"the residual ``other'' groups ({nm('unclear')}; {vs('unclear'):.1f}\\%). So the occupations that carry the "
+                f"gradient mostly mean the same thing before and after the 2018 recoding, and the splits are of codes whose new "
+                f"parts together match the old title, which the crosswalk reassembles; a coding artifact would have to sit in "
+                f"the few cells read as unclear or in content changes that titles cannot show, which this check cannot rule out.")
         lines = []
         for r in R["top20"]:
             rr = reading.get(r["occ2010"], {})
@@ -1059,8 +1136,8 @@ def v94_tables(M: dict) -> None:
         M.update(CpsCwB=f(c["occ"]["beta"]), CpsCwOccNinetyFive=ci(c["occ"]["lo95"], c["occ"]["hi95"]),
                  CpsCwMgNinetyFive=ci(c["mg"]["lo95"], c["mg"]["hi95"]), AcsCwB=f(a["occ"]["beta"]),
                  AcsCwOccNinetyFive=ci(a["occ"]["lo95"], a["occ"]["hi95"]), AcsCwMgNinetyFive=ci(a["mg"]["lo95"], a["mg"]["hi95"]))
-        lines = [f"ACS, 2023--24 (frozen pooled form) & {f(a['occ']['beta'])} & {ci(a['occ']['lo95'], a['occ']['hi95'])} & {ci(a['mg']['lo95'], a['mg']['hi95'])} \\\\",
-                 f"CPS, 2023Q1--2024Q4 & {f(c['occ']['beta'])} & {ci(c['occ']['lo95'], c['occ']['hi95'])} & {ci(c['mg']['lo95'], c['mg']['hi95'])} \\\\"]
+        lines = [f"ACS, 2023--24 (frozen pooled form) & {P(a['occ']['beta'])} & {Pci(a['occ']['lo95'], a['occ']['hi95'])} & {Pci(a['mg']['lo95'], a['mg']['hi95'])} \\\\",
+                 f"CPS, 2023Q1--2024Q4 & {P(c['occ']['beta'])} & {Pci(c['occ']['lo95'], c['occ']['hi95'])} & {Pci(c['mg']['lo95'], c['mg']['hi95'])} \\\\"]
         full = load()["s3"]["employment"]["pooled"]["beta"]
         gap_full, gap_cw = full - a["occ"]["beta"], c["occ"]["beta"] - a["occ"]["beta"]
         assert gap_full < gap_cw < 0 and 0.4 < gap_cw / gap_full < 0.6, "'about half' no longer matches"

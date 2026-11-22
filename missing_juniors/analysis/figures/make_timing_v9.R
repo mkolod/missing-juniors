@@ -11,6 +11,10 @@ out <- file.path(pp, "figures")
 rd <- function(f) utils::read.csv(f, check.names = FALSE, encoding = "UTF-8")
 blue <- AIL_OKABE_ITO[["blue"]]
 num <- function(x, d = 2) sub("^-", "−", formatC(x, format = "f", digits = d))
+# Log-scale axes are labelled in percent, 100(exp(x) - 1), at round percent values (author decision 2026-11-22);
+# the plotted geometry is unchanged.
+pc_breaks <- function(lim) log1p(pretty(100 * expm1(lim)) / 100)
+pc_lab <- function(x) sub("^-", "−", format(round(100 * expm1(x), 1), trim = TRUE))
 ink_mix <- function(mode, w) ail_mix(ail_mode(mode)$ink, ail_mode(mode)$paper, w)
 isref <- function(x) x %in% c("True", "TRUE", TRUE)
 CHATGPT <- as.Date("2022-11-30")
@@ -71,9 +75,9 @@ panel_q <- function(d, title, mode, shade_label) {
     ail_pointintervals(d[!d$reference, ], blue, mode, x = "date", levels = c(0.9, 0.95), point_size = 1.1) +
     geom_point(data = d[d$reference, ], aes(x = date, y = estimate), shape = 4, size = 1.3, colour = ink_mix(mode, 0.6)) +
     scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
-    scale_y_continuous(labels = num) +
+    scale_y_continuous(breaks = pc_breaks, labels = pc_lab) +
     coord_cartesian(ylim = ylim_h) +
-    labs(subtitle = title, x = NULL, y = "log points per sd of exposure") +
+    labs(subtitle = title, x = NULL, y = "percent per sd of exposure") +
     theme_ailabor(mode)
 }
 fig_hire <- function(mode) {
