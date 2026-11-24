@@ -1,0 +1,99 @@
+MISSING JUNIORS        /   PLAIN LANGUAGE CRITIQUE
+
+
+
+Give the reader one comparison at a time
+
+Assessment
+The story is clearest when it shows how young employment can rise while the young-to-mid-career
+ratio falls. The invented 100-worker example and the absolute-count chart do this well. The main
+revision is to carry that same precision into the timing, pay and hiring paragraphs.
+
+
+Distinguish an exposure comparison from a fall in headcount · pp. 1–2
+“2.3% fewer juniors” invites readers to picture positions disappearing. The number is a change in
+an age ratio across occupations differing in exposure. Suggested wording: “Between 2023 and
+2024, the ratio of young to mid-career workers fell about 2% more in occupations one step higher
+on the exposure scale.” Define the step once where the first estimate appears. Keep the
+explanation that scores describe tasks employers could use AI for.
+
+
+Put a real pair of counts beside the illustration · Figure 1
+In the most-exposed fifth, employment grew 3.3% for ages 22–25 and 6.7% for ages 35–54 (Table
+S24). Per 100 earlier workers in each age group, that is about 103 young workers and 107
+mid-career workers later. These indexed counts let readers check the direction themselves. The
+difference of about 3.4 percentage points in growth here is specific to that fifth. The headline 3.7%
+is a modeled change across occupations per exposure step. Keep the two quantities in separate
+sentences.
+
+
+Preserve the chart’s most revealing exception · Figure 1
+The fourth fifth has the largest mid-career gain, 17.5%, compared with 6.7% in the fifth. In the
+second fifth, young employment grew 6.2% and mid-career employment was essentially flat.
+Naming one exception helps readers see why the fitted gradient does not describe every group.
+Enlarge the direct age labels and uncertainty note for phone readers. The data-source and interval
+explanation now appears both inside and below the figure.
+
+
+Give the study period a precise label · subtitle and p. 4
+“US public data through 2024” sounds like an end date for every source. A compact alternative is
+“The main US employment survey shows a widening age gap through 2024.” Keep the later dates
+with their outcomes: industry hiring through 2025 and monthly survey evidence through
+September 2026.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                           1/2
+MISSING JUNIORS        /   PLAIN LANGUAGE CRITIQUE
+
+
+
+Align the caveats with the numbers
+
+Choose one timing estimate and its matching interval · pp. 2–4
+The timeline paragraph gives the all-years descriptive estimate of −2.3% and its major-group range
+of −4.5% to −0.1%. The methods note says the employment ranges come from the main tests,
+although this sentence uses the simpler CR1 calculation. For the prose use the direct 2023-to-2024
+comparison in Table S22: about a 2.4% relative decline, with a range from roughly 0.5% to 5.3%
+decline when related occupations can move together. Keep Figure 2 labeled as a descriptive yearly
+path. The comparison was added after the original plan.
+
+
+Use the same confidence language throughout · p. 4
+The claim that the main ranges were “about right” glosses over which outcome and simulation it
+refers to. In the shared-shock employment simulation the nominal 95% interval covered the planted
+value 84% of the time under occupation clustering and about 95% with broad families. Suggested
+wording: “When we simulated related occupations moving together, treating each occupation
+separately made the range too narrow. Grouping related occupations improved coverage in that
+simulation.”
+
+
+Explain what a new hire means · §4
+The hiring analysis counts new hires in private industries with usable data, including workers who
+change employers. Ages 22–24 are compared with 35–54. A short line saying “Someone starting at
+a new employer can already have years of work experience” would connect the definition directly
+to the opening concern about first jobs. The reported range of roughly a 6% decline to a 7%
+increase correctly conveys the uncertainty per occupation-scale step.
+
+
+Describe earnings in the unit observed · §4
+The +0.9% result concerns adjusted annual earnings of full-time, full-year, non-student
+wage-and-salary workers. Annual earnings cover the previous twelve months, and occupation
+refers to the current or most recent job. Use “annual earnings” throughout this paragraph. Retain
+“about half of employed young workers” and the selection example. They explain why this result
+tells a reader little about a young person looking for a first job.
+
+
+End on the answer to the opening question · §5
+Suggested closing: “More young people worked in most exposure groups than before. In several
+groups, mid-career employment grew faster. To learn whether AI changed the chances of a first job,
+researchers would need to see when employers adopted it, whom they hired, and what happened
+at otherwise comparable employers.” Keep the denominator correction and study credits as
+endnotes. The numerical checks here use the accompanying paper and supplement.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                        2/2
+

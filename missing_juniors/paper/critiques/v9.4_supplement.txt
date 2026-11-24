@@ -1,0 +1,98 @@
+MISSING JUNIORS        /   SUPPLEMENT CRITIQUE
+
+
+
+Make the audit trail usable
+
+Assessment
+The supplement makes several difficult checks possible. It reconciles the employment sample,
+distinguishes survey uncertainty from occupational shocks, and records an actual denominator
+correction. The first priority is to make every number used in the manuscript traceable to this
+version of the appendix.
+
+
+Resolve the version mismatch · cover, S16–S17, pp. 20–22
+The PDFs say v9.4 and are dated 18 November. S16 describes a rerun logged on 20 November,
+while S17 says the manifest lists v9.3 outputs and refers to the commit of a moving branch. Give
+the freeze date, latest analysis date, and PDF build date separately. Identify the exact build commit
+and manifest digest for v9.4. Verify that the May 2019 exposure-weight rerun and its inputs are in
+that manifest. These edits can preserve the original freeze and its hashes.
+
+
+Replace the two “[c3]” cells · Table S22, p. 19
+The occupation test-of-record column contains internal labels for the two 2022-based contrasts.
+Main §4.2 gives log intervals [−0.034, −0.004] and [−0.050, −0.013] with p = 0.005 and 0.001. In
+the table’s percent units the rounded inputs imply about [−3.3, −0.4] and [−4.9, −1.3]. Generate
+the final cells from full-precision output. Keep the separate major-group intervals and label the
+restricted-year fits.
+
+
+Preserve the sample reconciliation · Tables S2–S3
+The ACS arithmetic closes: 6,650 cells less 165 all-zero-group drops leaves 6,485, including eight
+retained zeros. The QWI flow also closes: 842,112 less 140,158 missing, 63,769 all-zero-group cells
+and 30,456 other drops leaves 607,729. The reported 0.9% is a share of non-missing hires. Make
+that denominator visible in the table header wherever an employment or hiring mass is shown
+alongside a count of cells. Suppression can still alter comparability.
+
+
+A small correction in Table S20’s discussion
+The prose on p. 18 renders the interaction as “age imes degree imes nativity.” Restore the
+multiplication signs. Include the range or selected quantiles of the standardization weights by year
+and band to show how much extrapolation the 96-cell adjustment requires.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                           1/2
+MISSING JUNIORS        /   SUPPLEMENT CRITIQUE
+
+
+
+Statistical checks worth prioritizing
+
+Verify the inverted interval near zero · S12, S15–S16
+The documented routine searches locally for endpoints, assumes a connected acceptance set, and
+can stop at six CR1 standard errors. For the emphasized 22-group result the upper endpoint is
+−0.0005 and p = 0.047. Using the stored common Webb weights, evaluate the acceptance
+indicator on a broad grid, refine near sign changes, and report any additional accepted regions or
+search-limit hits. This checks inversion geometry. Increasing the draw count alone addresses Monte
+Carlo noise.
+
+
+Tie calibration to the influence actually observed · Tables S16, S19, S21
+Under the chosen common-group shock of SD 0.04, occupation inference rejects a true zero 16.0%
+of the time and the major-group score test 5.2%. In the observed data office support alone supplies
+68.2% of the squared null score. Report where this concentration and the observed effective count
+of 2.1 sit in the simulated distributions. If the observed configuration is unusual, qualify the
+calibration claim or add a sensitivity calibrated to that concentration. A grid of arbitrary shock sizes
+is lower priority.
+
+
+Keep the two simulation targets distinct · Table S16
+The average calendar-year distance between windows is 6.5 years. A drift of 0.0045 log points per
+year therefore shifts the target by 0.02925, close to the simulated 0.0285. Coverage of the
+structural zero is 0.198 while coverage of the drift-shifted target is 0.952. This is one of the
+strongest checks in the appendix. State the sign convention explicitly since the main concern is a
+downward drift and the table plants an upward one.
+
+
+Reconcile the decomposition displays · S5, Tables S5–S6
+The majority inequality is correct conditional on a negative relative slope. With the common
+weights the components add exactly in log units. Transformed components combine
+multiplicatively: (1 + junior change)/(1 + mid-career change) − 1. Label Table S6 as log units and
+place the unit next to every interval column in S4. Prefer the linear majority contrast when
+resampling groups, where 1% of draws have a nonnegative relative slope.
+
+
+Narrow the annex interpretation · S18
+A ratio above one establishes a larger later count for aligned birth years. It does not identify a gross
+occupational entry rate or separate switching from international migration and coverage changes.
+Replace the entry/exit gloss with the count interpretation in S18 and main §7. Keeping the dollar
+and job scenarios archival is appropriate. This assessment checked the PDF tables and algebra
+without independently executing the archived analyses.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                             2/2
+

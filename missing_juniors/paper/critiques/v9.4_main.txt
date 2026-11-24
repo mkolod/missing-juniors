@@ -1,0 +1,130 @@
+MISSING JUNIORS        /   MANUSCRIPT CRITIQUE
+
+
+
+What the data establish
+
+Assessment
+The paper earns its descriptive conclusion. In occupations one standard deviation higher on the
+language-model task score, employment at ages 22–25 fell by an estimated 3.7% relative to ages
+35–54 across the two windows. The age contrast was already apparent in 2021–22. These are
+contributions even if a causal estimate of AI adoption is out of reach. I recommend a focused
+revision before submission.
+
+
+Bring the timing evidence into the opening argument · pp. 1–2, 9–10
+Give the pooled 2015–19 versus 2023–24 result and the exploratory 2022 versus 2024 result
+separate sentences. The latter is −3.1% per exposure unit, with a major-group interval of −6.4% to
+−0.8%. “A little more than half” compares estimates across fits and can sound like a fraction
+attributable to AI. The directly estimated increment answers the timing question on its own. Annual
+observations and the missing standard 2020 file leave onset unresolved.
+
+
+Show which occupations move the test · §4.1 and Table S21
+The choice between 475 occupation clusters and 22 major groups matters, but the count of groups
+understates the issue. Office and administrative support supplies 68.2% of the squared null score.
+Dropping it changes the coefficient from −0.038 to −0.025. Put these two numbers beside Figure 1.
+One describes concentration in the test statistic, the other the sensitivity of the estimate. Neither is
+a percentage of jobs lost.
+
+
+Interpret the age comparisons symmetrically · §3 and Table S17
+The joint fit gives a junior-minus-26–34 contrast of −0.037 with a 95% interval of −0.056 to −0.019
+in log units. The corresponding contrast against ages 55–64 is −0.006 [−0.040, 0.028]. This directly
+supports distinguishing the two younger bands. The older comparison remains compatible with
+meaningful differences in either direction. The joint fit deserves more prominence than separate
+within-band significance labels.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                             1/3
+MISSING JUNIORS        /   MANUSCRIPT CRITIQUE
+
+
+
+Where interpretation outruns measurement
+
+Qualify the subgroup claims · §4.2 and Table S20
+The paper correctly says subgroup differences were untested, then describes the gradient as
+concentrated among juniors without a degree. The graduate-only pooled estimate is −0.009
+[−0.049, 0.032], which includes the non-graduate point estimate of −0.045. Both bands are
+restricted by education. Describe the two point estimates and their populations. If a between-group
+difference is central, estimate a joint interaction with its interval.
+
+
+Keep the useful decomposition on its own scale · §5.2, Table 4, Figure 4
+The 455-occupation exercise gives +0.009 for junior growth and +0.045 for mid-career growth,
+hence −0.036 for their log difference. The 475-occupation PPML coefficient is −0.0378. The
+numerical agreement supports using the split for intuition. Its majority contrast, +0.055 [−0.051,
+0.202] under major-group resampling, cannot assign most of the gap to either band. Figure 4 says
+the displayed parts “sum exactly” although its axis shows transformed percentages. Specify exact
+additivity in log units, or plot log points.
+
+
+Remove the inferred entry flow · §7 and Supplement S18
+Section 7 says synthetic-cohort ratios show substantial entry after 25. The numerator counts
+31–34-year-olds in 2019 and the denominator counts 22–25-year-olds in 2010. Even for aligned
+birth years these are different samples. Immigration or changes in population coverage can raise
+the later count, and offsetting gross flows can leave it unchanged. Say “some occupations contain
+more members of these birth cohorts at ages 31–34 than at ages 22–25.” Entry histories require
+linkage.
+
+
+Give the pay and hiring evidence room to disagree · §§5.3–5.4
+The +0.9% pay estimate is conditional on education and on holding a qualifying wage-and-salary
+job. The estimate shrinks to +0.003 in log units with teleworkability. QWI hiring changes from
++0.8% with the frozen baseline to −2.8% against 2019 alone, and both intervals span zero. These
+are informative limits on what each source can resolve. Neither result can explain the ACS
+employment stock or rule out foregone hiring.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                        2/3
+MISSING JUNIORS        /   MANUSCRIPT CRITIQUE
+
+
+
+Checks to close before submission
+
+Use one model to explain the headline · Equation 1 and Table 2
+Dividing the fitted mean for juniors by the fitted mean for mid-career workers cancels the
+occupation-by-year effect. Comparing that ratio over time leaves the exposure-by-post slope after
+common age-band time changes. The arithmetic agrees with Table 2: exp(−0.0378) − 1 ≈ −3.71%.
+This two-sentence derivation would do more for readers than repeating the detection label.
+
+
+Correct the follow-up error-rate wording · §§9–10, pp. 18–19
+With valid individual p-values, rejection of a named true null by ordinary BH at level 0.025 requires
+its raw p-value to be at most 0.025. The union bound across two looks therefore covers that named
+null even with a reused baseline. It does not turn two BH procedures into a 5% familywise
+guarantee across all secondary hypotheses and both looks. State the named-null bound and the
+within-look FDR objective explicitly. Reserve “spend” for a precisely named error criterion.
+
+
+Date the Stanford comparison · §2.3 and Table 7
+The 13% firm-adjusted July 2025 estimate is correctly identified as the historical anchor for the
+frozen margin. The August 2026 revision headlines a 19% shortfall against less-exposed young
+peers and explicitly distinguishes it from the earlier regression headline. Keep the frozen margin
+and put a version date in the comparison row so a reader can reconcile the two. Primary source:
+Stanford Digital Economy Lab, Canaries in the Coal Mine?, August 2026, introductory summary.
+
+
+Editorial priority
+Retain the estimand map (Table 1), the confidence intervals under both dependence assumptions,
+and the corrected employment-rate denominator. Move repeated simulation calibration detail to
+the supplement. Reserve the abstract for the pooled gradient, the later increment, and what the
+count comparison permits. Update the version date and manifest together with the supplement.
+
+
+Scope of review
+Checked the equations, central numerical translations, cross-document claims, and selected
+methodological and source details against the supplied PDFs. This is a review of the reported
+evidence. The microdata, code, and simulation draws were not rerun.
+
+
+
+
+Review of draft v9.4 • 23 November 2026                                                          3/3
+
