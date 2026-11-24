@@ -116,7 +116,14 @@ PCT_MACROS = ("DecJ", "DecS", "DecR", "MajC", "DecJNinetyFive", "DecSNinetyFive"
               "JwJ", "JwS", "JwR", "JwMaj", "JwOccJ", "JwOccS", "JwOccR", "JwOccMaj", "JwMgJ", "JwMgS", "JwMgR", "JwMgMaj",
               "DecMwJ", "DecMwS", "DecMwR", "DecEwJ", "DecEwS", "DecEwR", "LooJunLo", "LooJunHi", "LooRelLo", "LooRelHi",
               "HoneB", "HoneNinetyFive", "BaseQwi", "BaseQwiNinetyFive", "IncQwi", "IncQwiNinetyFive", "BalB", "BalNinetyFive",
-              "DecM", "DecJNinety", "DecMNinety", "DecRNinety", "DecMNinetyFive", "HthreeB", "HthreeNinetyFive")
+              "DecM", "DecJNinety", "DecMNinety", "DecRNinety", "DecMNinetyFive", "HthreeB", "HthreeNinetyFive",
+              # v9.5 prose (v9.4 critiques): joint age fit, leave-one-group-out, telework pay, subgroup estimates
+              "VsJ", "VsR", "VsO", "VsJR", "VsJRNinetyFive", "VsJO", "VsJONinetyFive", "LogoLo", "LogoHi",
+              "TeleThree", "TeleThreeNinety", "CompBa", "CompNoBa", "CompNat", "CompFor", "CompBaInc", "CompNoBaInc",
+              "CompNatInc", "CompForInc", "CompStd", "CompStdNinetyFive",
+              "CompBaNinetyFive", "CompNoBaNinetyFive", "CompNatNinetyFive", "CompForNinetyFive", "CompNatIncNinetyFive",
+              "CompAtwo", "CompAfive", "CompAtwoInc", "CompAthreeInc", "CompAfourInc", "CompAfiveInc", "CompAllInc",
+              "CompStdInc", "CompStdIncNinetyFive")
 
 
 def main() -> None:
@@ -408,6 +415,7 @@ def main() -> None:
     v9_tables(d, M, xd)
     v92_tables(M)
     v94_tables(M)
+    v95_tables(M)
     aud = HERE.parent / "analysis" / "audit_employment_rate.json"
     if aud.exists():
         import json
@@ -883,6 +891,7 @@ def v92_tables(M: dict) -> None:
               "age_23": "Athree", "age_24": "Afour", "age_25": "Afive", "all": "All"}
         for k, t in nm.items():
             M["Comp" + t] = f(g[k]["pooled"]["beta"])
+            M["Comp" + t + "NinetyFive"] = ci(g[k]["pooled"]["lo95"], g[k]["pooled"]["hi95"])  # v9.5 subgroup prose
             M["Comp" + t + "Inc"] = f(g[k]["inc_2024_minus_2023"]["estimate"])
             M["Comp" + t + "IncNinetyFive"] = ci(g[k]["inc_2024_minus_2023"]["lo95"], g[k]["inc_2024_minus_2023"]["hi95"])
         st = K["standardized"]
@@ -999,6 +1008,8 @@ def v94_tables(M: dict) -> None:
     if k1.exists():
         lo = json.loads(k1.read_text())["leave_one_major_out"]
         M.update(LogoMinTitle=T.get(lo["argmin"], lo["argmin"]).lower(), LogoMaxTitle=T.get(lo["argmax"], lo["argmax"]).lower())
+        # v9.5: the largest leave-one-out estimate other than the most influential group's
+        M["LogoSecondPc"] = P(max(v["beta"] for k, v in lo["fits"].items() if k != lo["argmax"]))
     names = ["InfTopThree", "InfGOne", "InfGTwo", "InfGThree", "InfKish", "InfKishOcc", "TmAbstract", "TmTiming",
              "TmA", "TmAMgNinetyFive", "TmAMgP", "TmAOccNinetyFive", "TmAOccP", "TmB", "TmBMgNinetyFive", "TmBMgP",
              "TmC", "TmCMgNinetyFive", "TmCMgP", "SupOcc", "SupMg", "CcCumV", "CcCumEmp", "CcMerged", "WnCorr", "WnB",
@@ -1018,7 +1029,8 @@ def v94_tables(M: dict) -> None:
     if m1.exists():
         R = json.loads(m1.read_text())
         g = R["groups"]
-        M.update(InfTopThree=f"{100 * R['top3_score_sq_share']:.0f}", InfKish=f"{R['kish_effective_groups']:.1f}",
+        M.update(InfTopOne=f"{100 * g[0]['score_sq_share']:.1f}", InfGOneTitle=T[g[0]["major"]].lower(),
+                 InfTopThree=f"{100 * R['top3_score_sq_share']:.0f}", InfKish=f"{R['kish_effective_groups']:.1f}",
                  InfKishOcc=f"{R['kish_effective_occupations']:.0f}",
                  InfGOne=T[g[0]["major"]].lower(), InfGTwo=T[g[1]["major"]].lower(), InfGThree=T[g[2]["major"]].lower())
         lines = [f"{T[r['major']]} & {r['n_occ']} & {f(r['score'], 0) if abs(r['score']) >= 1 else f(r['score'])} & "
@@ -1038,8 +1050,14 @@ def v94_tables(M: dict) -> None:
                 ro = r["record_occ"]
                 M[nm + "OccNinetyFive"] = ci(ro["lo95"], ro["hi95"]); M[nm + "OccP"] = pval(ro["p"])
             occ = r.get("record_occ")
+            if occ is None and key[0] in "bc":
+                # the occupation test of record for the two 2022-based contrasts is the v8 check C3
+                # (exploratory_v6/c3_timing_record.json, the same fits), read at full precision (v9.5)
+                c3 = json.loads((HERE.parent / "analysis" / "exploratory_v6" / "c3_timing_record.json").read_text())
+                occ = c3["c3_avg" if key[0] == "b" else "c3_2024"]["record"]
+                assert abs(occ["beta"] - rm["beta"]) < 1e-12, "C3 and V94-2 fits differ"
             lines.append(f"{lab} & {P(rm['beta'])} & {Pci(r['cr1_occ']['lo95'], r['cr1_occ']['hi95'])} & "
-                         f"{Pci(occ['lo95'], occ['hi95']) + ' (' + pval(occ['p']) + ')' if occ else '[c3]'} & "
+                         f"{Pci(occ['lo95'], occ['hi95']) + ' (' + pval(occ['p']) + ')'} & "
                          f"{Pci(r['cr1_major']['lo95'], r['cr1_major']['hi95'])} & {Pci(rm['lo95'], rm['hi95'])} ({pval(rm['p'])}) \\\\")
         write("supp_v94_timing.tex", "\n".join(lines) + "\n")
         st = R["supt"]
@@ -1053,13 +1071,13 @@ def v94_tables(M: dict) -> None:
         post_out = all(b[f"es_{y}"]["hi"] < 0 for b in bands.values() for y in (2021, 2022, 2023, 2024))
         assert pre_in and post_out, "sup-t wording no longer matches the stored bands"
         assert all(r["hi95"] < 0 for r in (ra, rb, rc)), "timing wording no longer matches the stored intervals"
-        half = rc["beta"] / bands["occ"]["es_2024"]["beta"]
-        assert 0.5 < half < 0.67, "'a little more than half' no longer matches"
         drop = lambda b: f(-100 * (math.exp(b) - 1), 1)
-        M["TmAbstract"] = (f"The ratio kept falling after 2022, by a further {drop(rc['beta'])}\\% per standard deviation from "
+        # v9.5 (v9.4 critique): the 2022-to-2024 increment in its own sentence; no "a little more than half"
+        M["TmAbstract"] = (f"Measured directly, the ratio fell by a further {drop(rc['beta'])}\\% per standard deviation from "
                            f"2022 to 2024 (95\\% {drop(rc['hi95'])}\\% to {drop(rc['lo95'])}\\% with shocks shared within "
-                           f"major groups), a little more than half of the 2024 gap against 2019: the full gap overstates what the years "
-                           f"of wide AI use added, and even this later step may carry an older drift.")
+                           f"major groups), and even this later step may carry an older drift.")
+        M["TmCPos"] = drop(rc["beta"]); M["TmCMgPosLo"] = drop(rc["hi95"]); M["TmCMgPosHi"] = drop(rc["lo95"])
+        M["TmAPos"] = drop(ra["beta"]); M["TmAMgPosLo"] = drop(ra["hi95"]); M["TmAMgPosHi"] = drop(ra["lo95"])
         M["TmTiming"] = (f"Under the major-group test of record the three contrasts are {pc(ra)} per sd for 2024 minus 2023 "
                          f"(95\\% {pci(ra)}), {pc(rb)} for the 2023--24 mean minus 2022 ({pci(rb)}) and {pc(rc)} for 2024 "
                          f"minus 2022 ({pci(rc)}), so the post-2022 decline does not rest on treating occupations as "
@@ -1202,6 +1220,118 @@ def popsci_inputs(d: dict) -> None:
     with open(out / "popsci_levels.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
+
+
+
+V95_PENDING = "[pending V95]"
+
+
+def v95_tables(M: dict) -> None:
+    """v9.5 checks V95-1 to V95-3 (docs/decisions.md 2026-11-23): sentences and one table from the stored
+    outputs in ../analysis/exploratory_v95/, worded by the reading rules logged before the runs."""
+    import json
+    v = HERE.parent / "analysis" / "exploratory_v95"
+    for n in ("VoneMain", "VoneSupp", "VtwoMain", "VtwoMainShort", "VtwoSupp", "VthreeSentence"):
+        M.setdefault(n, V95_PENDING)
+    if not (OUT / "supp_v95_infl.tex").exists():
+        write("supp_v95_infl.tex", "\\multicolumn{2}{l}{[pending]} \\\\\n")
+    f1 = v / "v1_inversion_grid.json"
+    if f1.exists():
+        R = json.loads(f1.read_text())
+        L95, L90 = R["levels"]["95"], R["levels"]["90"]
+        g = R["grid"]
+        ok = L95["single_interval_matches_stored"] and L90["single_interval_matches_stored"] and not (
+            L95["search_limit_hit"] or L90["search_limit_hit"])
+        span = f"{f(g['lo'], 3)} to {f(g['hi'], 3)}"
+        if ok:
+            M["VoneMain"] = (f"A wide-grid check of this inversion (exploratory; {g['n']} null values from {span}, about "
+                             f"$\\pm20$ standard errors, with the same draws) found one accepted interval at each level, "
+                             f"with the same endpoints, and no other accepted region, so the interval's reach to near zero is "
+                             f"not an artifact of the local search.")
+            M["VoneSupp"] = (f"\\emph{{Wide-grid check of the inversion (V95-1).}} For the 22-group result, the acceptance "
+                             f"indicator $|t(b_0)|\\leq c_\\alpha(b_0)$ was evaluated with the stored common Webb draws (stream "
+                             f"\\texttt{{v92\\_major\\_B99999}}; $p$ at zero reproduced exactly) at {g['n']} null values from "
+                             f"{span} ($\\hat\\beta\\pm20$ CR1 standard errors, against the routine's $\\pm6$), with fine "
+                             f"steps of 0.0005 near zero and near the lower end, and every sign change refined by Brent's method. "
+                             f"The 95\\% and 90\\% acceptance sets are each one interval, "
+                             f"[{f(L95['regions'][0]['lo'], 5)}, {f(L95['regions'][0]['hi'], 5)}] and "
+                             f"[{f(L90['regions'][0]['lo'], 5)}, {f(L90['regions'][0]['hi'], 5)}], matching the reported "
+                             f"endpoints to within $10^{{-5}}$; no other region is accepted, no grid end is accepted, and "
+                             f"{len(R['failed_fits'])} of {R['n_fits']} restricted fits failed. \\emph{{So what:}} the 22-group "
+                             f"interval is a single interval whose upper end lies just below zero; its closeness to zero is a "
+                             f"property of the data and the 22 clusters, not of the search. More draws would address only "
+                             f"Monte Carlo noise.")
+        else:
+            M["VoneMain"] = ("A wide-grid check of this inversion found an accepted set that is not the single reported "
+                             "interval (\\supp{sec:v94}); the reported interval understates the 22-group uncertainty.")
+            M["VoneSupp"] = "\\emph{Wide-grid check (V95-1).} " + json.dumps({k: R["levels"][k]["regions"] for k in R["levels"]}).replace("_", "\\_")
+    f2 = v / "v2_influence_sims.json"
+    if f2.exists():
+        R = json.loads(f2.read_text())
+        o = R["observed"]
+        D = R["designs"]
+        nm = {"emp_major_null": "Shared shock, $\\beta=0$, occupation clusters (Table~\\ref{tab:v9stress})",
+              "mg_shock_null": "Shared shock, $\\beta=0$, 22 groups (Table~\\ref{tab:v92sims})",
+              "mg_shock_minus": "Shared shock, $\\beta=-\\Delta$, 22 groups",
+              "mg_noshock_null": "No shared shock, $\\beta=0$, 22 groups"}
+        rows = []
+        for k, lab in nm.items():
+            d = D[k]
+            tq, kq = d["top_share_q"], d["kish_q"]
+            ct = d["cond_top_ge_obs"]
+            if "reject5" in ct:
+                cond = (f"rejects {ct['reject5']:.2f} (n = {ct['n']})" if ct["n"] else "n = 0")
+            else:
+                cond = (f"covers {ct['cover95']:.2f} (n = {ct['n']})" if ct["n"] else "n = 0")
+            rows.append(f"{lab} & {d['R']} & {100 * tq['0.5']:.0f} [{100 * tq['0.05']:.0f}, {100 * tq['0.95']:.0f}] & "
+                        f"{100 * d['frac_top_ge_obs']:.1f} & {kq['0.5']:.1f} [{kq['0.05']:.1f}, {kq['0.95']:.1f}] & "
+                        f"{100 * d['frac_kish_le_obs']:.1f} & {cond} \\\\")
+        write("supp_v95_infl.tex", "\n".join(rows) + "\n")
+        m = D["mg_shock_null"]
+        pt, pk = 100 * m["frac_top_ge_obs"], 100 * m["frac_kish_le_obs"]
+        base = (f"In the simulated shared-shock design behind that calibration, a single group supplies at least "
+                f"{100 * o['top_share']:.1f}\\% of the squared null score in {pt:.1f}\\% of replications, and the effective "
+                f"number of groups is at or below {o['kish']:.1f} in {pk:.1f}\\% (median top-group share "
+                f"{100 * m['top_share_q']['0.5']:.0f}\\%, median effective count {m['kish_q']['0.5']:.1f}; \\supp{{sec:v94}}).")
+        if R["unusual"]:
+            M["VtwoMain"] = (base + " The observed concentration is therefore unusual for the simulated designs, so their size and "
+                             "coverage describe typical configurations rather than the one in the data, and the 22-group test's "
+                             "calibration in this concentrated configuration is not established.")
+            M["VtwoMainShort"] = ("Influence this concentrated is rare in the simulated designs (Section~\\ref{sec:methods}), "
+                                  "so the simulations do not establish the 22-group test's calibration for this configuration.")
+        else:
+            M["VtwoMain"] = (base + " The observed concentration lies inside the simulated range, so the calibration evidence "
+                             "applies to configurations like the observed one.")
+            M["VtwoMainShort"] = ("Influence this concentrated also arises in the simulated designs (Section~\\ref{sec:methods}).")
+        M["VtwoSupp"] = ("\\emph{Observed influence against the simulations (V95-2).} The observed largest-group share of "
+                         f"the squared null score ({100 * o['top_share']:.1f}\\%, {esc(o['top_group']).lower()}) and Kish count "
+                         f"({o['kish']:.2f}) were placed in the distributions of the same statistics in the stored simulation "
+                         "designs, each replication regenerated from its logged stream (unrestricted estimates reproduced to "
+                         "$10^{-8}$ for the first ten of each design), with the 22 major-group scores at $b_0=0$ "
+                         "(Table~\\ref{tab:v95infl}). The last column gives the stored test's rejection rate at 5\\% (null "
+                         "designs) or its 95\\% coverage, among the replications at least as concentrated as the data; these "
+                         "counts are small. " + M["VtwoMain"].replace("\\supp{sec:v94}", "this table")
+                         + " No design with a planted concentration was simulated.")
+    f3 = v / "v3_std_weights.json"
+    if f3.exists():
+        R = json.loads(f3.read_text())
+        rows = R["by_band_year"]
+        J = [r for r in rows if r["band"] == "J"]
+        S_ = [r for r in rows if r["band"] == "S"]
+        def rng(rs, k):
+            return min(r[k] for r in rs), max(r[k] for r in rs)
+        jl, jh = R["overall"]["J"]["min"], R["overall"]["J"]["max"]
+        sl, sh = R["overall"]["S"]["min"], R["overall"]["S"]["max"]
+        out_j = max(r["wshare_below_0_5"] + r["wshare_above_2"] for r in J)
+        out_s = max(r["wshare_below_0_5"] + r["wshare_above_2"] for r in S_)
+        M["VthreeSentence"] = (
+            f"The weights (cell ratios $\\pi_{{a,k,\\text{{pre}}}}/\\pi_{{a,k,y}}$; exploratory check V95-3, which reproduces the "
+            f"standardized estimate exactly) range from {jl:.2f} to {jh:.2f} for juniors and from {sl:.2f} to {sh:.2f} for "
+            f"mid-career workers over all years; in any band and year at most {100 * out_j:.1f}\\% (juniors) and "
+            f"{100 * out_s:.1f}\\% (mid-career) of person weight has a ratio below 0.5 or above 2. By year and band: "
+            f"\\path{{analysis/exploratory_v95/v3_std_weights.csv}}. \\emph{{So what:}} the adjustment reweights within a "
+            f"modest range and needs little extrapolation, so the near-unchanged pooled estimate is not an artifact of "
+            f"extreme weights.")
 
 if __name__ == "__main__":
     main()

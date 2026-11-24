@@ -47,7 +47,23 @@ REC = {
     "v92k4d": "analysis/exploratory_v92/k4_draws.csv",
     "v92k5": "analysis/exploratory_v92/k5_quintile_separation.json",
     "v92sims": "analysis/exploratory_v92/v92_sims_summary.json",
+    # v9.4 checks (docs/decisions.md 2026-11-18 and 2026-11-20); listed from v9.5 on (v9.4 critique)
+    "v94m1": "analysis/exploratory_v94/m1_influence.json",
+    "v94m2": "analysis/exploratory_v94/m2_timing_major.json",
+    "v94m3": "analysis/exploratory_v94/m3_concordance.json",
+    "v94m3t": "analysis/exploratory_v94/m3_census_titles.csv",
+    "v94m3r": "analysis/exploratory_v94/m3_reading.csv",
+    "v94m4": "analysis/exploratory_v94/m4_weights2019.json",
+    "v94m5": "analysis/exploratory_v94/m5_levels_sdr.json",
+    "v94m6": "analysis/exploratory_v94/m6_acs_cps.json",
+    # v9.5 checks (docs/decisions.md 2026-11-23)
+    "v95v1": "analysis/exploratory_v95/v1_inversion_grid.json",
+    "v95v2": "analysis/exploratory_v95/v2_influence_sims.json",
+    "v95v2r": "analysis/exploratory_v95/v2_influence_sims.csv",
+    "v95v3": "analysis/exploratory_v95/v3_std_weights.json",
 }
+# raw inputs of post-freeze reruns that read sources the frozen run did not (hash from data/provenance.jsonl)
+RAW = {"v94m4": ["p4_oews_2019_ind", "oews_2021_national", "eloundou_gpts"]}
 CMD = {
     "frozen": "python -m ailabor.analysis.p4_run (tag prereg-p4-v1 + deviation 1; pinned raw view)",
     "tables": "cd papers/p4_missing_juniors/paper && python make_tables.py",
@@ -64,6 +80,8 @@ CMD = {
     "v9timing": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R",
     "v92checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)",
     "v92sims": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize",
+    "v94checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
+    "v95checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}",
     "v92figs": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)",
 }
 ITEMS = [
@@ -109,6 +127,15 @@ ITEMS = [
     ("Supp. CPS link rates", "tables/supp_v9_link.tex", "exploratory_v9.py c3", ["v9c3"], "post-freeze, exploratory", "v9checks"),
     ("Supp. crosswalk and industry coverage", "tables/supp_v9_xwalk.tex; tables/macros.tex", "exploratory_v9.py c4a, c4c", ["v9c4a", "v9c4c"], "post-freeze, exploratory", "v9checks"),
     ("Supp. frozen event studies, employment and pay", "../figures/p4_es_h2_h3.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Main text and supp.: influence of major groups", "tables/supp_v94_infl.tex; tables/macros.tex", "exploratory_v94.py m1", ["v94m1", "v92k1"], "post-result, exploratory", "v94checks"),
+    ("Main text and supp.: timing contrasts under the major-group test of record; sup-t bands", "tables/supp_v94_timing.tex; tables/macros.tex", "exploratory_v94.py m2; exploratory_v6.py c3", ["v94m2", "c3v8"], "post-result, exploratory", "v94checks"),
+    ("Supp. concordance audit of the 20 most influential cells", "tables/supp_v94_concord.tex", "exploratory_v94.py m3; reading accepted by the author 2026-11-22", ["v94m3", "v94m3t", "v94m3r", "v92k3x"], "post-result, exploratory", "v94checks"),
+    ("Main text and supp.: exposure score with May 2019 OEWS weights", "tables/macros.tex", "exploratory_v94.py m4 (rerun 2026-11-20)", ["v94m4"], "post-result, exploratory", "v94checks"),
+    ("Main figure and supp.: survey-sampling intervals of the level indices", "tables/supp_v94_sdr.tex; ../figures/p4_decomposition.pdf", "exploratory_v94.py m5", ["v94m5"], "post-result, exploratory", "v94checks"),
+    ("Main text and supp.: ACS and CPS over a common window", "tables/supp_v94_cps.tex; tables/macros.tex", "exploratory_v94.py m6", ["v94m6"], "post-result, exploratory", "v94checks"),
+    ("Main text and supp.: wide-grid check of the inverted 22-group interval", "tables/macros.tex", "exploratory_v95.py v1", ["v95v1", "v92k1"], "post-result, exploratory", "v95checks"),
+    ("Main text and supp.: observed score concentration in the simulated designs", "tables/supp_v95_infl.tex; tables/macros.tex", "exploratory_v95.py v2", ["v95v2", "v95v2r", "v94m1", "v9c2", "v92sims"], "post-result, exploratory", "v95checks"),
+    ("Supp.: range of the composition standardization weights", "tables/macros.tex", "exploratory_v95.py v3", ["v95v3", "v92k3"], "post-result, exploratory", "v95checks"),
     ("Popsci Figure 1 (levels index)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
     ("Popsci Figure 2 (age contrasts, percent)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
     ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc"], "frozen + post-freeze", "tables"),
@@ -119,10 +146,41 @@ def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def raw_hashes() -> dict:
+    """sha256 of each raw source named in RAW, from data/provenance.jsonl (the latest pull of each)."""
+    prov = {}
+    for line in (P4.parent.parent / "data" / "provenance.jsonl").read_text().splitlines():
+        if line.strip():
+            r = json.loads(line)
+            prov[r["source"]] = {"file": r["file"], "sha256": r["sha256"]}
+    return {k: {src: prov[src] for src in v} for k, v in RAW.items()}
+
+
+def build_info(manifest: Path) -> None:
+    """tables/build_info.tex (untracked, written at every build): the commit the PDFs are built from, whether
+    any tracked file of the paper differs from it, the build date and the manifest digest (v9.4 critique)."""
+    import datetime
+    import subprocess
+    root = P4.parent.parent
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", str(P4)], cwd=root,
+                           capture_output=True, text=True).stdout.strip()
+    (HERE / "tables" / "build_info.tex").write_text(
+        "% Written by make_manifest.py at build time; not tracked.\n"
+        f"\\newcommand{{\\BuildCommit}}{{{head}}}\n"
+        f"\\newcommand{{\\BuildCommitShort}}{{{head[:8]}}}\n"
+        f"\\newcommand{{\\BuildClean}}{{{'clean' if not dirty else 'with uncommitted changes'}}}\n"
+        f"\\newcommand{{\\BuildDate}}{{{datetime.date.today().strftime('%-d %B %Y')}}}\n"
+        f"\\newcommand{{\\ManifestDigest}}{{{sha(manifest)}}}\n")
+
+
 def main() -> None:
     hashes = {k: sha(P4 / v) for k, v in REC.items()}
+    rawh = raw_hashes()
     items = [{"item": i, "output": o, "script": s, "inputs": {k: {"file": REC[k], "sha256": hashes[k]} for k in ins},
-              "status": st, "command": CMD[c]} for i, o, s, ins, st, c in ITEMS]
+              "status": st, "command": CMD[c],
+              **({"raw_inputs": {k: rawh[k] for k in ins if k in rawh}} if any(k in rawh for k in ins) else {})}
+             for i, o, s, ins, st, c in ITEMS]
     json.dump({"records": {k: {"file": REC[k], "sha256": hashes[k]} for k in REC}, "items": items,
                "environment": "uv.lock and renv.lock at the repository root; R 4.6; Python 3.12",
                "data_view": "data/raw pinned to the real run (cut-off 2026-11-09T16:17:56Z) by pin_raw_view.py"},
@@ -133,7 +191,8 @@ def main() -> None:
         "% Written by make_manifest.py; do not edit.\n" + "\n".join(rows) + "\n")
     (HERE / "tables" / "supp_hashes.tex").write_text(
         "% Written by make_manifest.py; do not edit.\n" + "\n".join(hrows) + "\n")
-    print(f"wrote manifest_v6.json ({len(items)} items)")
+    build_info(HERE / "manifest_v6.json")
+    print(f"wrote manifest_v6.json ({len(items)} items) and tables/build_info.tex")
 
 
 if __name__ == "__main__":

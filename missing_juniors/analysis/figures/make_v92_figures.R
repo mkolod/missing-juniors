@@ -123,8 +123,9 @@ fig_d <- function(mode) {
       title = "Junior employment grew; mid-career employment grew more where exposure is higher",
       caption = paste(
         "ACS 2015–19 vs 2023–24, employed persons. Right: WLS slopes of each band's log growth on exposure,",
-        "both bands' base-period weights; the mid-career contribution is minus its slope, and the parts sum",
-        "exactly to the relative slope. Pairs bootstraps, 999 draws each. Post-freeze, descriptive; not the frozen PPML estimate.", sep = "\n"),
+        "both bands' base-period weights; the mid-career contribution is minus its slope. The parts add exactly in log units;",
+        "on this percent axis they combine multiplicatively, (1 + junior)/(1 + mid-career) - 1. Pairs bootstraps, 999 draws each.",
+        "Post-freeze, descriptive; not the frozen PPML estimate.", sep = "\n"),
       theme = theme_ailabor(mode))
 }
 ail_save(fig_d, "p4_decomposition", out, height = 3.9)
