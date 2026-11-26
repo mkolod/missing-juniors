@@ -1300,8 +1300,16 @@ def v95_tables(M: dict) -> None:
             M["VtwoMainShort"] = ("Influence this concentrated is rare in the simulated designs (Section~\\ref{sec:methods}), "
                                   "so the simulations do not establish the 22-group test's calibration for this configuration.")
         else:
-            M["VtwoMain"] = (base + " The observed concentration lies inside the simulated range, so the calibration evidence "
-                             "applies to configurations like the observed one.")
+            e, n0, q = D["emp_major_null"]["cond_top_ge_obs"], D["mg_shock_null"]["cond_top_ge_obs"], D["mg_noshock_null"]["cond_top_ge_obs"]
+            cnt = lambda c: f"{round(c['reject5'] * c['n'])} of {c['n']}"
+            M["VtwoMain"] = (base + " The observed concentration is uncommon but inside the simulated range (about one "
+                             "replication in ten is as concentrated), so the calibration evidence speaks to configurations like "
+                             "the observed one. Among those concentrated replications, the 22-group test rejected a true zero in "
+                             f"{cnt(n0)} with a shared shock and {cnt(q)} ({100 * q['reject5']:.0f}\\%) without one, while "
+                             f"occupation-clustered inference rejected in {cnt(e)} ({100 * e['reject5']:.0f}\\%); these counts "
+                             "are small. \\emph{So what:} concentration like the data's is exactly where occupation clustering "
+                             "over-rejects, which is why the 22-group test is the one to read, and even that test may be "
+                             "somewhat liberal when one group dominates without a shared shock.")
             M["VtwoMainShort"] = ("Influence this concentrated also arises in the simulated designs (Section~\\ref{sec:methods}).")
         M["VtwoSupp"] = ("\\emph{Observed influence against the simulations (V95-2).} The observed largest-group share of "
                          f"the squared null score ({100 * o['top_share']:.1f}\\%, {esc(o['top_group']).lower()}) and Kish count "

@@ -22,8 +22,10 @@ table numbers it cites (S22 etc.) must be checked after the rebuild.
   `mg_shock_minus` covers 0.96 (n = 84). The non-null conditional rates must be reported as found, with the
   small-n caveat. The sentence macros `VtwoMain`, `VtwoMainShort` and `VtwoSupp` and the table
   `supp_v95_infl.tex` are coded in `make_tables.py`, but `make_tables.py` has not been rerun since V95-2
-  finished. **Check the "not unusual" wording:** add one sentence on the 0.33 conditional size of occupation
-  clustering.
+  finished. The "not unusual" wording now reads "uncommon but inside the simulated range (about one replication
+  in ten)", and `VtwoMain` (hence `VtwoSupp`) adds the conditional counts: 22-group test 0 of 52 (shared shock)
+  and 4 of 33 (12%, no shared shock), occupation clusters 20 of 60 (33%), with the small-count caveat and a
+  so-what (26 November 2026, not yet rendered).
 - **V95-3 (not run).** Next: `cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src taskset -c 0
   /home/marek/ai-labor-program/.venv/bin/python ~/ai-labor-wt-p4v8/papers/p4_missing_juniors/analysis/exploratory_v95.py v3`.
   Then fix the "So what" in `VthreeSentence` (`make_tables.py`, `v95_tables`) so it follows the result. That
@@ -64,3 +66,9 @@ Plain-language: P1–P9 are **done in source**, including the enlarged figure la
    build was 22); the supplement no longer than 24 pp.
 6. Fill the placeholders in `v9.4_response.md`, commit and push. Retitle PR 191 "DRAFT, do not merge: Paper 4
    v9.5 (v9.4 critique fixes …)". Don't merge, tag or send PDFs.
+
+## 26 November 2026 resume: blocked on compute
+
+V95-3 was not run. Every allowed spark-5856 core (0, 1, 5–9) is held by the P13 scheduler
+(`scratchpad/p13tt/sched.py`, `P13 = 5–9, 0, 1`; 437 jobs of 1–8 h each), so no core is free and none will
+free up until that queue drains or the author releases one. Steps 1 (V95-3 only) to 6 remain.
