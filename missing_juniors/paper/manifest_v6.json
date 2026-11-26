@@ -131,6 +131,54 @@
   "v92sims": {
    "file": "analysis/exploratory_v92/v92_sims_summary.json",
    "sha256": "66644a05611e233314fd28f6eb62c5d2704924b50e125b601c3f3870ac88b64b"
+  },
+  "v94m1": {
+   "file": "analysis/exploratory_v94/m1_influence.json",
+   "sha256": "8f5f254594498882e27d8fb590df5a3ee3a3118463f68cc990c6bb75459ac8c2"
+  },
+  "v94m2": {
+   "file": "analysis/exploratory_v94/m2_timing_major.json",
+   "sha256": "165f07b76f6f5242b09be011dbba2d7df0e9adb137c45b64b0789127482eb1f3"
+  },
+  "v94m3": {
+   "file": "analysis/exploratory_v94/m3_concordance.json",
+   "sha256": "4c5deb4b742b31cc7306374d1fe0b59ff297c6967b60ed9295e4d07fa468bda6"
+  },
+  "v94m3t": {
+   "file": "analysis/exploratory_v94/m3_census_titles.csv",
+   "sha256": "8921aaef387b68c30771aa5e402381d309429c5355b890896da472e8f3981910"
+  },
+  "v94m3r": {
+   "file": "analysis/exploratory_v94/m3_reading.csv",
+   "sha256": "fed0f689108951ff4aa9b949957d5a094550efbe77ca2685b7148b602e9ce7bd"
+  },
+  "v94m4": {
+   "file": "analysis/exploratory_v94/m4_weights2019.json",
+   "sha256": "a933ac5bae70c659c19b4e308c0a507b39c306e6557283753ec30293f01fd6ef"
+  },
+  "v94m5": {
+   "file": "analysis/exploratory_v94/m5_levels_sdr.json",
+   "sha256": "64d307f6981aa355579e039617d643e57ab7fe81ce7ee62db4f9b0eae7c42131"
+  },
+  "v94m6": {
+   "file": "analysis/exploratory_v94/m6_acs_cps.json",
+   "sha256": "263b6bc59c307d34a06716f39ef85a817d6357a1593b29fa914864d415369de8"
+  },
+  "v95v1": {
+   "file": "analysis/exploratory_v95/v1_inversion_grid.json",
+   "sha256": "852ae2cce430ef227a4d098c7f5c23e0af70e24cbcc27ba09cad72bdeebea3ac"
+  },
+  "v95v2": {
+   "file": "analysis/exploratory_v95/v2_influence_sims.json",
+   "sha256": "be7c8b24a8fff2b1d7617465855166fe13c79f44a80275624474256088dc9d66"
+  },
+  "v95v2r": {
+   "file": "analysis/exploratory_v95/v2_influence_sims.csv",
+   "sha256": "2293812241fb9bdb40094d34dd36d3065147c12efca1aca98cd70f6f41a4f983"
+  },
+  "v95v3": {
+   "file": "analysis/exploratory_v95/v3_std_weights.json",
+   "sha256": "c264dd0a57c6c783656b09fdcbcc0e204b0c5d737a6c80b832f4bd774e1757fe"
   }
  },
  "items": [
@@ -779,6 +827,183 @@
    },
    "status": "frozen",
    "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+  },
+  {
+   "item": "Main text and supp.: influence of major groups",
+   "output": "tables/supp_v94_infl.tex; tables/macros.tex",
+   "script": "exploratory_v94.py m1",
+   "inputs": {
+    "v94m1": {
+     "file": "analysis/exploratory_v94/m1_influence.json",
+     "sha256": "8f5f254594498882e27d8fb590df5a3ee3a3118463f68cc990c6bb75459ac8c2"
+    },
+    "v92k1": {
+     "file": "analysis/exploratory_v92/k1_major_stable.json",
+     "sha256": "87bd0c19062ea1264f2f2b266d26f3321f53d3365b3c59b280903303ca36f7ff"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+  },
+  {
+   "item": "Main text and supp.: timing contrasts under the major-group test of record; sup-t bands",
+   "output": "tables/supp_v94_timing.tex; tables/macros.tex",
+   "script": "exploratory_v94.py m2; exploratory_v6.py c3",
+   "inputs": {
+    "v94m2": {
+     "file": "analysis/exploratory_v94/m2_timing_major.json",
+     "sha256": "165f07b76f6f5242b09be011dbba2d7df0e9adb137c45b64b0789127482eb1f3"
+    },
+    "c3v8": {
+     "file": "analysis/exploratory_v6/c3_timing_record.json",
+     "sha256": "03f7ae47c554bf3bd2e555f026de349dc07b4dfd3f75e9cf39d4e2d06aa91aca"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+  },
+  {
+   "item": "Supp. concordance audit of the 20 most influential cells",
+   "output": "tables/supp_v94_concord.tex",
+   "script": "exploratory_v94.py m3; reading accepted by the author 2026-11-22",
+   "inputs": {
+    "v94m3": {
+     "file": "analysis/exploratory_v94/m3_concordance.json",
+     "sha256": "4c5deb4b742b31cc7306374d1fe0b59ff297c6967b60ed9295e4d07fa468bda6"
+    },
+    "v94m3t": {
+     "file": "analysis/exploratory_v94/m3_census_titles.csv",
+     "sha256": "8921aaef387b68c30771aa5e402381d309429c5355b890896da472e8f3981910"
+    },
+    "v94m3r": {
+     "file": "analysis/exploratory_v94/m3_reading.csv",
+     "sha256": "fed0f689108951ff4aa9b949957d5a094550efbe77ca2685b7148b602e9ce7bd"
+    },
+    "v92k3x": {
+     "file": "analysis/exploratory_v92/k3_crosswalk_vintages.csv",
+     "sha256": "2395770f003299afe73ec42269d2c54e13ad4659d5f74b4f6afdab4eb88a738d"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+  },
+  {
+   "item": "Main text and supp.: exposure score with May 2019 OEWS weights",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v94.py m4 (rerun 2026-11-20)",
+   "inputs": {
+    "v94m4": {
+     "file": "analysis/exploratory_v94/m4_weights2019.json",
+     "sha256": "a933ac5bae70c659c19b4e308c0a507b39c306e6557283753ec30293f01fd6ef"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
+   "raw_inputs": {
+    "v94m4": {
+     "p4_oews_2019_ind": {
+      "file": "data/raw/p4_oews_2019_ind/2026-11-05/oesm19in4.zip",
+      "sha256": "384b7dff0f56059b0d84e966a4858b595fd0613c35fef7e5feab43cee9b73eaa"
+     },
+     "oews_2021_national": {
+      "file": "data/raw/oews_2021_national/2026-10-24/national_May2021_dl.csv",
+      "sha256": "ed35ea6dda3c430f7865c2194df49bacf8f0502a6783462051c603b53974583f"
+     },
+     "eloundou_gpts": {
+      "file": "data/raw/eloundou_gpts/2026-10-24/full_labelset.tsv",
+      "sha256": "094378905e1f3349e50a9a83dc69643a2ef227954d611c8316a46da08cb3d8de"
+     }
+    }
+   }
+  },
+  {
+   "item": "Main figure and supp.: survey-sampling intervals of the level indices",
+   "output": "tables/supp_v94_sdr.tex; ../figures/p4_decomposition.pdf",
+   "script": "exploratory_v94.py m5",
+   "inputs": {
+    "v94m5": {
+     "file": "analysis/exploratory_v94/m5_levels_sdr.json",
+     "sha256": "64d307f6981aa355579e039617d643e57ab7fe81ce7ee62db4f9b0eae7c42131"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+  },
+  {
+   "item": "Main text and supp.: ACS and CPS over a common window",
+   "output": "tables/supp_v94_cps.tex; tables/macros.tex",
+   "script": "exploratory_v94.py m6",
+   "inputs": {
+    "v94m6": {
+     "file": "analysis/exploratory_v94/m6_acs_cps.json",
+     "sha256": "263b6bc59c307d34a06716f39ef85a817d6357a1593b29fa914864d415369de8"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+  },
+  {
+   "item": "Main text and supp.: wide-grid check of the inverted 22-group interval",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v95.py v1",
+   "inputs": {
+    "v95v1": {
+     "file": "analysis/exploratory_v95/v1_inversion_grid.json",
+     "sha256": "852ae2cce430ef227a4d098c7f5c23e0af70e24cbcc27ba09cad72bdeebea3ac"
+    },
+    "v92k1": {
+     "file": "analysis/exploratory_v92/k1_major_stable.json",
+     "sha256": "87bd0c19062ea1264f2f2b266d26f3321f53d3365b3c59b280903303ca36f7ff"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
+  },
+  {
+   "item": "Main text and supp.: observed score concentration in the simulated designs",
+   "output": "tables/supp_v95_infl.tex; tables/macros.tex",
+   "script": "exploratory_v95.py v2",
+   "inputs": {
+    "v95v2": {
+     "file": "analysis/exploratory_v95/v2_influence_sims.json",
+     "sha256": "be7c8b24a8fff2b1d7617465855166fe13c79f44a80275624474256088dc9d66"
+    },
+    "v95v2r": {
+     "file": "analysis/exploratory_v95/v2_influence_sims.csv",
+     "sha256": "2293812241fb9bdb40094d34dd36d3065147c12efca1aca98cd70f6f41a4f983"
+    },
+    "v94m1": {
+     "file": "analysis/exploratory_v94/m1_influence.json",
+     "sha256": "8f5f254594498882e27d8fb590df5a3ee3a3118463f68cc990c6bb75459ac8c2"
+    },
+    "v9c2": {
+     "file": "analysis/exploratory_v9/c2_sims_summary.json",
+     "sha256": "6e7805b79363afc37be33ba3c61f7a25703875751755cbc4b5c0121eeda0f7fb"
+    },
+    "v92sims": {
+     "file": "analysis/exploratory_v92/v92_sims_summary.json",
+     "sha256": "66644a05611e233314fd28f6eb62c5d2704924b50e125b601c3f3870ac88b64b"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
+  },
+  {
+   "item": "Supp.: range of the composition standardization weights",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v95.py v3",
+   "inputs": {
+    "v95v3": {
+     "file": "analysis/exploratory_v95/v3_std_weights.json",
+     "sha256": "c264dd0a57c6c783656b09fdcbcc0e204b0c5d737a6c80b832f4bd774e1757fe"
+    },
+    "v92k3": {
+     "file": "analysis/exploratory_v92/k3_composition.json",
+     "sha256": "8a8b8c625133ad29abfa50c214572484e14f5e07f76b2159f11e01503c7b820b"
+    }
+   },
+   "status": "post-result, exploratory",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
   },
   {
    "item": "Popsci Figure 1 (levels index)",
