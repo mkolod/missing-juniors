@@ -1,0 +1,85 @@
+MISSING JUNIORS     /   DRAFT v9.5   /   26 NOVEMBER 2026
+
+
+
+Main article critique
+What the headline establishes
+
+
+Assessment
+The publishable contribution is the timing and age composition of an employment shift. A
+reader learns that the shift was visible before widespread ChatGPT use, that its estimated size
+persisted across two surveys, and that the age group gaining relative ground was in the middle.
+The paper can make that contribution with its existing analysis. The most important edits
+concern what the headline covers and which evidence deserves space on the first page.
+
+
+Correct the abstract’s account of the four fifths · pp. 1–2, Fig. 4
+The phrase “while mid-career employment grew faster” reads as applying to all four
+higher-exposure groups. Table S25 gives junior growth of 6.2% and mid-career growth of about
+zero in the second fifth. Mid-career workers outpaced juniors in the third, fourth and fifth
+groups, most strongly in the fourth (+17.5% versus +3.9%). Suggested wording: “Young
+employment grew in the four higher-exposure fifths. Mid-career employment grew faster in
+three of those four.” This preserves a genuine exception to a monotone reading.
+
+
+Give the comparison group a place in the finding · §3, Table S17
+The joint model puts 22–25-year-olds 3.7% below 26–34-year-olds per unit of exposure, with a
+95% interval of −5.4% to −1.9%. Against 55–64-year-olds the contrast is −0.6% (−3.9% to
++2.8%). The first comparison distinguishes adjacent age groups. The second leaves
+considerable uncertainty about differences between the two ends of the age range. Move this
+pair next to the headline. “Junior” alone invites readers to infer a career-entry mechanism that
+the choice of comparator materially changes.
+
+
+
+
+Review of the supplied manuscripts • Marek Kolodziej, draft of 23 November 2026              1/2
+MISSING JUNIORS     /   DRAFT v9.5   /   26 NOVEMBER 2026
+
+
+
+Main article critique
+What to retain and what to shorten
+
+
+Make the two sources of fragility concrete · §§2.3, 4
+Equation 1 gives 100 × (exp(−0.0378) − 1) = −3.71%. Switching from occupations to 22 major
+groups leaves that fitted gradient intact and brings the upper 95% endpoint to −0.05%.
+Removing office and administrative support changes the fitted gradient itself, to about −2.4%.
+Give these two comparisons together. The reported 68.2% is a share of the squared score under
+the zero null. It cannot be interpreted as that group’s share of the employment change. Figure 1
+can carry the interval comparisons, leaving the detailed simulation counts to S19–S22.
+
+
+Show the later change on its own clock · §4.2, Fig. 2
+The 2022–24 contrast is −3.1% per exposure unit (major-group 95% interval −6.4% to −0.8%).
+The 2023–24 contrast is −2.4% (−5.3% to −0.5%). Both were added after the main result.
+Annotate one contrast on Figure 2 and retain the 2019 reference for the annual series. These
+are separate fits with overlapping years. Dividing one by the other would imply an unwarranted
+exact attribution. In Table 7 replace “employment flat during 2015–2019” with “no clear
+pre-2019 change in the relative gradient.” The simulation shows how easily a drift can escape
+the pre-test.
+
+
+Bring the independent survey forward · §§5–6
+Table S26 puts CPS at −5.0% and ACS at −3.7% for the same post years. This is a more
+informative external check on direction than comparing ACS with CPS through 2026. Put it
+beside the headline and retain the caveat that the difference was never tested. Keep the
+earnings and hires results short: selected workers’ annual earnings give +0.9% and the hiring
+interval spans −6.2% to +7.0% per occupation-exposure unit. Neither resolves how many first
+jobs were available.
+
+
+Editorial priority
+Keep Table 1’s guide to the estimands. Give Figures 3 and 4 distinct roles by showing absolute
+counts first, then directing readers to the modeled contrasts against the least-exposed fifth. The
+repeated accounts of the freeze, the near-zero endpoint and the pipeline question can each be
+consolidated. Review scope: the supplied v9.5 PDFs and their reported numerical relationships.
+The microdata fits were not independently rerun.
+
+
+
+
+Review of the supplied manuscripts • Marek Kolodziej, draft of 23 November 2026               2/2
+

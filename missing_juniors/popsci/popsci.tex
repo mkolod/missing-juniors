@@ -1,4 +1,6 @@
-% Paper 4, plain-language version, draft v9.5 (23 November 2026; v9.5 after the v9.4 critique: ratio wording,
+% Paper 4, plain-language version, v9.6, final (26 November 2026; v9.6 after the v9.5 critique: the observed lead,
+% the second-fifth exception in place of the invented box, a precise deck naming the ACS, one practical uncertainty
+% sentence, major-group bars in Figure 2, the 55-64 finding early, shorter pay and hiring, one endnote; v9.5 after the v9.4 critique: ratio wording,
 % real indexed counts and the fourth-fifth exception beside Figure 1, a precise data-period label, the direct 2023-to-2024
 % estimate, simulation coverage wording, a new-hire definition, annual earnings, the suggested closing; v9.4 after the v9.3 critique: lead tied to period, narrower timing and composition claims, gradual trend in the main story, simpler split paragraph, Figure 1 survey ranges, methods note in blocks; v9.2 after the v9.1 critique: related-occupation
 % uncertainty in the main story, the decomposition limitation corrected, a timeline figure, the exposure step anchored to
@@ -12,7 +14,7 @@
 % 100(e^b - 1) of the stored log-scale estimates and interval ends, rounded.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v9.5_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v9.6_popsci.pdf. PDFs are never committed.
 % Figures: ../analysis/figures/make_popsci_figures.R (presentation only), from the tidy CSVs that
 % ../paper/make_tables.py writes to figures/data/.
 \documentclass[11pt]{article}
@@ -46,65 +48,47 @@
 %-------------------------------------------------------------------------------------------------
 {\Huge\bfseries\color{ink} Young workers lost relative ground in AI-exposed occupations\par}
 \vspace{8pt}
-{\Large\color{muted} The main US employment survey shows a widening age gap through 2024. It cannot say
-whether AI reduced opportunities for young workers\par}
+{\Large\color{muted} Census survey data show young workers had already lost relative ground by 2021. The gap
+widened again in 2024\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 9.5 (draft), 23 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 9.6, final, 26 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Young workers lost relative ground in AI-exposed
-occupations: timing, age composition and uncertainty in US public data}. Draft, not for circulation.
-Paper, supplement, methods and code:
+occupations: timing, age composition and uncertainty in US public data}. Paper, supplement, methods and code:
 \href{https://github.com/mkolod/ai-labor-program/tree/main/papers/p4_missing_juniors}{github.com/mkolod/ai-labor-program}.\par}
 
 \vspace{4pt}
-Between 2015--2019 and 2023--2024, the ratio of workers aged 22--25 to those aged 35--54 fell more in US
-occupations with greater exposure to language-model tasks. Yet estimated young-worker employment grew in
-the four more-exposed groups of occupations. Part of the relative gap was already visible before ChatGPT
-became widely used, and its precision depends on how the study accounts for related occupations moving
-together. The result therefore does not establish that AI eliminated jobs or reduced entry opportunities.
+In the American occupations whose tasks were rated most exposed to language models, the number of 22- to
+25-year-olds at work rose about 3\%. Employment among 35- to 54-year-olds in the same occupations rose about 7\%.
+Both groups grew between 2015--19 and 2023--24. So why did the youngest workers lose ground?
+
+These occupations are the most exposed fifth of jobs: the occupations were ranked by their exposure score and
+split into five groups that each hold about a fifth of all employment. The top fifth includes customer service
+representatives, secretaries, sales representatives and computer programmers. The counts come from the Census
+Bureau's American Community Survey (ACS), which asks a large sample of US households about their jobs every year.
+
+In that fifth, young employment did not fall; mid-career employment grew faster. Across all occupations the
+study cannot tell whether slower young growth or faster mid-career growth drives the gap. Nor is the pattern only
+about the young: workers aged 55 to 64 also lost ground against the 35--54 group, by about as
+much. That is a reason to doubt a story solely about first jobs. Part of the relative gap was already visible
+before ChatGPT became widely used. The result does not establish that AI eliminated jobs or reduced entry
+opportunities.
 
 %-------------------------------------------------------------------------------------------------
-\section*{1. The question, and two kinds of change}
+\section*{1. The question}
 
 Junior work is how experts are made. New lawyers check documents, new analysts build spreadsheets,
 new programmers fix small bugs, and in doing so they learn the trade. Those are tasks AI can assist
-with, so a natural worry is that employers will stop hiring juniors. (The study itself covers several
-hundred occupations, from office and sales jobs to the professions, and does not single out graduate
-recruitment.) Payroll records studied at
-Stanford (Brynjolfsson, Chandar and Chen) found that employment of 22- to 25-year-olds in the most
-AI-exposed occupations fell after 2022 relative to older workers.
+with, so a natural worry is that employers will stop hiring juniors. Payroll records studied at Stanford
+(Brynjolfsson, Chandar and Chen) found that employment of 22- to 25-year-olds in the most AI-exposed
+occupations fell after 2022 relative to older workers.
 
 Here, ``young'' means ages 22--25 and ``mid-career'' means ages 35--54. Age is only a rough guide to
-career stage: some 22- to 25-year-olds have years of work behind them, and some older people start a
-profession for the first time. The results are about \emph{relative} change, which is easy to misread. An
-invented example (not a study result) shows why:
-
-\begin{center}
-\fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
-\vspace{4pt}
-{\bfseries\color{ink} Illustrative example}\par\vspace{2pt}
-\small Imagine a field with 100 young workers and 100 mid-career workers. Later it has 104 young
-workers and 115 mid-career workers. Young employment grew, but its size relative to mid-career
-employment fell. The study asks whether changes like this were larger in occupations whose tasks are
-more exposed to AI.
-\vspace{4pt}
-\end{minipage}}
-\end{center}
-
-Each occupation gets a score for how much of its work a language model could help with, from task
-ratings made in 2023. The score describes tasks employers could use AI for, not whether they used it. All
-ranges below are 95\% ranges.
+career stage: some 22- to 25-year-olds have years of work behind them. Each occupation gets a score for how
+much of its work a language model could help with, from task ratings made in 2023. The score describes tasks
+employers could use AI for, not whether they used it. All ranges below are 95\% ranges.
 
 %-------------------------------------------------------------------------------------------------
 \section*{2. What happened to employment}
-
-Comparing 2015--2019 with 2023--2024, the ratio of young to mid-career workers fell more in occupations
-with higher AI exposure: by about 3.7\% more for each step of exposure. A ``step'' is one standard unit on the
-researchers' exposure scale, not a move from one fifth of jobs to the next; the most and least exposed fifths
-of jobs are about 2.8 steps apart. Its uncertainty depends on how the
-study groups related occupations. Treating occupations as separate, the range is a decline of roughly 1\%
-to 6\%. Allowing occupations in the same broad family (all computer jobs, say, or all office jobs) to share
-ups and downs, the range runs from about a 6\% decline to almost no change. The best estimate is the same
-either way; only the confidence in it is weaker.
 
 \begin{figure}[H]
 \centering
@@ -114,107 +98,68 @@ against its own 2015--19 level. Bars show survey-sampling ranges of the counts o
 uncertainty about the gap; different people are counted in each period.}
 \end{figure}
 
-Counted on their own, young workers' estimated employment in the four more-exposed fifths of jobs was 3\%
-to 6\% higher in 2023--24 than in 2015--19. In the most exposed fifth, young employment grew about 3\% and
-mid-career employment about 7\%: for every 100 workers of each age group earlier, there were about 103 young
-and 107 mid-career workers later. That gap of about 3 to 4 points belongs to that fifth alone.
+Young employment grew in each of the four more-exposed fifths, by 3\% to 6\%. Mid-career employment grew
+faster in three of them. The exception is the second fifth: there young employment grew about 6\% while
+mid-career employment was flat. So the study's headline number summarizes a pattern that does not hold in every
+group. Across all occupations, the ratio of young to mid-career workers fell by about 3.7\% more for each step
+of exposure. A ``step'' is one standard unit on the researchers' exposure scale; the most and least exposed
+fifths are about 2.8 steps apart.
 
-The 3.7\% figure above is a different quantity: a modeled change across all occupations per step of exposure.
-Not every group follows it. Mid-career employment grew most, about 18\%, in the fourth fifth, against about
-7\% in the most exposed fifth, and in the second fifth young employment grew about 6\% while mid-career
-employment was essentially flat. Even
-growing employment could be lower than it would otherwise have been, and this study cannot estimate that
-missing comparison. Workers aged 55 to 64 also lost ground relative to the mid-career group, by an
-estimated 3.4\% per step, so the pattern is not only about the young.
+How sure is that number? It depends on whether related occupations, such as all office jobs, are allowed to
+rise and fall together. Counting related occupations together leaves room for anything from almost no relative
+decline to a decline of about 6\% per step. The comparison group matters too: against workers aged 26--34 the
+young lost about 3.7\% per step, but against workers aged 55--64 only about 0.6\%, with a range that allows
+either a loss or a gain.
 
-\textbf{Timing.} The relative gap did not begin with ChatGPT: part of it was already visible in 2021--22,
-before ChatGPT was widely used. The study's checks also could not rule out a gradual trend that began
-earlier; simulations show such a trend could go undetected, though the study has not estimated one.
-What the years after 2022 add is mostly the step from 2023 to 2024. Compared directly, between 2023 and
-2024 the ratio of young to mid-career workers fell about 2\% more in occupations one step higher on the
-exposure scale (about 2.4\%, with a range from roughly a 0.5\% to a 5.3\% decline when related occupations can
-move together). This comparison was added after the original plan. Holding each age group's national mix of age, degree status and immigrant status fixed
-barely changes the overall estimate and reduces the estimated 2024 widening by about a quarter. Other changes
-in who works in each occupation could still matter.
+\textbf{Timing.} Part of the gap was already visible in 2021--22, before ChatGPT was widely used, and a gradual
+trend that began earlier cannot be ruled out. Between 2023 and 2024 alone, the ratio fell about 2.4\% more in
+occupations one step higher on the scale, a comparison added after the original plan.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.94\textwidth]{figures/popsci_timeline.pdf}
 \caption{\textbf{Descriptive yearly path; uncertainty is approximate.} The young-to-mid-career gap, per
-step of exposure, in each year compared with 2019. The bars use a simpler method that ignores shocks shared
-by related occupations and do not locate an onset. Census released no standard 2020 one-year survey file.}
+step of exposure, in each year compared with 2019. The bars allow related occupations to move together but use
+a simpler method than the main test, and they do not locate an onset. Census released no standard 2020 one-year
+survey file.}
 \end{figure}
 
 %-------------------------------------------------------------------------------------------------
-\section*{3. Is it fewer juniors or more mid-career workers?}
+\section*{3. Why pay and hiring do not settle it}
 
-An additional analysis, added after the main results, suggests that faster mid-career employment growth
-may account for more of the gap. But the estimates are too uncertain to establish that, and they change
-when different occupations receive more weight. Slower young-worker growth remains possible too. Because
-the survey does not follow the same people over time, it also cannot show whether fewer people entered
-these careers or how their careers developed.
+\textbf{Pay.} Only about half of employed young workers qualify for the pay comparison (full-time, year-round,
+not students). Among them, annual earnings rose slightly relative to mid-career workers. That cannot tell a job
+seeker how likely an offer was.
 
-%-------------------------------------------------------------------------------------------------
-\section*{4. Why pay and hiring do not settle it}
-
-\textbf{Pay.} Among young people in full-time, year-round wage and salary jobs (not students), the
-young-to-mid-career comparison of annual earnings improved by about 0.9\% per step (range 0.3\% to 1.6\%).
-Annual earnings cover the previous twelve months, while the occupation is the current or most recent job.
-Once the study accounts for which jobs can be done from home, the annual-earnings estimate is smaller and not
-clearly separated from zero. It describes only people who have such jobs, about half of employed young
-workers: a different mix of young workers in those jobs, for example people with qualifications associated
-with higher pay, could raise their average annual earnings by itself. So it tells a young person looking for a
-first job little.
-
-\textbf{Hiring.} A new hire is anyone who starts at a new employer in a private industry with usable data,
-including people changing jobs; someone starting at a new employer can already have years of work experience.
-Hiring is measured by industry, and an industry's score averages the scores of its
-occupations, so industries are less spread out on the scale than occupations. For a one-step increase, the estimated change in young people's
-hiring relative to mid-career hiring is compatible with a decline of about 6\% or an increase of about 7\%.
-It cannot tell a meaningful deterioration from an improvement. Hiring is measured for ages 22--24 and by
-industry, while the employment result uses ages 22--25 and occupations.\textsuperscript{1}
+\textbf{Hiring.} A new hire is anyone who starts at a new employer, including someone with years of experience,
+and hiring is measured by industry. The estimate is compatible with either a fall or a rise in young people's
+hiring. Neither check can say how many first jobs were available.
 
 %-------------------------------------------------------------------------------------------------
-\section*{5. What stronger evidence would look like}
+\section*{4. What would settle it}
 
-More years of the same comparisons will sharpen the time path: planned follow-ups compare newly available
-years with the same pre-pandemic baseline. The monthly Current Population Survey, which runs to September
-2026, also shows a negative relative gap then. Whether today's changes will leave these fields short of
-experienced workers later depends on people who enter in their late twenties or thirties or from other jobs,
-on how much young workers learn when AI does part of their work, and on how many experienced workers employers
-will need. None of these is measured here. A companion study is planned; it has not been run and has no results.
-
-More young people worked in most exposure groups than before. In several groups, mid-career employment grew
-faster. To learn whether AI changed the chances of a first job, researchers would need to see when employers
-adopted it, whom they hired, and what happened at otherwise comparable employers.
+More years of the same data will show whether the gap persists. Whether today's changes leave these fields short
+of experienced workers later depends on people who enter later or from other jobs, on how young workers learn
+when AI does part of their work, and on how many experienced workers employers will need. None of these is
+measured here. To learn whether AI changed the chances of a first job, researchers would need to see when
+employers adopted AI, whom they hired, and what happened at comparable firms that did not.
 
 {\small
-\textsuperscript{1}Two earlier studies used the same hiring data, with different exposure scores,
-periods, age bands and definitions of hiring (Tucker 2026; Wu 2026); only directions can be compared.
-
-\textbf{Data.} The Census American Community Survey (employment and annual earnings by occupation,
-2015--2024), the Quarterly Workforce Indicators (new hires in private industries, through 2025) and the monthly Current Population
-Survey (through September 2026). The main analyses follow a plan frozen inside the project's code
-repository, whose methods were chosen on simulated data before they were run on real data; it is not an
-independent, time-stamped registry. The calculations described as additional came after the main results
-were known.
-
-\textbf{How uncertainty was checked.} When we simulated related occupations moving together, treating each
-occupation separately made the range too narrow: a nominal 95\% range covered the planted value 84\% of the
-time. Grouping related occupations improved coverage in that simulation, to about 95\%. The employment, pay
-and hiring ranges come from the study's main tests, and the yearly path uses a simpler method. A 95\% range describes the method's
-uncertainty, not a 95\% chance that the truth is inside this particular one. The young/mid-career split uses
-a different statistical comparison from the headline estimate.
-
-\textbf{What the study cannot establish.} Whether AI caused the gap, whether entry opportunities narrowed, or
-what would have happened otherwise. Results also depend on which exposure score is used. Different scores
-measure different kinds of technological exposure: scores close to the main one, which rates language-model
-tasks, give the same direction, and one built from patents, which tracks earlier kinds of automation, points
-the other way.
-
-\textbf{Correction.} An earlier draft said about 84\% of 22- to 25-year-olds outside group quarters (such
-as dormitories) had a job; that left out people with no recent work, and the corrected share is about 77\% in
-both 2019 and 2024.\par}
+\textbf{Notes.} \emph{Data:} the ACS (employment and annual earnings by occupation, 2015--2024), the Quarterly
+Workforce Indicators (new hires of ages 22--24 by private industry, through 2025; an industry's exposure averages
+its occupations' scores) and the monthly Current Population Survey (CPS, through September 2026). Over 2023--24
+the CPS shows a gap of about 5\% per step, against 3.7\% in the ACS; the difference was not tested. \emph{Methods:}
+the main analyses follow a plan internally frozen in the project's code repository before the outcome run (one
+loader fix and one corrected employment rate are the exceptions); it is not an independent, time-stamped registry, and analyses called additional came after the main results.
+In simulations where related occupations moved together, treating each occupation separately made a nominal 95\%
+range cover the true value only 84\% of the time; grouping related occupations restored about 95\%. Results
+depend on the exposure score: scores close to the main one give the same direction, and a patent-based score
+points the other way. Pay: about $+$0.9\% per step (range 0.3\% to 1.6\%), smaller and not clearly above zero once
+jobs that can be done from home are accounted for. Hiring: from about a 6\% decline to a 7\% rise per unit of
+occupation exposure. Two earlier studies used the same hiring data with different scores, periods and
+definitions (Tucker 2026; Wu 2026). \emph{Correction:} an earlier draft said about 84\% of 22- to 25-year-olds
+outside group quarters had a job; that left out people with no recent work, and the corrected share is about 77\%
+in both 2019 and 2024.\par}
 
 {\small\color{muted} The author used an AI assistant (Claude, Anthropic) for coding and drafting; all
 content was reviewed by the author, who is responsible for it. Outside studies: Brynjolfsson, Chandar

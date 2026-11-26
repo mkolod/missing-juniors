@@ -1,0 +1,95 @@
+MISSING JUNIORS     /   DRAFT v9.5   /   26 NOVEMBER 2026
+
+
+
+Popular-science article critique
+Start with what actually happened
+
+
+Assessment
+Revise the opening and compress the final third. The article already has the ingredients of a
+clear general-audience feature: an apparent paradox, two readable figures and a reason to care
+about first jobs. Its main weakness is that the reader encounters a ratio, a survey comparison
+and a qualifications paragraph before meeting the people behind the numbers. The existing
+charts and most of the reported magnitudes can stay.
+
+
+Use the observed comparison as the lead · pp. 1–2
+Suggested opening: “In the American occupations whose tasks were rated most exposed to
+language models, the number of 22- to 25-year-olds rose about 3%. Employment among 35- to
+54-year-olds in the same group rose about 7%. Both groups grew between 2015–19 and
+2023–24. So why did the youngest workers lose ground?” Identify these occupations as the most
+exposed fifth in the next sentence. The rounded values agree with Table S25 (+3.3% and
++6.7%). These are changes in each group’s own estimated count. No assumption about the
+groups starting at equal size is needed.
+
+
+Let one example do the work · pp. 1–2, Fig. 1
+The invented 100→104 versus 100→115 box is arithmetically sound, but page 2 teaches the
+same lesson with 103 and 107. Keep the real example and use the freed space for the second
+fifth: young employment grew about 6% while mid-career employment was flat. That exception
+explains why the fitted 3.7% gradient is a summary across occupations. The fifths contain
+roughly equal 2021 employment, so “fifth of jobs” needs a brief gloss the first time it appears.
+
+
+Choose a precise deck · p. 1
+“The main US employment survey” leaves readers guessing which survey and can be confused
+with the monthly CPS introduced later. With the 2021–24 gradient roughly level from 2021 to
+2022 and widening most in 2024, “widening … through 2024” can also sound like steady annual
+change. Try “Census survey data show young workers had already lost relative ground by 2021.
+The gap widened again in 2024.” Identify the American Community Survey by name in the
+opening paragraphs.
+
+
+
+
+Review of the supplied manuscripts • Marek Kolodziej, draft of 23 November 2026              1/2
+MISSING JUNIORS     /   DRAFT v9.5   /   26 NOVEMBER 2026
+
+
+
+Popular-science article critique
+Make each qualification earn its place
+
+
+Give uncertainty one practical meaning · pp. 2–3, Figs. 1–2
+Keep the distinction between a one-unit increase in the task score and a move between fifths.
+Follow it with one concrete sentence: “Counting related occupations together leaves room for
+anything from almost no relative decline to a decline of about 6% per step.” Figure 1’s bars
+describe sampling uncertainty about the counts. In Figure 2 the bars describe yearly estimates
+and omit shared shocks within occupational families. Keep these facts in their respective
+captions. Consider using the main paper’s major-group bars in Figure 2 so the visual reflects
+the article’s preferred comparison. Retain the visible gap for 2020.
+
+
+Keep the two timing comparisons straight · p. 3
+The popular article emphasizes a 2.4% further relative fall from 2023 to 2024. The abstract of
+the research paper emphasizes 3.1% from 2022 to 2024. Both match S23. Keep the single-year
+change for a general audience and say the analysis was added after the original plan. “About
+2% … (about 2.4% …)” gives the same number twice. Use “about 2.4%” once. The 55–64 finding
+merits its own sentence near the beginning: it gives the reader a concrete reason to question a
+story solely about first jobs.
+
+
+Shorten pay and hiring around the people observed · p. 4
+Keep the most telling detail about pay: roughly half of employed young workers qualify for this
+comparison. Slightly higher annual earnings among them cannot tell a job seeker how likely an
+offer was. For hiring, a switch to a new employer counts even for someone with years of
+experience, and the industry-level estimate is compatible with either sign. Those two
+observations explain why the checks cannot settle the entry question. Move the hiring age-band
+and exposure-unit detail to the data note.
+
+
+End on the question a reader can take away · pp. 4–5
+The strongest closing sentence asks when employers adopted AI, whom they hired and what
+happened at comparable firms. End the narrative there. Put the survey definitions, simulation
+percentages, dated correction and source credits in one compact endnote area. Replace “will
+sharpen the time path” with “will show whether the gap persists.” Extra years can extend the
+record while leaving the onset unresolved. This review checked the public-facing claims against
+the supplied main paper and supplement; it did not reproduce the underlying survey analysis.
+
+
+
+
+Review of the supplied manuscripts • Marek Kolodziej, draft of 23 November 2026            2/2
+

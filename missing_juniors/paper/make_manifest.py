@@ -61,6 +61,8 @@ REC = {
     "v95v2": "analysis/exploratory_v95/v2_influence_sims.json",
     "v95v2r": "analysis/exploratory_v95/v2_influence_sims.csv",
     "v95v3": "analysis/exploratory_v95/v3_std_weights.json",
+    # v9.6 check (docs/decisions.md 2026-11-26)
+    "v96v1": "analysis/exploratory_v96/v1_drop_audited.json",
 }
 # raw inputs of post-freeze reruns that read sources the frozen run did not (hash from data/provenance.jsonl)
 RAW = {"v94m4": ["p4_oews_2019_ind", "oews_2021_national", "eloundou_gpts"]}
@@ -82,6 +84,7 @@ CMD = {
     "v92sims": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize",
     "v94checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
     "v95checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}",
+    "v96checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v96.py",
     "v92figs": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)",
 }
 ITEMS = [
@@ -97,7 +100,7 @@ ITEMS = [
     ("Main text: quintile separation of exposure", "tables/macros.tex", "inline (decisions log V92 text items)", ["v92k5"], "arithmetic on exposure", "v92checks"),
     ("Main table: decomposition across weights", "tables/macros.tex", "decomposition_v5.py, exploratory_v6.py e1", ["decomp", "e1"], "post-freeze, exploratory", "expl"),
     ("Main table: robustness", "tables/robustness.tex", "make_tables.py", ["findings"], "frozen", "tables"),
-    ("Main table: pay-sample selection", "tables/main_ftfy.tex", "exploratory_v6.py e2acs", ["e2acs"], "post-freeze, exploratory", "expl"),
+    ("Pay-sample selection, window averages (table file; cut from the main text in v9.6)", "tables/main_ftfy.tex", "exploratory_v6.py e2acs", ["e2acs"], "post-freeze, exploratory", "expl"),
     ("Main table: hiring baseline panel", "tables/macros.tex", "make_tables.py; exploratory_v6.py e3qwi, e4inc, e4bal", ["findings", "e3qwi", "e4inc", "e4bal"], "frozen + post-freeze", "expl"),
     ("Supp. table: hiring vs published", "supplement.tex", "hand-written from macros", ["findings"], "frozen", "tables"),
     ("Main table: prior work", "paper.tex", "hand-written from macros", ["findings", "decomp"], "frozen + post-freeze", "tables"),
@@ -136,6 +139,7 @@ ITEMS = [
     ("Main text and supp.: wide-grid check of the inverted 22-group interval", "tables/macros.tex", "exploratory_v95.py v1", ["v95v1", "v92k1"], "post-result, exploratory", "v95checks"),
     ("Main text and supp.: observed score concentration in the simulated designs", "tables/supp_v95_infl.tex; tables/macros.tex", "exploratory_v95.py v2", ["v95v2", "v95v2r", "v94m1", "v9c2", "v92sims"], "post-result, exploratory", "v95checks"),
     ("Supp.: range of the composition standardization weights", "tables/macros.tex", "exploratory_v95.py v3", ["v95v3", "v92k3"], "post-result, exploratory", "v95checks"),
+    ("Main text and supp.: gradient without the five doubtful audited cells", "tables/macros.tex", "exploratory_v96.py", ["v96v1", "v9c4a"], "post-result, exploratory", "v96checks"),
     ("Popsci Figure 1 (levels index)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
     ("Popsci Figure 2 (age contrasts, percent)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
     ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc"], "frozen + post-freeze", "tables"),

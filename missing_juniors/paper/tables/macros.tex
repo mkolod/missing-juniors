@@ -26,7 +26,7 @@
 \newcommand{\CcCumEmp}{21}
 \newcommand{\CcCumV}{45}
 \newcommand{\CcMerged}{4}
-\newcommand{\CcReading}{Read this way, 15 of the 20 cells keep the same concept, none are renamed, three are split or merged (secretaries, grounds maintenance, nursing and home health aides; 8.1\% of the identifying variation) and two are unclear, the residual ``other'' groups (other production workers, other computer occupations; 2.7\%). So the occupations that carry the gradient mostly mean the same thing before and after the 2018 recoding, and the splits are of codes whose new parts together match the old title, which the crosswalk reassembles; a coding artifact would have to sit in the few cells read as unclear or in content changes that titles cannot show, which this check cannot rule out.}
+\newcommand{\CcReading}{Read this way, 15 of the 20 cells keep the same concept, none are renamed, three are split or merged (secretaries, grounds maintenance, nursing and home health aides; 8.1\% of the identifying variation) and two are unclear, the residual ``other'' groups (other production workers, other computer occupations; 2.7\%). Within the audited cells, the occupations mostly mean the same thing before and after the 2018 recoding, and the splits are of codes whose new parts together match the old title, which the crosswalk reassembles. Two limits bound this. The audit covers 45\% of the identifying variation, so the other 55\% was not audited; and the ranking uses base-employment-weighted exposure dispersion as a proxy for influence in the fitted PPML, not the PPML influence itself. Within the audited cells, a coding artifact would have to sit in the few cells read as unclear or in content changes that titles cannot show.}
 \newcommand{\CmMgCorr}{0.93}
 \newcommand{\CmMgNear}{6.1}
 \newcommand{\CmMgNonneg}{1.0}
@@ -101,6 +101,8 @@
 \newcommand{\CpsCwB}{$-$0.051}
 \newcommand{\CpsCwMgNinetyFive}{[$-$0.084, $-$0.018]}
 \newcommand{\CpsCwOccNinetyFive}{[$-$0.085, $-$0.017]}
+\newcommand{\CpsCwPc}{$-$5.0}
+\newcommand{\CpsCwPcMgNinetyFive}{[$-$8.0, $-$1.8]}
 \newcommand{\CpsCwSentence}{On the common window the CPS gradient is $-$5.0\% per sd, against $-$6.1\% on its full post window and $-$3.7\% in the ACS: about half of the distance between the two surveys comes from the CPS quarters after 2024. Both surveys show juniors losing ground in exposed occupations, so the direction does not depend on the survey; the remaining difference in size is not tested and is left unresolved.}
 \newcommand{\CpsExcl}{$-$0.0623}
 \newcommand{\CpsFrozen}{$-$0.0631}
@@ -371,6 +373,16 @@
 \newcommand{\LooRelHiPc}{$-$2.6}
 \newcommand{\LooRelLo}{$-$0.041}
 \newcommand{\LooRelLoPc}{$-$4.0}
+\newcommand{\LvJfivePlain}{3.3}
+\newcommand{\LvJhi}{6.2}
+\newcommand{\LvJlo}{3.3}
+\newcommand{\LvJonePos}{1.8}
+\newcommand{\LvJtwo}{6.2}
+\newcommand{\LvSfive}{$+$6.7}
+\newcommand{\LvSfivePlain}{6.7}
+\newcommand{\LvSfour}{$+$17.5}
+\newcommand{\LvSthree}{$+$8.0}
+\newcommand{\LvStwo}{$+$0.0}
 \newcommand{\MajC}{$+$0.055}
 \newcommand{\MajCNinety}{[0.003, 0.115]}
 \newcommand{\MajCNinetyFive}{[$-$0.007, 0.129]}
@@ -383,6 +395,7 @@
 \newcommand{\MgBNinety}{[$-$0.060, $-$0.007]}
 \newcommand{\MgBNinetyFive}{[$-$0.0644, $-$0.0005]}
 \newcommand{\MgBP}{0.047}
+\newcommand{\MgBPctHiPc}{$-$0.05}
 \newcommand{\MgBPctNinetyFive}{$-$6.2 to $-$0.05}
 \newcommand{\MgBPctNinetyFivePos}{0.05 to 6.2}
 \newcommand{\MgBPmc}{0.0007}
@@ -784,7 +797,7 @@
 \newcommand{\VlinkSPost}{89.9}
 \newcommand{\VlinkSPre}{93.9}
 \newcommand{\VoneMain}{A wide-grid check of this inversion (exploratory; 244 null values from $-$0.330 to 0.254, about $\pm20$ standard errors, with the same draws) found one accepted interval at each level, with the same endpoints, and no other accepted region, so the interval's reach to near zero is not an artifact of the local search.}
-\newcommand{\VoneSupp}{\emph{Wide-grid check of the inversion (V95-1).} For the 22-group result, the acceptance indicator $|t(b_0)|\leq c_\alpha(b_0)$ was evaluated with the stored common Webb draws (stream \texttt{v92\_major\_B99999}; $p$ at zero reproduced exactly) at 244 null values from $-$0.330 to 0.254 ($\hat\beta\pm20$ CR1 standard errors, against the routine's $\pm6$), with fine steps of 0.0005 near zero and near the lower end, and every sign change refined by Brent's method. The 95\% and 90\% acceptance sets are each one interval, [$-$0.06439, $-$0.00046] and [$-$0.05996, $-$0.00673], matching the reported endpoints to within $10^{-5}$; no other region is accepted, no grid end is accepted, and 0 of 253 restricted fits failed. \emph{So what:} the 22-group interval is a single interval whose upper end lies just below zero; its closeness to zero is a property of the data and the 22 clusters, not of the search. More draws would address only Monte Carlo noise.}
+\newcommand{\VoneSupp}{\emph{Wide-grid check of the inversion (V95-1).} For the 22-group result, the acceptance indicator was evaluated with the stored common Webb draws ($p$ at zero reproduced exactly) at 244 null values from $-$0.330 to 0.254 ($\hat\beta\pm20$ CR1 standard errors, against the routine's $\pm6$), every sign change refined by Brent's method. The 95\% and 90\% acceptance sets are each one interval, [$-$0.06439, $-$0.00046] and [$-$0.05996, $-$0.00673], matching the reported endpoints; 0 of 253 restricted fits failed. \emph{So what:} the interval's closeness to zero is a property of the data and the 22 clusters, not of the search.}
 \newcommand{\VpSel}{$-$0.0038}
 \newcommand{\VpSelCow}{$-$0.0039}
 \newcommand{\VpSelEnr}{0.0068}
@@ -800,12 +813,16 @@
 \newcommand{\VsJO}{$-$0.006}
 \newcommand{\VsJONinetyFive}{[$-$0.040, 0.028]}
 \newcommand{\VsJONinetyFivePc}{[$-$3.9, 2.8]}
+\newcommand{\VsJONinetyFivePcText}{from a 3.9\% loss to a 2.8\% gain}
 \newcommand{\VsJOPc}{$-$0.6}
+\newcommand{\VsJOPcPos}{0.6}
 \newcommand{\VsJPc}{$-$3.9}
 \newcommand{\VsJR}{$-$0.037}
 \newcommand{\VsJRNinetyFive}{[$-$0.056, $-$0.019]}
 \newcommand{\VsJRNinetyFivePc}{[$-$5.4, $-$1.9]}
+\newcommand{\VsJRNinetyFivePcPos}{1.9\% to 5.4}
 \newcommand{\VsJRPc}{$-$3.7}
+\newcommand{\VsJRPcPos}{3.7}
 \newcommand{\VsO}{$-$0.034}
 \newcommand{\VsOPc}{$-$3.3}
 \newcommand{\VsR}{$-$0.002}
@@ -816,10 +833,13 @@
 \newcommand{\VsSubLo}{$-$0.049}
 \newcommand{\VsSubP}{\ensuremath{1.5\times10^{-4}}}
 \newcommand{\VsZeroP}{\ensuremath{1.8\times10^{-8}}}
+\newcommand{\VsixMain}{Dropping the five audited cells whose recoding is doubtful gives $-$4.1\% (exploratory; \supp{sec:v94}).}
+\newcommand{\VsixPc}{$-$4.1}
+\newcommand{\VsixSupp}{\emph{Without the five doubtful audited cells (V96-1, 26 November 2026).} Dropping the three split or merged and the two unclear cells (470 occupations left) gives $-$0.0421, or $-$4.1\% per sd (test of record 95\% [$-$6.5, $-$1.4]\%, $p=0.001$; major-group CR1 [$-$7.0, $-$1.1]\%), against the frozen $-$3.7\% and $-$4.4\% on the 385 single-code cells (test of record [$-$6.9, $-$1.3]\%). The two checks address different risks: the single-code fit drops every cell with more than one feeding code, whether or not its concept changed; this one drops only the audited cells whose titles raise doubt. \emph{So what:} removing them makes the gradient slightly steeper, not flatter, so the recoding of these five cells does not produce the result. It says nothing about the unaudited 55\% of the identifying variation.}
 \newcommand{\VthreeSentence}{The weights (cell ratios $\pi_{a,k,\text{pre}}/\pi_{a,k,y}$; exploratory check V95-3, which reproduces the standardized estimate exactly) range from 0.74 to 1.21 for juniors and from 0.73 to 1.35 for mid-career workers over all years; no person weight in any band or year has a ratio below 0.5 or above 2. By year and band: \path{analysis/exploratory_v95/v3_std_weights.csv}. \emph{So what:} each person's weight is multiplied by a factor from 0.73 to 1.35, at most 27\% below and 35\% above its original survey weight, so the adjustment reweights within a modest range and needs little extrapolation; the near-unchanged pooled estimate is not an artifact of extreme weights.}
-\newcommand{\VtwoMain}{In the simulated shared-shock design behind that calibration, a single group supplies at least 68.2\% of the squared null score in 10.4\% of replications, and the effective number of groups is at or below 2.1 in 10.6\% (median top-group share 40\%, median effective count 4.0; \supp{sec:v94}). The observed concentration is uncommon but inside the simulated range (about one replication in ten is as concentrated), so the calibration evidence speaks to configurations like the observed one. Among those concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock and 4 of 33 (12\%) without one, while occupation-clustered inference rejected in 20 of 60 (33\%); these counts are small. \emph{So what:} concentration like the data's is exactly where occupation clustering over-rejects, which is why the 22-group test is the one to read, and even that test may be somewhat liberal when one group dominates without a shared shock.}
+\newcommand{\VtwoMain}{In the simulated shared-shock design behind that calibration, a single group supplies at least 68.2\% of the squared null score in 10.4\% of replications, and the effective number of groups is at or below 2.1 in 10.6\% (median top-group share 40\%, median effective count 4.0; \supp{sec:v94}). The observed concentration is uncommon but inside the simulated range (about one replication in ten is as concentrated), so the calibration evidence speaks to configurations like the observed one. Among those concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock (exact 95\% upper limit 6.8\%) and 4 of 33 (12\%; exact 95\% 3.4\% to 28.2\%) without one, while occupation-clustered inference rejected in 20 of 60 (33\%); these counts are small, and the finite draws cannot select the real-world shock process. \emph{So what:} concentration like the data's is exactly where occupation clustering over-rejects, which is why the 22-group test is the one to read, and even that test may be somewhat liberal when one group dominates without a shared shock.}
 \newcommand{\VtwoMainShort}{Influence this concentrated also arises in the simulated designs (Section~\ref{sec:methods}).}
-\newcommand{\VtwoSupp}{\emph{Observed influence against the simulations (V95-2).} The observed largest-group share of the squared null score (68.2\%, office and administrative support) and Kish count (2.06) were placed in the distributions of the same statistics in the stored simulation designs, each replication regenerated from its logged stream (unrestricted estimates reproduced to $10^{-8}$ for the first ten of each design), with the 22 major-group scores at $b_0=0$ (Table~\ref{tab:v95infl}). The last column gives the stored test's rejection rate at 5\% (null designs) or its 95\% coverage, among the replications at least as concentrated as the data; these counts are small. In the simulated shared-shock design behind that calibration, a single group supplies at least 68.2\% of the squared null score in 10.4\% of replications, and the effective number of groups is at or below 2.1 in 10.6\% (median top-group share 40\%, median effective count 4.0; this table). The observed concentration is uncommon but inside the simulated range (about one replication in ten is as concentrated), so the calibration evidence speaks to configurations like the observed one. Among those concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock and 4 of 33 (12\%) without one, while occupation-clustered inference rejected in 20 of 60 (33\%); these counts are small. \emph{So what:} concentration like the data's is exactly where occupation clustering over-rejects, which is why the 22-group test is the one to read, and even that test may be somewhat liberal when one group dominates without a shared shock. No design with a planted concentration was simulated.}
+\newcommand{\VtwoSupp}{\emph{Observed influence against the simulations (V95-2).} The observed largest-group share of the squared null score (68.2\%, office and administrative support) and Kish count (2.06) were placed in the distributions of the same statistics in the stored simulation designs, each replication regenerated from its logged stream (unrestricted estimates reproduced to $10^{-8}$ for the first ten of each design), with the 22 major-group scores at $b_0=0$ (Table~\ref{tab:v95infl}). In the simulated shared-shock design behind that calibration, a single group supplies at least 68.2\% of the squared null score in 10.4\% of replications, and the effective number of groups is at or below 2.1 in 10.6\%; median top-group share 40\%, median effective count 4.0. The observed concentration is uncommon but inside the simulated range (about one replication in ten is as concentrated), so the calibration evidence speaks to configurations like the observed one. Among those concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock (exact 95\% upper limit 6.8\%) and 4 of 33 (12\%; exact 95\% 3.4\% to 28.2\%) without one, while occupation-clustered inference rejected in 20 of 60 (33\%); these counts are small, and the finite draws cannot select the real-world shock process. \emph{So what:} concentration like the data's is exactly where occupation clustering over-rejects, which is why the 22-group test is the one to read, and even that test may be somewhat liberal when one group dominates without a shared shock. No design with a planted concentration was simulated.}
 \newcommand{\WebbTwo}{$+$0.030}
 \newcommand{\WideTwo}{$-$0.018}
 \newcommand{\WnB}{$-$0.038}

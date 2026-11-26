@@ -10,14 +10,17 @@
     "layer5": 8,
     "layer6": 8,
     "layer7": 8,
-    "layer8": 1
+    "layer8": 1,
+    "layer9": 1,
+    "layer10": 2,
+    "layer11": 1
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 25130,
-  "vector_render_s": 0.092,
-  "final_pdf_bytes": 25130,
-  "final_render_s": 0.092,
+  "vector_pdf_bytes": 25610,
+  "vector_render_s": 0.101,
+  "final_pdf_bytes": 25610,
+  "final_render_s": 0.101,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,

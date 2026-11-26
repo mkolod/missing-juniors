@@ -17,7 +17,7 @@ NOTE <- "Bars: 90% (thick) and 95% (thin) ranges. From the study's frozen result
 
 # ---- 1. Timeline (v9.2: replaces the age chart; the yearly path of the all-years fit, percent) -----
 tl <- utils::read.csv("papers/p4_missing_juniors/figures/data/p4_timing_v92.csv", check.names = FALSE)
-tl <- tl[tl$clusters == "occupations", ]
+tl <- tl[tl$clusters == "major groups", ]   # v9.6: the major-group bars, the preferred comparison (same point estimates)
 P <- function(b) 100 * (exp(b) - 1)
 for (k in c("estimate", "lower_0.95", "upper_0.95")) tl[[k]] <- P(tl[[k]])
 tl$reference <- tl$reference %in% c("True", "TRUE", TRUE)
@@ -38,7 +38,7 @@ fig_time <- function(mode) {
     labs(title = "The gap was already there in 2021–22 and widened in 2024",
          subtitle = "Young vs mid-career employment, per step of AI exposure, compared with 2019",
          x = NULL, y = "relative change per step",
-         caption = paste("Bars: rough 95% ranges (a simpler method than the main test; they do not allow for related occupations moving together).",
+         caption = paste("Bars: rough 95% ranges that let related occupations move together (a simpler method than the main test).",
                          "There is no standard survey file for 2020, so the chart cannot show when the gap opened. ChatGPT was released in late 2022.", sep = "\n")) +
     theme_ailabor(mode)
 }

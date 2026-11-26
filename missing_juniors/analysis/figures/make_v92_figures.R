@@ -60,6 +60,12 @@ fig_t <- function(mode) {
     geom_point(data = oc, aes(x = year, y = estimate), shape = 21, size = 1.8, fill = ail_mode(mode)$paper,
                colour = col, stroke = 0.9) +
     geom_point(data = tm[tm$reference, ][1, ], aes(x = year, y = estimate), shape = 4, size = 1.6, colour = ink_mix(mode, 0.6)) +
+    # v9.6 (main critique of v9.5): one later contrast, a separate fit (supplement Table S23, 2024 minus 2022,
+    # major-group test of record); no ratio to the pooled estimate is implied
+    annotate("segment", x = 2022, xend = 2024, y = -0.088, yend = -0.088, colour = ink_mix(mode, 0.7), linewidth = 0.4) +
+    annotate("segment", x = c(2022, 2024), xend = c(2022, 2024), y = -0.088, yend = -0.082, colour = ink_mix(mode, 0.7), linewidth = 0.4) +
+    annotate("text", x = 2021.8, y = -0.088, hjust = 1, size = 8, size.unit = "pt", family = ail_font(), colour = ink_mix(mode, 0.8),
+             label = "2022 to 2024, fitted separately: −3.1% per sd\n(major-group 95%: −6.4% to −0.8%); added after the main result") +
     scale_x_continuous(breaks = 2015:2024, labels = function(x) sprintf("’%02d", x %% 100)) +
     scale_y_continuous(breaks = pc_breaks, labels = pc_lab) +
     coord_cartesian(ylim = c(-0.10, 0.045)) +
@@ -120,7 +126,7 @@ fig_d <- function(mode) {
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
   (a | b) + plot_layout(widths = c(1.1, 1)) +
     plot_annotation(
-      title = "Junior employment grew; mid-career employment grew more where exposure is higher",
+      title = "Young employment grew in the four higher-exposure quintiles;\nmid-career employment grew faster in three of those four",
       caption = paste(
         "ACS 2015–19 vs 2023–24, employed persons. Right: WLS slopes of each band's log growth on exposure,",
         "both bands' base-period weights; the mid-career contribution is minus its slope. The parts add exactly in log units;",
