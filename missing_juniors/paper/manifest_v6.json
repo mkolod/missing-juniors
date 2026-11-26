@@ -1027,7 +1027,7 @@
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v96.py"
   },
   {
-   "item": "Popsci Figure 1 (levels index)",
+   "item": "Popsci levels index (not used in the v9.6.1 popsci, which shows main Figures 3, 2 and 1)",
    "output": "../popsci/figures/popsci_levels.pdf",
    "script": "make_tables.py (popsci_inputs); make_popsci_figures.R",
    "inputs": {
@@ -1040,7 +1040,7 @@
    "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
   },
   {
-   "item": "Popsci Figure 2 (age contrasts, percent)",
+   "item": "Popsci age contrasts, percent (not used in the v9.6.1 popsci)",
    "output": "../popsci/figures/popsci_ages.pdf",
    "script": "make_tables.py (popsci_inputs); make_popsci_figures.R",
    "inputs": {
@@ -1068,6 +1068,18 @@
     "e4inc": {
      "file": "analysis/exploratory_v6/e4_increment.json",
      "sha256": "ea25349cacc7ec0cfa8139fef65eabaadd4725f35e2c8b580d03e63dca454ff0"
+    },
+    "v94m2": {
+     "file": "analysis/exploratory_v94/m2_timing_major.json",
+     "sha256": "165f07b76f6f5242b09be011dbba2d7df0e9adb137c45b64b0789127482eb1f3"
+    },
+    "v94m5": {
+     "file": "analysis/exploratory_v94/m5_levels_sdr.json",
+     "sha256": "64d307f6981aa355579e039617d643e57ab7fe81ce7ee62db4f9b0eae7c42131"
+    },
+    "v94m6": {
+     "file": "analysis/exploratory_v94/m6_acs_cps.json",
+     "sha256": "263b6bc59c307d34a06716f39ef85a817d6357a1593b29fa914864d415369de8"
     }
    },
    "status": "frozen + post-freeze",

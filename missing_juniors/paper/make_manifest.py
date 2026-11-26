@@ -140,9 +140,9 @@ ITEMS = [
     ("Main text and supp.: observed score concentration in the simulated designs", "tables/supp_v95_infl.tex; tables/macros.tex", "exploratory_v95.py v2", ["v95v2", "v95v2r", "v94m1", "v9c2", "v92sims"], "post-result, exploratory", "v95checks"),
     ("Supp.: range of the composition standardization weights", "tables/macros.tex", "exploratory_v95.py v3", ["v95v3", "v92k3"], "post-result, exploratory", "v95checks"),
     ("Main text and supp.: gradient without the five doubtful audited cells", "tables/macros.tex", "exploratory_v96.py", ["v96v1", "v9c4a"], "post-result, exploratory", "v96checks"),
-    ("Popsci Figure 1 (levels index)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
-    ("Popsci Figure 2 (age contrasts, percent)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
-    ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc"], "frozen + post-freeze", "tables"),
+    ("Popsci levels index (not used in the v9.6.1 popsci, which shows main Figures 3, 2 and 1)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
+    ("Popsci age contrasts, percent (not used in the v9.6.1 popsci)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
+    ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc", "v94m2", "v94m5", "v94m6"], "frozen + post-freeze", "tables"),
 ]
 
 
