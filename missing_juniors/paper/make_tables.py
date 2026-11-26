@@ -1335,11 +1335,19 @@ def v95_tables(M: dict) -> None:
         M["VthreeSentence"] = (
             f"The weights (cell ratios $\\pi_{{a,k,\\text{{pre}}}}/\\pi_{{a,k,y}}$; exploratory check V95-3, which reproduces the "
             f"standardized estimate exactly) range from {jl:.2f} to {jh:.2f} for juniors and from {sl:.2f} to {sh:.2f} for "
-            f"mid-career workers over all years; in any band and year at most {100 * out_j:.1f}\\% (juniors) and "
-            f"{100 * out_s:.1f}\\% (mid-career) of person weight has a ratio below 0.5 or above 2. By year and band: "
-            f"\\path{{analysis/exploratory_v95/v3_std_weights.csv}}. \\emph{{So what:}} the adjustment reweights within a "
-            f"modest range and needs little extrapolation, so the near-unchanged pooled estimate is not an artifact of "
-            f"extreme weights.")
+            + (f"mid-career workers over all years; no person weight in any band or year has a ratio below 0.5 or above 2. "
+               if out_j == 0 and out_s == 0 else
+               f"mid-career workers over all years; in any band and year at most {100 * out_j:.1f}\\% (juniors) and "
+               f"{100 * out_s:.1f}\\% (mid-career) of person weight has a ratio below 0.5 or above 2. ")
+            + f"By year and band: \\path{{analysis/exploratory_v95/v3_std_weights.csv}}. "
+            + (f"\\emph{{So what:}} each person's weight is multiplied by a factor from {min(jl, sl):.2f} to {max(jh, sh):.2f}, "
+               f"at most {100 * (1 - min(jl, sl)):.0f}\\% below and {100 * (max(jh, sh) - 1):.0f}\\% above its original survey "
+               f"weight, so the adjustment reweights within a modest range and needs little extrapolation; "
+               f"the near-unchanged pooled estimate is not an artifact of extreme weights."
+               if max(jh, sh) <= 2 and min(jl, sl) >= 0.5 else
+               f"\\emph{{So what:}} some cells are reweighted by more than a factor of two, so the standardized estimate "
+               f"leans on extrapolation in those cells and its closeness to the pooled estimate is weaker evidence "
+               f"than it looks."))
 
 if __name__ == "__main__":
     main()
