@@ -170,8 +170,8 @@ def main(out: Path) -> None:
          "delta": DELTA["H2"], "p": rec2["p"], "p_adj": fam["H2"]["p_holm"], "adj": "Holm",
          "label": fam["H2"]["label"], "inference": "wild score bootstrap, inverted", **iv(rec2)},
         {"panel": "Confirmatory (Holm over H2, H3)", "hyp": "H3",
-         "name": "H3 junior–senior pay gap (ACS)", "delta": DELTA["H3"], "p": h3["p"],
-         "p_adj": fam["H3"]["p_holm"], "adj": "Holm", "label": fam["H3"]["label"],
+         "name": "H3 junior–mid-career pay gap (ACS)", "delta": DELTA["H3"], "p": h3["p"],
+         "p_adj": fam["H3"]["p_holm"], "adj": "Holm", "label": fam["H3"]["label"] + "; smaller than Δ",
          "inference": "CR3, t(473)", **stored(h3, H3_DF)},
         {"panel": "Secondary (BH at 10%)", "hyp": "H1",
          "name": "H1 junior new hires (QWI), replication of Tucker 2026", "delta": DELTA["H1"],
@@ -201,8 +201,8 @@ def main(out: Path) -> None:
     names = {"r1_hira": "1 HirA in place of HirN", "r2_balanced": "2 balanced panel",
              "r3_national": "3 national sums", "r4_rung_25_34": "4 next rung 25–34",
              "r4_wide_junior_22_29": "4 juniors 22–29", "r4_rung_26_34": "4 next rung 26–34",
-             "r5a_seniors_35_44": "5a seniors 35–44", "r5b_nonjuniors_25_54": "5b seniors 25–54",
-             "r5b_nonjuniors_26_54": "5b seniors 26–54",
+             "r5a_seniors_35_44": "5a mid-career 35–44", "r5b_nonjuniors_25_54": "5b non-juniors 25–54",
+             "r5b_nonjuniors_26_54": "5b non-juniors 26–54",
              "r6_potential_experience": "6 potential experience ≤ 3",
              "r7a_pre_from_2012": "7a pre from 2012", "r7b_pre_with_2022q1_q3": "7b pre + 2022Q1–Q3",
              "r7b_pre_with_2021_2022": "7b pre + 2021–2022", "r8_post_from_2023q3":
@@ -210,8 +210,8 @@ def main(out: Path) -> None:
              "r11_acs_staffing": "11 ACS 2019 staffing", "r12_without_2024": "12 without ACS 2024",
              "r13a_median_rif": "13 median gap (RIF)", "r13b_hourly": "13 hourly wage",
              "r14_unweighted": "14 unweighted", "r17_hirns": "17 stable new hires (HirNS)",
-             "placebo_date": "placebo date (2015–17 vs 2010–14)",
-             "placebo_age_55_64": "placebo age 55–64 vs 35–54"}
+             "placebo_date": "placebo date (2015–17 vs 2010–13)",   # ACS (prereg §8); QWI below
+             "placebo_age_55_64": "older-age contrast 55–64 vs 35–54"}
     measures = {"gpt4_beta": "Eloundou GPT-4 β", "pre2022": "pre-2022 tasks, human β",
                 "aioe": "AIOE", "sml": "SML", "webb_ai": "Webb AI",
                 "webb_robot": "Webb robots (placebo)", "rti": "RTI (placebo)"}
@@ -231,8 +231,11 @@ def main(out: Path) -> None:
             if k in ("r15_measures", "r16_leave_one_sector_out", "r9_rate_descriptive",
                      "r18_wu_split"):
                 continue
+            nm = names[k]
+            if k == "placebo_date" and h == "H1":   # QWI placebo window (config qwi_placebo)
+                nm = "placebo date (2015Q1–17Q4 vs 2010Q1–14Q4)"
             rows.append({"hyp": h, "group": "placebo" if k.startswith("placebo") else "check",
-                         "name": names[k], "delta": DELTA[h], **stored(v, df)})
+                         "name": nm, "delta": DELTA[h], **stored(v, df)})
         if "r9_rate_descriptive" in r:
             r9 = r["r9_rate_descriptive"]
             for k, lab9 in (("rho_hat", "9 rate control, ρ̂ (descriptive)"),

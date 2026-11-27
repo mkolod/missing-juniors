@@ -1,0 +1,10 @@
+{
+ "cells": 6650,
+ "zero": 173,
+ "used_pyfixest": 6485,
+ "dropped_iterative": 165,
+ "dropped_and_zero": 165,
+ "dropped_nonzero": 0,
+ "zero_retained": 8,
+ "residual_other_drops": 0
+}
