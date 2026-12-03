@@ -1757,3 +1757,17 @@ sources:
     licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
     redistribute: "no"
     caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  stlfed_rps_genai:
+    paper: [p7, p4]
+    component: AI use by occupation/industry check for the P7 cognitive vs non-cognitive diagnosis (author approved 2026-12-01); P4 v9.7 execution-vs-judgment absorption ratio (hours saved, GenAI_TimeSavings_Occ, and use, GenAI_Occ, for computer and mathematical occupations; papers/p4_missing_juniors/analysis/exploratory_v97.py)
+    description: 'Real-Time Population Survey (Bick, Blandin, Deming; St. Louis Fed / Harvard Project on Workforce), worker-reported generative-AI use. All_Results.xlsx = GenAI Adoption Tracker tables, 9 waves 08/24 to 08/26, use for work by 22 SOC major groups (GenAI_Occ) and 20 NAICS sectors (GenAI_Ind) with SEs, plus hours share and time savings by group; occupation index = pooled Aug 2025 to May 2026 adoption rate by 2018 SOC major/minor/broad group and 2018 Census occupation code (cells with n < 20 blank); task index = adoption by O*NET DWA/IWA/GWA'
+    landing: https://sites.google.com/view/covid-rps/data
+    urls:
+      genai_tracker_All_Results.xlsx: https://www.genaiadoptiontracker.com/All_Results.xlsx
+      rps_occupation_adoption_index.xlsx: https://docs.google.com/spreadsheets/d/1_JfNtZVoBi5W_jHEJ1UOs2rhHYRtLXGM/export?format=xlsx
+      rps_task_adoption_index.xlsx: https://docs.google.com/spreadsheets/d/17OI5xRALkN4lDZ1fHw2R9xPJUdDgWyFU/export?format=xlsx
+    files: data/raw/stlfed_rps_genai/2026-12-01/ (three files above)
+    version: 'tracker file Last-Modified 2026-11-22, latest wave 08/26; occupation and task indices generated 19 Oct 2026; pinned by sha256 in data/provenance.jsonl'
+    licence: 'no licence stated; public tables; cite Bick, Blandin and Deming, "The Rapid Adoption of Generative AI", Management Science (doi 10.1287/mnsc.2025.02523) and the RPS'
+    redistribute: no (no licence stated; publish derived aggregates with citation only)
+    manual: 'Management Science replication package with 2024 microdata (https://pubsonline.informs.org/doi/10.1287/mnsc.2025.02523) returns 403 to scripted access; not pulled'
