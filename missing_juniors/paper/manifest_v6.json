@@ -183,6 +183,10 @@
   "v96v1": {
    "file": "analysis/exploratory_v96/v1_drop_audited.json",
    "sha256": "3555f6f9be34063865cc110c14ce91972c0e9f4f7127c25028abd85295c5d548"
+  },
+  "v97abs": {
+   "file": "analysis/exploratory_v97/absorption.json",
+   "sha256": "5c631e0481110394221232b7b3e24d104103b66b7208b36d2449adfa12c8cd35"
   }
  },
  "items": [
@@ -1025,6 +1029,19 @@
    },
    "status": "post-result, exploratory",
    "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v96.py"
+  },
+  {
+   "item": "Main text and supp.: execution vs judgment arithmetic (absorption ratio)",
+   "output": "tables/macros.tex",
+   "script": "exploratory_v97.py",
+   "inputs": {
+    "v97abs": {
+     "file": "analysis/exploratory_v97/absorption.json",
+     "sha256": "5c631e0481110394221232b7b3e24d104103b66b7208b36d2449adfa12c8cd35"
+    }
+   },
+   "status": "post-result hypothesis, not preregistered",
+   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v97.py"
   },
   {
    "item": "Popsci levels index (not used in the v9.6.1 popsci, which shows main Figures 3, 2 and 1)",

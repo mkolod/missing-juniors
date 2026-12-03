@@ -1,4 +1,5 @@
-% Paper 4, plain-language version, v9.6.1, final (26 November 2026; v9.6.1 is the author's rewrite,
+% Paper 4, plain-language version, v9.7 (2 December 2026; v9.7 adds the page "Doing versus deciding",
+% a plain-language version of the paper's post-results execution-vs-judgment hypothesis; v9.6.1 26 November 2026; v9.6.1 is the author's rewrite,
 % "Where are the missing juniors?", with the paper's Figures 3, 2 and 1, ported with no new numbers; v9.6 after the v9.5 critique: the observed lead,
 % the second-fifth exception in place of the invented box, a precise deck naming the ACS, one practical uncertainty
 % sentence, major-group bars in Figure 2, the 55-64 finding early, shorter pay and hiring, one endnote; v9.5 after the v9.4 critique: ratio wording,
@@ -15,7 +16,7 @@
 % 100(e^b - 1) of the stored log-scale estimates and interval ends, rounded.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v9.6.1_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v9.7_popsci.pdf. PDFs are never committed.
 % Figures: the paper's own figures (../figures/p4_decomposition.pdf, p4_timing_emp.pdf, p4_inference.pdf).
 % The earlier popsci figures (../analysis/figures/make_popsci_figures.R) are no longer used.
 \documentclass[11pt]{article}
@@ -39,7 +40,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\labelfont\scriptsize\bfseries\color{teal}WORK \& TECHNOLOGY}
-\fancyfoot[L]{\labelfont\scriptsize\color{teal}The missing juniors\quad/\quad November 2026\quad\thepage{} / 5}
+\fancyfoot[L]{\labelfont\scriptsize\color{teal}The missing juniors\quad/\quad December 2026\quad\thepage{} / 6}
 \renewcommand{\headrulewidth}{0.6pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height \headrulewidth\hfill}}
 \renewcommand{\footrulewidth}{0.4pt}
@@ -184,13 +185,36 @@ hired would answer a further question the headcounts leave open. A 22-year-old w
 profession may find another at 27. Whether that worker eventually becomes an experienced colleague depends in part
 on what she gets to learn once she arrives.
 
+\newpage
+%-------------------------------------------------------------------------------------------------
+\section*{Doing versus deciding}
+
+One idea may explain why the shift landed on the youngest workers. It was formed after the results were in, and the
+study doesn't test it. AI is already good at the doing part of many jobs: writing code to a specification, drafting
+a memo, making a first pass at an analysis. It is much weaker at the deciding part: what to build and why, what could
+go wrong, which rules apply, what the person across the table really wants, which question is worth asking at all.
+In most offices, beginners do much of the doing and senior people do the deciding. So when AI saves hours, whoever
+saves them, the easiest adjustment for an employer may be to hire fewer beginners.
+
+A rough calculation gives a sense of scale. In a national survey, computer and math workers said AI saved about
+3.6\% of all their working hours in August 2026. Young adults aged 22 to 25 are about one in twelve of these
+workers. The paper's estimate implies about 22,000 fewer young workers in these jobs in 2023 than if the occupations
+had moved like an average one, or 4.5\% of the age group. Put together, about a tenth of the saved hours would have
+turned into fewer junior jobs. That figure leans on several assumptions and is not a measured effect of AI.
+
+The idea predicts that occupations where AI saves more hours should show larger junior shortfalls, though not in
+lockstep. The study can't check that. Its occupation-by-occupation shortfalls all come from one pooled estimate, so
+they track the exposure score by construction. The earlier cautions also apply: workers nearing
+retirement lost ground too, and the hiring records were inconclusive. A test would need hiring counts by occupation,
+from payrolls or job postings.
+
 \vfill
 {\labelfont\footnotesize\color{muted}\textbf{Source} Marek Kolodziej, \emph{Young workers lost relative ground in
-AI-exposed occupations}, v9.6.1, 26 November 2026, and its supplement
+AI-exposed occupations}, v9.7, 2 December 2026, and its supplement
 (\href{https://github.com/mkolod/ai-labor-program/tree/main/papers/p4_missing_juniors}{github.com/mkolod/ai-labor-program}).
 Employment and pay come from the ACS, hiring from the Quarterly Workforce Indicators, and the independent household
 comparison from the CPS. The main analyses follow a plan internally frozen in the project's code repository before
 the outcome run; the exceptions are one loader fix and one corrected employment rate. The freeze is not an
-independent, time-stamped registration, and the comparisons described as added came after the main results.\par}
+independent, time-stamped registration, and the comparisons described as added, and the doing-versus-deciding idea, came after the main results.\par}
 
 \end{document}

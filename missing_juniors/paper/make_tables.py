@@ -417,6 +417,7 @@ def main() -> None:
     v94_tables(M)
     v95_tables(M)
     v96_tables(M)
+    v97_tables(M)
     aud = HERE.parent / "analysis" / "audit_employment_rate.json"
     if aud.exists():
         import json
@@ -742,6 +743,7 @@ def v9_tables(d: dict, M: dict, xd: Path) -> None:
                  VsRONinetyFive=ci(a["contrasts"]["26-34 minus 55-64"]["lo95"], a["contrasts"]["26-34 minus 55-64"]["hi95"]),
                  VsEqP=pval(a["wald_all_equal"]["p"]), VsZeroP=pval(a["wald_all_zero"]["p"]),
                  VsSubLo=f(min(v["estimate"] for v in sub.values())), VsSubHi=f(max(v["estimate"] for v in sub.values())),
+                 VsSubLoPc=P(min(v["estimate"] for v in sub.values())), VsSubHiPc=P(max(v["estimate"] for v in sub.values())),
                  VsSubP=pval(b["wald_subbands_equal"]["p"]))
         dd = lambda s: s.replace("-", "--")
         lines = [f"{dd(k)} against 35--54 & {P(v['beta'])} & {Pci(v['beta'] - 1.96 * v['se'], v['beta'] + 1.96 * v['se'])} \\\\" for k, v in a["slopes"].items()]
@@ -1495,6 +1497,32 @@ def v95_tables(M: dict) -> None:
                f"; in any band and year at most {100 * out_j:.1f}\\% (juniors) and {100 * out_s:.1f}\\% (mid-career) of "
                f"person weight has a ratio below 0.5 or above 2. ")
             + "Annual weights are in \\path{analysis/exploratory_v95/v3_std_weights.csv}.")
+
+def v97_tables(M: dict) -> None:
+    """v9.7 discussion arithmetic (docs/decisions.md 2026-12-02; post-results, not preregistered): the absorption
+    ratio a = s x j / h for computer and mathematical occupations, from analysis/exploratory_v97/absorption.json."""
+    import json
+    fp = HERE.parent / "analysis" / "exploratory_v97" / "absorption.json"
+    R = json.loads(fp.read_text())
+    assert abs(R["beta_record"] - (-0.03780585004543218)) < 1e-9, "v9.7: frozen beta differs"
+    A = R["a"]
+    t = lambda x: f"{x:.2f}"
+    k = lambda x: f"{round(x, -2):,.0f}"
+    M.update(
+        AbH=f"{100 * R['h_aug2026']:.1f}", AbHse=f"{100 * R['h_aug2026_se']:.1f}",
+        AbUse=f"{100 * R['use_aug2026']:.1f}", AbPerUser=f"{100 * R['per_user_saving_aug2026']:.1f}",
+        AbHearly=f"{100 * R['h_nov2024']:.1f}",
+        AbJ=f"{100 * R['j_head_2019']:.1f}", AbJhours=f"{100 * R['j_hours_2019']:.1f}",
+        AbJN=k(R["N_junior_2019"]), AbAllN=f"{R['N_2264_2019'] / 1e6:.1f}",
+        AbS=f"{100 * R['s_2023']:.1f}", AbSN=k(-R["shortfall_2023"]), AbJNtwentythree=k(R["N_junior_2023"]),
+        AbSfour=f"{100 * R['s_2024']:.1f}", AbNocc=str(R["n_occ_soc15"]),
+        AbA=t(A["primary_s2023_jhead2019_h2608"]), AbAfour=t(A["s2024"]), AbAhours=t(A["j_hours_2019"]),
+        AbAearly=t(A["h_nov2024"]), AbAseLo=t(A["h_plus_2se"]), AbAseHi=t(A["h_minus_2se"]),
+        AbArecLo=t(A["beta_hi95"]), AbArecHi=t(A["beta_lo95"]),
+        AbAmgLo=f"{A['beta_major_hi95']:.3f}", AbAmgHi=t(A["beta_major_lo95"]),
+        AbAcanThirteen=t(A["canaries_13_firm_adjusted_jul2025"]),
+        AbAcanNineteen=t(A["canaries_19_descriptive_jun2026"]))
+
 
 if __name__ == "__main__":
     main()

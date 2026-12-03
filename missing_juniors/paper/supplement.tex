@@ -1,4 +1,5 @@
-% Paper 4, manuscript v9.6.1, final (2026-11-26; v9.6.1 ports the author's prose revision of v9.6, no new
+% Paper 4, manuscript v9.7 (2026-12-02; v9.7 adds the execution-vs-judgment arithmetic, section sec:v97, no frozen
+% number changed; v9.6.1 2026-11-26, v9.6.1 ports the author's prose revision of v9.6, no new
 % numbers; v9.6 adds the replication lookup, the 2010-11 sample correction,
 % the bounded concordance claim with check V96-1, exact limits for the conditional counts and the scales note;
 % v9.5 adds the checks of 23 November (V95-1 to V95-3, section S16),
@@ -43,9 +44,9 @@
 \newcommand{\verify}{\textsuperscript{[verify]}}
 
 \title{Supplement to ``Young workers lost relative ground in AI-exposed occupations: timing, age
-composition and uncertainty in US public data''\\[4pt]\large Version 9.6.1, final}
+composition and uncertainty in US public data''\\[4pt]\large Version 9.7}
 \author{Marek Kolodziej}
-\date{26 November 2026}
+\date{2 December 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
@@ -54,6 +55,7 @@ composition and uncertainty in US public data''\\[4pt]\large Version 9.6.1, fina
 \paragraph{Guide to the supplement.} Sections~\ref{sec:data}--\ref{sec:selection} describe the data and samples.
 Sections~\ref{sec:hypfull}--\ref{sec:robfig} report estimates and sensitivity checks.
 Sections~\ref{sec:algo}--\ref{sec:v94} document the bootstrap, method selection and subsequent tests.
+Section~\ref{sec:v97} gives the inputs of the post-result execution-vs-judgment arithmetic.
 Section~\ref{sec:run} records the run and deviations. Section~\ref{sec:annex} preserves the plan's illustrative
 scenarios.
 
@@ -550,6 +552,7 @@ Study & Their finding & Ours & Reading \\
 \citet{humlum2025} (Denmark) & Early-career share in exposed occupations down; adoption explains little & employment $<0$ & Same sign; adoption not testable here \\
 \citet{lodefalk2026} (Sweden) & 22--25 in high-exposure occupations $-5.5\%$ within employers & employment $<0$ & Same sign; not directly comparable in level \\
 \citet{atkinson2026}; \citet{massenkoff2026} & Exposed young employment share down; job-finding into exposed occupations $\approx-14\%$ & CPS employment \SthreeE; entries \SthreeN & Same sign for employment; entries not directly comparable \\
+\citet{ahn2026} & Matched CPS, all ages: unemployment of the most exposed group (about 4\% of the labor force) $+1.3$ pp from end-2022 to July 2026 against $+0.4$ pp for the least exposed; mainly lower job finding, separations up only slightly more & CPS entries \SthreeN & Related question (all ages, unemployment flows); points to the same hiring margin \\
 \citet{fairlie2026} & No relative rise in recent-graduate unemployment & 22--25 employment rate \ErCorrNineteen\% (2019), \ErCorrTwentyFour\% (2024) & Context: populations, outcomes and contrasts differ, and employment rates need not move with unemployment rates \\
 \citet{palladino2026} (France) & Hires of 21--29 in the top quintile $-28\%$ vs $-8\%$ & hiring \HoneB & Not directly comparable (country, band, measure) \\
 \citet{kharazian2026} & Entry-level headcount $+12\%$ at high AI spenders & hiring \HoneB & Not directly comparable (firm spending) \\
@@ -1177,9 +1180,9 @@ Regeneration uses the frozen seeds and preserves the original record. The employ
 chronology.
 
 The internal freeze (\texttt{prereg-p4-v1}) and first outcome run date to 9 November 2026. The latest analysis was
-V96-1 on 26 November. These PDFs were built \BuildDate{} from commit \texttt{\BuildCommit} (working tree
+the execution-vs-judgment arithmetic of 2 December (Section~\ref{sec:v97}). These PDFs were built \BuildDate{} from commit \texttt{\BuildCommit} (working tree
 \BuildClean). The project has no immutable release yet, pending the author's approval for a tag. The JSON manifest
-retains its v6 filename and is regenerated for each draft. For v9.6.1 it covers outputs through V96-1, including the
+retains its v6 filename and is regenerated for each draft. For v9.7 it covers outputs through that arithmetic (\path{exploratory_v97/absorption.json}), including the
 20 November rerun with May 2019 exposure weights (\path{exploratory_v94/m4_weights2019.json}). It includes the raw
 OEWS May 2019 and May 2021 hashes and exposure-score hashes from \path{data/provenance.jsonl}. Its sha256 is \texttt{\ManifestDigest}. The frozen record and its hashes are
 unchanged. The ACS, QWI and CPS microdata and the exposure scores with redistribution limits (Webb) must be
@@ -1212,6 +1215,52 @@ current employment and include the armed forces. The regression estimates are un
 2010--2024 and variants for civilians and group quarters are in \path{analysis/audit_employment_rate.json}.
 
 \paragraph{Not in the record.} Listed in main Section~\ref{M-sec:disclose}; none has been rebuilt from the frozen run.
+
+%==================================================================================================
+\FloatBarrier
+\section{The execution-vs-judgment arithmetic of 2 December 2026}\label{sec:v97}
+
+\emph{Post-result and not preregistered; logged in \path{docs/decisions.md} (2 December 2026) before it was computed.
+No frozen number changes.} The main text (Section~\ref{M-sec:judgment}) asks what fraction $a$ of the hours that AI saves
+in computer and mathematical occupations would correspond to the junior shortfall, $a\approx s\,j/h$.
+
+\paragraph{Inputs.} $h$: generative-AI time savings as a share of all work hours of computer and mathematical workers
+(SOC 15), GenAI Adoption Tracker tab \texttt{GenAI\_TimeSavings\_Occ}, August 2026 wave: \AbH\% (standard error \AbHse{}
+pp), the product of \AbUse\% using generative AI for work and \AbPerUser\% of hours saved per user. File
+\path{data/raw/stlfed_rps_genai/2026-12-01/genai_tracker_All_Results.xlsx} (sha256 \texttt{25d98339\ldots}, pinned
+in \path{config/sources.yaml} and \path{data/provenance.jsonl} on the program's branch \texttt{p7-cog-lit}; public tables without a stated licence, cited and not redistributed). $j$: ages
+22--25 as a share of the frozen employment sample at ages 22--64 in the \AbNocc{} OCC2010 occupations of SOC 15, 2019
+ACS person weights: \AbJ\% by headcount, \AbJhours\% by usual weekly hours. $s$: the shortfall
+$\sum_o(1-e^{\hat\beta e_o})N_{o,22\text{--}25,2023}$ over those occupations (all have $e_o>0$; the code of the archival
+accounting, Section~\ref{sec:annex}, at the frozen $\hat\beta$), divided by their 2023 employment at ages 22--25:
+\AbSN{} of \AbJNtwentythree, or \AbS\% (\AbSfour\% in 2024). Script \path{analysis/exploratory_v97.py}, one core, output
+\path{analysis/exploratory_v97/absorption.json}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The absorption ratio $a=s\,j/h$ under each input (post-result arithmetic, no interval of its own).}\label{tab:v97}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Inputs & $a$ \\
+\midrule
+Primary: 2023 shortfall, 2019 headcount share, August 2026 hours saved & \AbA \\
+2024 shortfall & \AbAfour \\
+Junior share in usual weekly hours & \AbAhours \\
+Hours saved $\pm$2 standard errors & \AbAseLo{} to \AbAseHi \\
+Hours saved in November 2024 (\AbHearly\%), the earliest wave & \AbAearly \\
+Frozen 95\% interval of $\hat\beta$ (test of record, occupation clusters) & \AbArecLo{} to \AbArecHi \\
+Major-group 95\% interval of $\hat\beta$ & \AbAmgLo{} to \AbAmgHi \\
+\citet{canaries2025}, firm-adjusted 13\% (July 2025 data) in place of $s$ & \AbAcanThirteen \\
+\citet{canaries2025}, descriptive 19\% (June 2026 data) in place of $s$ & \AbAcanNineteen \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why no cross-occupation check.} The hypothesis predicts a positive, imperfect relation across occupations
+between $h$ and the junior shortfall. The study's major-group shortfalls equal $\hat\beta$ times each group's
+exposure, so a comparison with $h$ by group would set two exposure measures against each other. The leave-one-group-out
+fits (Table~\ref{tab:v94infl}) are pooled slopes, and the only group-specific estimate, software
+(Table~\ref{tab:hypfull}), is one inconclusive group. The check needs junior hiring measured by occupation.
 
 %==================================================================================================
 \FloatBarrier

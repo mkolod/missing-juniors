@@ -63,6 +63,7 @@ REC = {
     "v95v3": "analysis/exploratory_v95/v3_std_weights.json",
     # v9.6 check (docs/decisions.md 2026-11-26)
     "v96v1": "analysis/exploratory_v96/v1_drop_audited.json",
+    "v97abs": "analysis/exploratory_v97/absorption.json",
 }
 # raw inputs of post-freeze reruns that read sources the frozen run did not (hash from data/provenance.jsonl)
 RAW = {"v94m4": ["p4_oews_2019_ind", "oews_2021_national", "eloundou_gpts"]}
@@ -85,6 +86,7 @@ CMD = {
     "v94checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
     "v95checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}",
     "v96checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v96.py",
+    "v97arith": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v97.py",
     "v92figs": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)",
 }
 ITEMS = [
@@ -140,6 +142,7 @@ ITEMS = [
     ("Main text and supp.: observed score concentration in the simulated designs", "tables/supp_v95_infl.tex; tables/macros.tex", "exploratory_v95.py v2", ["v95v2", "v95v2r", "v94m1", "v9c2", "v92sims"], "post-result, exploratory", "v95checks"),
     ("Supp.: range of the composition standardization weights", "tables/macros.tex", "exploratory_v95.py v3", ["v95v3", "v92k3"], "post-result, exploratory", "v95checks"),
     ("Main text and supp.: gradient without the five doubtful audited cells", "tables/macros.tex", "exploratory_v96.py", ["v96v1", "v9c4a"], "post-result, exploratory", "v96checks"),
+    ("Main text and supp.: execution vs judgment arithmetic (absorption ratio)", "tables/macros.tex", "exploratory_v97.py", ["v97abs"], "post-result hypothesis, not preregistered", "v97arith"),
     ("Popsci levels index (not used in the v9.6.1 popsci, which shows main Figures 3, 2 and 1)", "../popsci/figures/popsci_levels.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["decomp"], "post-freeze", "popsci"),
     ("Popsci age contrasts, percent (not used in the v9.6.1 popsci)", "../popsci/figures/popsci_ages.pdf", "make_tables.py (popsci_inputs); make_popsci_figures.R", ["findings"], "frozen (percent = 100(exp(b) - 1))", "popsci"),
     ("Popsci headline numbers", "../popsci/popsci.tex", "hand-written from tables/macros.tex, percent = 100(exp(b) - 1)", ["findings", "decomp", "e4inc", "v94m2", "v94m5", "v94m6"], "frozen + post-freeze", "tables"),
