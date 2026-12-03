@@ -1,17 +1,20 @@
 # p4_missing_juniors
 
 Paper 4, Fewer Juniors, or More Mid-Career Workers? (formerly "The Missing Juniors", then "Fewer Juniors, or More Seniors?"; renamed 2026-11-12, paths unchanged). Design: [preregistration/p4_missing_juniors.md](../../preregistration/p4_missing_juniors.md)
-(approved text, not yet frozen; Q1–Q17 decided by the author 2026-10-28; confirmatory family H2
-and H3, H1 a secondary replication of Tucker 2026). The calibrated overlapping-generations model
-of the plan goes to a later Paper 4b preregistration (Q1).
-Freeze prepared 2026-11-05 (not frozen; tag `prereg-p4-v1` on the author's go-ahead): sources
-pulled, layout check (`analysis/layout/layout.json`), dry run on the real layout
-(`analysis/dryrun/real_layout/`), loaders, analysis code and the guarded runner
-(`python -m ailabor.analysis.p4_run`, refuses before the tag). No real outcome computed.
-2026-11-07: author decisions P4-a (H1/H2 test of record = restricted wild score bootstrap with
-inverted intervals; coverage checked on the real layout, all cells pass) and P4-b (S1 QWI
-descriptive) implemented; OEWS 2019 file verified against the author's bls.gov download; config
-`pending` empty. Freeze checklist: docs/decisions.md, 2026-11-07 entry.
+(Q1–Q17 decided by the author 2026-10-28; confirmatory family H2 and H3, H1 a secondary replication of
+Tucker 2026). The calibrated overlapping-generations model of the plan goes to a later Paper 4b
+preregistration (Q1).
+
+**Status (2026-12-03).** The preregistration is frozen: tag `prereg-p4-v1` (2026-11-08, on 2a0f0277;
+preregistration and config sha256 in the tag message). The frozen run finished on 2026-11-09 (post-freeze
+deviation 1 logged before it, on the 2014 ACS outcome types), and every preregistered result is reported in
+[analysis/RESULTS.md](analysis/RESULTS.md) whatever its sign: H2 detected (about 3.7% fewer juniors per sd
+of exposure), H3 detected (its interval also lies inside the ±0.03 margin), H1 inconclusive. Deviation 2 (employment-rate denominator) came after the run.
+Later analyses (v5 to v9.6) are post-freeze and exploratory, with no labels. The latest version is **v9.7**
+(2026-12-02): v9.6 was final with the author's prose revision (v9.6.1), and v9.7 adds a discussion subsection,
+"Execution and judgment", a hypothesis formed **after seeing the results** (post hoc, not preregistered),
+with one back-of-the-envelope calculation; no frozen number changed. Each step is in docs/decisions.md
+(entries of 2026-11-08 onward).
 
 analysis/: scripts producing tables and figures from data/processed.
 paper/: LaTeX source.
