@@ -17,6 +17,26 @@ from ailabor.utils import io
 SRC = io.ROOT          # the working tree under test (the clones copy the frozen files from it)
 
 
+def _need_pulls(*sources: str) -> None:
+    """Skip, with the reason, when a raw pull these structure tests read is absent (data/raw is gitignored)."""
+    missing = []
+    for s in sources:
+        try:
+            L.raw(s)
+        except FileNotFoundError:
+            missing.append(s)
+    if missing:
+        pytest.skip(f"raw pulls not present: {', '.join(missing)} (data/raw is gitignored; pull with ailabor.ingest.p4)")
+
+
+def _need_p3_crosswalks() -> None:
+    names = ("census2010_to_occ2010.parquet", "census2018_to_occ2010.parquet")
+    missing = [n for n in names if not (L.P3 / n).exists()]
+    if missing:
+        pytest.skip(f"Paper 3 occupation crosswalks not present in data/interim/p3: {', '.join(missing)} "
+                    "(built by Paper 3's pipeline; gitignored)")
+
+
 def _clone_without_tags(tmp_path, monkeypatch) -> Path:
     repo = tmp_path / "r"
     subprocess.run(["git", "clone", "-q", str(io.ROOT), str(repo)], check=True)
@@ -50,6 +70,7 @@ def test_real_outcomes_refused_before_freeze(tmp_path, monkeypatch):
 
 
 def test_structure_reads_never_request_value_columns(monkeypatch, tmp_path):
+    _need_pulls("p4_qwi", "p4_j2j")
     asked = []
 
     def fake(path, cols, c):
@@ -73,6 +94,7 @@ def test_structure_reads_never_request_value_columns(monkeypatch, tmp_path):
 
 
 def test_acs_structure_drops_outcomes_and_synthetic_redraws(monkeypatch, tmp_path):
+    _need_p3_crosswalks()
     p = tmp_path / "persons_2019.parquet"
     n = 50
     rng = np.random.default_rng(0)
@@ -174,6 +196,7 @@ def test_config_complete():
 
 
 def test_naics_bridge_components_and_oews_members():
+    _need_pulls("p4_naics")
     u = L.naics_units()
     assert u["22:5132"] == "5132" and u["17:5112"] == "5132"     # software publishers
     assert u["22:5415"] == "5415"
@@ -186,6 +209,7 @@ def test_naics_bridge_components_and_oews_members():
 
 
 def test_panel_cells_band_and_unit_missingness():
+    _need_pulls("p4_naics")
     c = L.cfg()
     rows = []
     for ind in ("5171", "5178", "5415"):

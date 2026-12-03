@@ -3,8 +3,6 @@ freeze; preregistration section 8): with 2020-2022 entered as unobserved periods
 relative-magnitudes bound scales with elapsed time, so a planted linear pre-trend that continues
 through the gap is covered at M-bar = 1; treating 2019 -> 2023 as one step is not. Simulated
 event-study coefficients with the ACS layout (pre 2015-2018, reference 2019, post 2023-2024)."""
-import os
-import shutil
 
 import numpy as np
 import pandas as pd
@@ -12,8 +10,8 @@ import pytest
 
 from ailabor.analysis import p4_estimators as est
 
-needs_r = pytest.mark.skipif(os.environ.get("CI") == "true" or shutil.which("Rscript") is None,
-                             reason="needs the build machine's R and renv library")
+needs_r = pytest.mark.needs_r("arrow", "HonestDiD", "pracma")   # R/p4_honestdid.R
+# skipped, with the reason, without R or the renv library (tests/conftest.py)
 REL = np.array([-4, -3, -2, -1, 4, 5])          # years from 2019 of the coefficients
 LAM, SD, REPS = 0.045, 0.01, 30
 

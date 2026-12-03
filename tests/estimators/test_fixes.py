@@ -11,8 +11,6 @@ on simulated data with known parameters:
 - item 3: the year-clustered step-1 standard errors and the regression calibration of rho_hat;
 - item 4: the size-matched S1 placebo pool.
 """
-import os
-import shutil
 
 import numpy as np
 import pandas as pd
@@ -22,8 +20,8 @@ from ailabor.analysis import p4_dryrun as dr
 from ailabor.analysis import p4_estimators as est
 from ailabor.analysis import p4_sim as sim
 
-needs_r = pytest.mark.skipif(os.environ.get("CI") == "true" or shutil.which("Rscript") is None,
-                             reason="needs the build machine's R and renv library")
+needs_r = pytest.mark.needs_r("arrow", "HonestDiD", "pracma")   # R/p4_honestdid.R
+# skipped, with the reason, without R or the renv library (tests/conftest.py)
 
 # ---------------------------------------------------------------------------- item 1
 

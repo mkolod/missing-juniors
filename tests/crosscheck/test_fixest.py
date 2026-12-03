@@ -4,8 +4,6 @@ the H3 jackknife (NestedFEWLS; pyfixest's CRV3 up to its small-sample factor) ag
 refitted once per occupation (clubSandwich CR3 is singular with cluster-nested effects); the Python AKM standard error against R ShiftShareSE::reg_ss; and the R HonestDiD
 relative-magnitudes script used for the section 8 gate (intervals nest in M-bar)."""
 import json
-import os
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -18,8 +16,8 @@ from ailabor.analysis import p4_estimators as est
 from ailabor.analysis import p4_sim as sim
 
 ROOT = Path(__file__).resolve().parents[2]
-needs_r = pytest.mark.skipif(os.environ.get("CI") == "true" or shutil.which("Rscript") is None,
-                             reason="needs the build machine's R and renv library")
+needs_r = pytest.mark.needs_r("arrow", "jsonlite", "fixest", "ShiftShareSE", "HonestDiD", "pracma")
+# skipped, with the reason, without R or the renv library (tests/conftest.py)
 
 
 def _r(script: str, tmp: Path, *args) -> dict:
