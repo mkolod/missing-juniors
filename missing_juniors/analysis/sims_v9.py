@@ -1,9 +1,9 @@
-"""Paper 4 v9 check V9-C2 (docs/decisions.md 2026-11-16, fixed before running): the frozen
+"""v9 check V9-C2 (docs/decisions.md 2026-11-16, fixed before running): the frozen
 inference procedures on FRESH seeds (seed 20261116; the selection runs used 4800), and stress
 designs for employment and pay. Frozen generators and estimators are called unchanged; the stress
 designs change only the unabsorbed shocks, the sampling fraction or add a linear pre-trend.
 
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src taskset -c 8 python <this file> run CELL [--chunk i --of n]
+  cd <worktree> && PYTHONPATH=src taskset -c 8 python <this file> run CELL [--chunk i --of n]
   ... summarize
 Cells: see CELLS. Outputs in exploratory_v9/sims/.
 """
@@ -22,10 +22,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_realdry as rd
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import realdry as rd
+from juniors.analysis import sim as sim
 
 OUT = Path(__file__).resolve().parent / "exploratory_v9" / "sims"
 SEED = 20261116
@@ -60,7 +60,7 @@ def ar1(rng, n_units: int, ny: int, sd: float, rho: float) -> np.ndarray:
 
 def acs_N_stress(lay, beta: float, rng, rho: float = 0.0, major_sd: float = 0.0,
                  frac_mult: float = 1.0, trend: float = 0.0) -> np.ndarray:
-    """p4_sim.acs_outcome (persons=False, no replicates) with one change at a time: the
+    """sim.acs_outcome (persons=False, no replicates) with one change at a time: the
     occupation x band x year shock AR(1) (rho), an added major-group x band x year shock
     (major_sd), a smaller sampling fraction (frac_mult; weights 1/f follow it), or a linear
     junior x exposure trend (trend per year from 2019, through the post years)."""

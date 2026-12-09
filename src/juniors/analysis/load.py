@@ -1,17 +1,17 @@
-"""Paper 4 loaders: the real inputs of preregistration/p4_missing_juniors.md (sections 3-5), written
-before the freeze (section 0.1; the Paper 11 lesson).
+"""The paper loaders: the real inputs of preregistration/missing_juniors.md (sections 3-5), written
+before the freeze (section 0.1).
 
 Two kinds of reads:
 - STRUCTURE (allowed before the tag, used by the layout check and the dry run on the real
   layout): exposure and staffing (treatment), cell keys, codes, status flags, sample-person counts.
   Value columns of the QWI and J2J files are never read in this mode (pyarrow include_columns).
 - OUTCOMES (`real=True`): hires, employment, earnings and employment status. Refused unless the
-  tag prereg-p4-v1 exists (`require_frozen`). Before the tag, `synthetic=True` returns the same
+  tag prereg-v1 exists (`require_frozen`). Before the tag, `synthetic=True` returns the same
   frames with every outcome column replaced by draws from `synthetic_*` (the shape check, section
   13 check 7), so the pipeline runs on the real shapes, codes and missingness without any real
   outcome.
 
-Derived caches go to data/interim/p4/ (gitignored); the raw files are never edited.
+Derived caches go to data/interim/ (gitignored); the raw files are never edited.
 """
 from __future__ import annotations
 
@@ -24,12 +24,12 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from ailabor.utils import io
+from juniors.utils import io
 
-CONFIG = "config/p4_prereg.yaml"
-TAG = "prereg-p4-v1"
-INTERIM = io.ROOT / "data" / "interim" / "p4"
-P3 = io.ROOT / "data" / "interim" / "p3"
+CONFIG = "config/prereg.yaml"
+TAG = "prereg-v1"
+INTERIM = io.ROOT / "data" / "interim"
+DERIVED = io.ROOT / "data" / "interim" / "derived"
 
 QWI_KEYS = ["geography", "industry", "sex", "agegrp", "year", "quarter"]
 QWI_VALUES = ["HirN", "HirA", "HirNS", "Emp", "EmpS"]
@@ -74,7 +74,7 @@ def require_frozen(what: str) -> None:
 
 
 def qparse(s: str) -> int:
-    """'2015Q1' -> 4 * 2015 + 0 (p4_sim.qtr convention)."""
+    """'2015Q1' -> 4 * 2015 + 0 (sim.qtr convention)."""
     return 4 * int(s[:4]) + int(s[-1]) - 1
 
 
@@ -98,20 +98,20 @@ def _std(v: pd.Series, w: pd.Series) -> pd.Series:
 
 @lru_cache(maxsize=1)
 def _soc_maps() -> tuple[pd.DataFrame, pd.DataFrame]:
-    p18 = pd.read_parquet(P3 / "census2018_soc_patterns.parquet").merge(
-        pd.read_parquet(P3 / "census2018_to_occ2010.parquet"), left_on="census",
+    p18 = pd.read_parquet(DERIVED / "census2018_soc_patterns.parquet").merge(
+        pd.read_parquet(DERIVED / "census2018_to_occ2010.parquet"), left_on="census",
         right_on="census2018")
-    p10 = pd.read_parquet(P3 / "census2010_soc_patterns.parquet").merge(
-        pd.read_parquet(P3 / "census2010_to_occ2010.parquet"), left_on="census",
+    p10 = pd.read_parquet(DERIVED / "census2010_soc_patterns.parquet").merge(
+        pd.read_parquet(DERIVED / "census2010_to_occ2010.parquet"), left_on="census",
         right_on="census2010")
     return p18[["census", "soc", "occ2010"]], p10[["census", "soc", "occ2010"]]
 
 
 def soc_to_occ2010(socs) -> pd.DataFrame:
-    """Detailed SOC code -> OCC2010 through Paper 3's Census 2018 patterns, then the 2010 patterns
+    """Detailed SOC code -> OCC2010 through the derived Census 2018 patterns, then the 2010 patterns
     (the OEWS May 2019 hybrid SOC mixes both). Codes matching neither come back with route
     'none' (handled by the broad-group fallback in `oews_staffing`)."""
-    from ailabor.build.crosswalks import match_soc
+    from juniors.build.crosswalks import match_soc
     p18, p10 = _soc_maps()
     socs = pd.Series(pd.unique(pd.Series(list(socs)).dropna()))
     m18 = match_soc(socs, p18[["census", "soc"]]).merge(p18[["census", "occ2010"]]
@@ -143,7 +143,7 @@ def exposure_occ(c: dict) -> pd.DataFrame:
     standardised to mean 0, sd 1 with OEWS May 2021 weights), every alternative and placebo measure
     standardised the same way, the weight w, the major group and Dingel-Neiman teleworkability
     (robustness 10, standardised the same way)."""
-    ex = pd.read_parquet(P3 / "exposure_occ2010.parquet")
+    ex = pd.read_parquet(DERIVED / "exposure_occ2010.parquet")
     x = c["exposure"]
     w = ex[x["weight"]]
     out = pd.DataFrame({"occ2010": ex.occ2010, "w": w, "e": _std(ex[x["primary"]], w)})
@@ -171,7 +171,7 @@ def teleworkability_occ() -> pd.Series:
 
 
 def _naics_pairs() -> pd.DataFrame:
-    x = pd.read_excel(raw("p4_naics") / "2017_to_2022_NAICS.xlsx", header=None, dtype=str)
+    x = pd.read_excel(raw("naics") / "2017_to_2022_NAICS.xlsx", header=None, dtype=str)
     x = x.iloc[:, [0, 2]].set_axis(["n17", "n22"], axis=1).dropna()
     x = x[x.n17.str.fullmatch(r"\d{6}") & x.n22.str.fullmatch(r"\d{6}")]
     return pd.DataFrame({"a": "17:" + x.n17.str[:4], "b": "22:" + x.n22.str[:4]}).drop_duplicates()
@@ -216,7 +216,7 @@ def oews_staffing(c: dict, ex: pd.DataFrame) -> dict:
     mean e of their SOC broad group [D5] (`route` 'broad'). Industries enter their bridged unit
     with weight = their total employment (00-0000). Returns units (sorted labels), shares (units x
     occupations of `ex`), E, unit employment and a coverage table (structure only)."""
-    z = zipfile.ZipFile(raw("p4_oews_2019_ind") / "oesm19in4.zip")
+    z = zipfile.ZipFile(raw("oews_2019_ind") / "oesm19in4.zip")
     o = pd.read_excel(z.open("oesm19in4/nat4d_M2019_dl.xlsx"), dtype=str)
     o["emp"] = pd.to_numeric(o.tot_emp, errors="coerce")
     tot = o[o.o_group == "total"].groupby("naics").emp.sum()
@@ -321,12 +321,12 @@ def qwi_frame(c: dict, kind: str = "f", values: list[str] | None = None, real: b
     """QWI rows (state x NAICS 4-digit x sex x age group x quarter, the pinned release; kind 'f',
     'fa' firm age, 'fs' firm size), status flags of `values` always; the values themselves only
     with real=True (after the tag) or synthetic=True (draws, shape check). Structure-only frames
-    are cached in data/interim/p4/."""
+    are cached in data/interim/."""
     values = values or QWI_VALUES
     if real:
         require_frozen("qwi_frame")
     ages = ages or sorted({a for v in c["bands"]["qwi"].values() for a in v})
-    src = "p4_qwi" if kind == "f" else "p4_qwi_firm"
+    src = "qwi" if kind == "f" else "qwi_firm"
     extra = {"f": [], "fa": ["firmage"], "fs": ["firmsize"]}[kind]
     tag = f"qwi_{kind}_{'-'.join(map(str, sexes))}_{year_from}"
     cp = INTERIM / f"{tag}_struct.parquet"
@@ -363,7 +363,7 @@ def j2j_frame(c: dict, real: bool = False, synthetic: bool = False,
     ages = sorted({a for b in c["bands"]["j2j"].values() for a in b})
     parts = []
     for st in c["states"]:
-        f = raw("p4_j2j") / f"j2j_{st}_sa_f_gs_ns_oslp_u.csv.gz"
+        f = raw("j2j") / f"j2j_{st}_sa_f_gs_ns_oslp_u.csv.gz"
         cols = QWI_KEYS + ["ind_level", "ownercode", "s" + v] + ([v] if real else [])
         x = _read_lehd(f, cols, c)
         x = x[(x.ind_level == c["j2j"]["ind_level"]) & (x.sex == 0) & x.agegrp.isin(ages)
@@ -403,11 +403,11 @@ def panel_cells(c: dict, frame: pd.DataFrame, value: str, unit_of_code, E_unit: 
                 post_from: str = "2023Q1", flag: bool = True) -> pd.DataFrame:
     """State x unit x {junior, senior} x quarter cells for a PPML triple difference (sections 6.1,
     S2): the band value is the sum of its age groups (missing if any is missing or flagged,
-    p4_samples.qwi_cells); industries of one bridged unit are summed (missing if any component is
-    missing). Columns as p4_sim.PanelLayout.cells: state, unit, age (1 junior, 0 senior), t, q,
+    samples.qwi_cells); industries of one bridged unit are summed (missing if any component is
+    missing). Columns as sim.PanelLayout.cells: state, unit, age (1 junior, 0 senior), t, q,
     year, post, E, x, jpost, fe_siaq, fe_sat, fe_sit, y. `value` may be absent (structure only;
     y is then NaN where the flag says missing and 1.0 elsewhere)."""
-    from ailabor.build import p4_samples as ps
+    from juniors.build import samples as ps
     d = frame.copy()
     d["t"] = 4 * d.year + d.quarter - 1
     d = d[d.t.isin(quarters)]
@@ -473,7 +473,7 @@ def _acs_member(z: zipfile.ZipFile) -> list[str]:
 def acs_extract(c: dict, year: int, force: bool = False) -> Path:
     """Persons aged 22-64 (all bands and placebos of section 1.4) from the year's PUMS person
     file, with the columns of ACS_COLS and the 80 replicate weights (float32), cached as
-    data/interim/p4/acs/persons_<year>.parquet. Nothing is tabulated here."""
+    data/interim/acs/persons_<year>.parquet. Nothing is tabulated here."""
     import pyarrow as pa
     import pyarrow.csv as pc
     import pyarrow.compute as pcp
@@ -482,7 +482,7 @@ def acs_extract(c: dict, year: int, force: bool = False) -> Path:
     if out.exists() and not force:
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
-    z = zipfile.ZipFile(raw("p4_acs_pums") / f"csv_pus_{year}.zip")
+    z = zipfile.ZipFile(raw("acs_pums") / f"csv_pus_{year}.zip")
     tabs = []
     for name in _acs_member(z):
         with z.open(name) as fh:
@@ -520,8 +520,8 @@ def _occ_vintage(year: int) -> str:
 
 @lru_cache(maxsize=1)
 def _occ_maps() -> dict:
-    x10 = pd.read_parquet(P3 / "census2010_to_occ2010.parquet")
-    x18 = pd.read_parquet(P3 / "census2018_to_occ2010.parquet")
+    x10 = pd.read_parquet(DERIVED / "census2010_to_occ2010.parquet")
+    x18 = pd.read_parquet(DERIVED / "census2018_to_occ2010.parquet")
     m10 = dict(zip(x10.census2010, x10.occ2010, strict=True))
     m12 = {**m10, **{k: v for k, v in zip(x10.census2012, x10.occ2010, strict=True)
                      if k is not None}}
@@ -642,9 +642,9 @@ def years_school(schl: pd.Series, c: dict) -> pd.Series:
 
 def cps_monthly(c: dict, real: bool = False, synthetic: bool = False,
                 ages=(22, 54)) -> pd.DataFrame:
-    """IPUMS CPS basic monthly (Paper 3b's extract 3): persons aged 22-54 with OCC2010, weights and
+    """IPUMS CPS basic monthly (extract 3): persons aged 22-54 with OCC2010, weights and
     CPSIDP; EMPSTAT and LABFORCE only after the tag (real) or as draws (synthetic). Cached
-    structure in data/interim/p4/cps_struct.parquet."""
+    structure in data/interim/cps_struct.parquet."""
     if real:
         require_frozen("cps_monthly")
     cp = INTERIM / "cps_struct.parquet"

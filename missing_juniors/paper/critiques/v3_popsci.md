@@ -1,6 +1,6 @@
 # Review: pop-science version
 
-Source: `/Users/mkolod/Downloads/p4_missing_juniors_v3_popsci.pdf`  
+Source: `~/Downloads/missing_juniors_v3_popsci.pdf`  
 Document: *Fewer young workers in AI-exposed jobs — because mid-career workers grew*, version 3, 11 November 2026.  
 Review date: 11 November 2026.
 

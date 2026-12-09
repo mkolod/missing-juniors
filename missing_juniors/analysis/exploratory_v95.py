@@ -1,8 +1,8 @@
-"""Paper 4 v9.5 checks V95-1 to V95-3 (docs/decisions.md 2026-11-23, logged before computing).
+"""v9.5 checks V95-1 to V95-3 (docs/decisions.md 2026-11-23, logged before computing).
 Exploratory: no label, no test of record changes; frozen code is called unchanged.
 
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src taskset -c 0 \
-      /home/marek/ai-labor-program/.venv/bin/python ~/ai-labor-wt-p4v8/papers/p4_missing_juniors/analysis/exploratory_v95.py STAGE
+  cd <worktree> && PYTHONPATH=src taskset -c 0 \
+      python <worktree>/missing_juniors/analysis/exploratory_v95.py STAGE
 STAGE in {v1, v2, v3}. Outputs in exploratory_v95/ next to this file.
   v1: geometry of the inverted 22-group interval (wide grid, same Webb draws as exploratory_v92.k1)
   v2: observed score concentration against the stored simulation designs (replications regenerated)
@@ -27,8 +27,8 @@ import exploratory_v6 as X6  # noqa: E402
 import exploratory_v9 as X9  # noqa: E402
 import exploratory_v92 as X92  # noqa: E402
 
-from ailabor.analysis import p4_analysis as A  # noqa: E402
-from ailabor.analysis import p4_estimators as est  # noqa: E402
+from juniors.analysis import analysis as A  # noqa: E402
+from juniors.analysis import estimators as est  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exploratory_v95"
@@ -157,7 +157,7 @@ OBS_TOP, OBS_KISH = None, None
 
 
 def _scores0(cells: pd.DataFrame, N: np.ndarray, mgcol: np.ndarray) -> np.ndarray:
-    from ailabor.analysis import p4_dryrun as dr
+    from juniors.analysis import dryrun as dr
     d = cells.assign(N=N, _off_wild=0.0)
     pos, mu0 = est.ppml_restricted(d, "N", dr.H2_FE, offset="_off_wild")
     xv = d["x"].to_numpy(float)
@@ -167,9 +167,9 @@ def _scores0(cells: pd.DataFrame, N: np.ndarray, mgcol: np.ndarray) -> np.ndarra
 
 def v2() -> None:
     import sims_v9 as S9
-    from ailabor.analysis import p4_dryrun as dr
-    from ailabor.analysis import p4_realdry as rd
-    from ailabor.analysis import p4_sim as sim
+    from juniors.analysis import dryrun as dr
+    from juniors.analysis import realdry as rd
+    from juniors.analysis import sim as sim
     X9.guard()
     dr.single_thread()
     t0 = time.time()
@@ -250,7 +250,7 @@ def v3() -> None:
     X9.guard()
     t0 = time.time()
     c = X6.cfg()
-    from ailabor.analysis import p4_load as L
+    from juniors.analysis import load as L
     ex = L.exposure_occ(c)
     occ_ix = pd.Series(np.arange(len(ex)), index=ex.occ2010.to_numpy())
     fy = PRE + POST

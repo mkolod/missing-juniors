@@ -1,13 +1,13 @@
-# Paper 4 plain-language figures (docs/figure_style.md). POST-FREEZE PRESENTATION, written
+# Plain-language figures (docs/figure_style.md). POST-FREEZE PRESENTATION, written
 # 2026-11-10 for the manuscript draft: draws the tidy CSVs that ../../paper/make_tables.py wrote
 # from analysis/findings.yaml (frozen run of 2026-11-09). No estimation here; percent = 100(e^b - 1).
 # Usage (repo root):
-#   Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R [data_dir] [out_dir]
-source("R/figures/theme_ailabor.R")
+#   Rscript missing_juniors/analysis/figures/make_popsci_figures.R [data_dir] [out_dir]
+source("R/figures/theme_paper.R")
 
 args <- commandArgs(trailingOnly = TRUE)
-data_dir <- if (length(args) >= 1) args[1] else "papers/p4_missing_juniors/popsci/figures/data"
-out <- if (length(args) >= 2) args[2] else "papers/p4_missing_juniors/popsci/figures"
+data_dir <- if (length(args) >= 1) args[1] else "missing_juniors/popsci/figures/data"
+out <- if (length(args) >= 2) args[2] else "missing_juniors/popsci/figures"
 blue <- AIL_OKABE_ITO[["blue"]]
 verm <- AIL_OKABE_ITO[["vermillion"]]
 rd <- function(f) utils::read.csv(file.path(data_dir, f), check.names = FALSE, encoding = "UTF-8")
@@ -16,7 +16,7 @@ LV2 <- c(0.9, 0.95)
 NOTE <- "Bars: 90% (thick) and 95% (thin) ranges. From the study's frozen results (9 Nov 2026)."
 
 # ---- 1. Timeline (v9.2: replaces the age chart; the yearly path of the all-years fit, percent) -----
-tl <- utils::read.csv("papers/p4_missing_juniors/figures/data/p4_timing_v92.csv", check.names = FALSE)
+tl <- utils::read.csv("missing_juniors/figures/data/timing_v92.csv", check.names = FALSE)
 tl <- tl[tl$clusters == "major groups", ]   # v9.6: the major-group bars, the preferred comparison (same point estimates)
 P <- function(b) 100 * (exp(b) - 1)
 for (k in c("estimate", "lower_0.95", "upper_0.95")) tl[[k]] <- P(tl[[k]])
@@ -40,7 +40,7 @@ fig_time <- function(mode) {
          x = NULL, y = "relative change per step",
          caption = paste("Bars: rough 95% ranges that let related occupations move together (a simpler method than the main test).",
                          "There is no standard survey file for 2020, so the chart cannot show when the gap opened. ChatGPT was released in late 2022.", sep = "\n")) +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 ail_save(fig_time, "popsci_timeline", out, height = 3.2)
 
@@ -70,6 +70,6 @@ fig_levels <- function(mode) {
          subtitle = "Growth in estimated worker counts, 2015–19 to 2023–24, each age group against its own earlier level",
          x = "fifth of jobs by AI exposure", y = "estimated change",
          caption = "Source: American Community Survey. Fifths have about the same 2021 employment. Ranges: see the note below the figure.") +
-    theme_ailabor(mode) + theme(plot.margin = margin(6, 48, 6, 6), plot.caption = element_text(size = rel(1.1)))
+    theme_paper(mode) + theme(plot.margin = margin(6, 48, 6, 6), plot.caption = element_text(size = rel(1.1)))
 }
 ail_save(fig_levels, "popsci_levels", out, height = 3.8)

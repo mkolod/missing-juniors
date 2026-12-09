@@ -1,9 +1,9 @@
-"""Paper 4 v9.2 check V92-2 (docs/decisions.md 2026-11-17, fixed before running): the major-group
+"""v9.2 check V92-2 (docs/decisions.md 2026-11-17, fixed before running): the major-group
 (22-cluster) procedures under the shared-shock design, the no-shock design, and the occupation test
 of record at beta = -Delta on fresh seeds. Frozen generators and estimators are called unchanged; the
 shared-shock outcome is V9-C2's `sims_v9.acs_N_stress`.
 
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src nice -n 10 taskset -c 0 python <this file> run CELL [--chunk i --of n]
+  cd <worktree> && PYTHONPATH=src nice -n 10 taskset -c 0 python <this file> run CELL [--chunk i --of n]
   ... summarize
 Outputs in exploratory_v92/sims/.
 """
@@ -26,10 +26,10 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sims_v9 as S9  # noqa: E402
 
-from ailabor.analysis import p4_dryrun as dr  # noqa: E402
-from ailabor.analysis import p4_estimators as est  # noqa: E402
-from ailabor.analysis import p4_realdry as rd  # noqa: E402
-from ailabor.analysis import p4_sim as sim  # noqa: E402
+from juniors.analysis import dryrun as dr  # noqa: E402
+from juniors.analysis import estimators as est  # noqa: E402
+from juniors.analysis import realdry as rd  # noqa: E402
+from juniors.analysis import sim as sim  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "exploratory_v92" / "sims"
 SEED = 20261117

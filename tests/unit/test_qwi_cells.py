@@ -1,10 +1,10 @@
-"""Paper 4 QWI cells (preregistration sections 1.4, 3.2, 9): age bands (juniors A03, seniors
+"""The paper QWI cells (preregistration sections 1.4, 3.2, 9): age bands (juniors A03, seniors
 A05 + A06), status flags and suppression, the NAICS vintage bridge, and the never-suppressed
 balanced panel (robustness 2). Synthetic frames with the public schema's column names."""
 import numpy as np
 import pandas as pd
 
-from ailabor.build import p4_samples as ps
+from juniors.build import samples as ps
 
 
 def _frame():

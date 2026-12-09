@@ -1,7 +1,7 @@
-"""Paper 4 estimators (preregistration/p4_missing_juniors.md, sections 6-13).
+"""The paper estimators (preregistration/missing_juniors.md, sections 6-13).
 
-Every function is validated on simulated data with known parameters in tests/estimators/test_p4_*
-and, where R has the reference implementation, cross-checked in tests/crosscheck/test_p4_fixest.py
+Every function is validated on simulated data with known parameters in tests/estimators/test_*
+and, where R has the reference implementation, cross-checked in tests/crosscheck/test_fixest.py
 (fixest, clubSandwich, ShiftShareSE). This module depends on no other paper's module.
 
 Contents
@@ -14,7 +14,7 @@ Contents
   onestep_units / ri_*      randomisation inference by permuting exposure over units (one-step
                             score statistic; exact under the sharp null), test inversion, S1 groups
   score_wild_bootstrap      S2: restricted wild score bootstrap (Kline-Santos) with Webb weights
-  ppml_wild_record          H1/H2 test of record (P4-a): that bootstrap's p and inverted intervals
+  ppml_wild_record          H1/H2 test of record (D-A): that bootstrap's p and inverted intervals
                             (wild_draws, score_wild_crit, wild_invert)
   wald_pre                  joint pre-trend Wald test; pretrend_gate (section 8)
   rate_sensitivity, two_step_bootstrap   robustness 9 (section 6.5): generated regressor
@@ -182,7 +182,7 @@ def score_wild_bootstrap(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray
 def score_wild_wald(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray, B: int,
                     rng: np.random.Generator, weights: str = "webb") -> dict:
     """Bootstrap-calibrated joint pre-trend test for PPML (author decision 2026-11-01 on the QWI
-    pre-test, as Paper 6's decision B): the restricted wild score bootstrap of
+    pre-test): the restricted wild score bootstrap of
     `score_wild_bootstrap` (Kline and Santos 2012) for the joint null that k coefficients are 0.
 
     x_tilde (n x k) are the k tested regressors partialled, under weights mu0, on everything the
@@ -210,8 +210,8 @@ def score_wild_wald(x_tilde: np.ndarray, r: np.ndarray, cluster: np.ndarray, B: 
             "p_chi2": float(_st.chi2.sf(lm, k)), "k": k, "G": G}
 
 
-# ---------------------------------------------------------------- H1/H2 test of record (P4-a)
-# Author decision P4-a (docs/decisions.md 2026-11-05): the test of record for H1 and H2 is the
+# ---------------------------------------------------------------- H1/H2 test of record (D-A)
+# Author decision D-A (docs/decisions.md 2026-11-05): the test of record for H1 and H2 is the
 # restricted wild score bootstrap of section 7 (Kline-Santos 2012, Webb weights, B = 999, clusters
 # = the units: bridged NAICS units for H1, OCC2010 cells for H2), and their intervals invert it.
 
@@ -247,12 +247,12 @@ def wild_invert(stat, b_hat: float, se: float, levels: tuple = (0.90, 0.95), spa
                 xtol: float = 1e-5, cache: dict | None = None) -> dict:
     """Confidence intervals by inverting a test: {b0 : p(b0) >= 1 - level}, i.e. the b0 with
     f(b0) = |t(b0)| - c_alpha(b0) <= 0, where `stat(b0)` returns score_wild_crit's dict for the
-    null beta = b0 (restricted fit at b0, the SAME bootstrap weights at every b0). As Paper 3b's
+    null beta = b0 (restricted fit at b0, the SAME bootstrap weights at every b0). As in the earlier inverted-interval code,
     inverted interval, the set is taken to be an interval around the estimate b_hat (where the
     score is 0, so f < 0), searched on each side out to b_hat +/- span x se (se: the CR1 SE, for
     scale only); a side whose f stays <= 0 out there is open (endpoint nan, edge True). Each
     endpoint is the root of f between the nearest evaluated points inside and outside, by Brent's
-    method to xtol (Paper 3b bisected p itself to 1e-4; the set is the same). The first probe on
+    method to xtol (the earlier code bisected p itself to 1e-4; the set is the same). The first probe on
     each side is the CR1 Wald endpoint b_hat +/- z se; evaluations are cached and shared across
     levels and sides. Returns lo/hi per level (keys lo90, hi90, lo95, hi95), edge flags and the
     number of restricted fits."""
@@ -311,7 +311,7 @@ def ppml_wild_record(df: pd.DataFrame, y: str, x: str, fe: list[str], cluster: s
                      b_hat: float, se: float, B: int, rng: np.random.Generator,
                      levels: tuple = (0.90, 0.95), xtol: float = 1e-5, span: float = 6.0,
                      weights: str = "webb") -> dict:
-    """H1/H2 test of record (P4-a): the restricted wild score bootstrap p-value of beta = 0 and
+    """H1/H2 test of record (D-A): the restricted wild score bootstrap p-value of beta = 0 and
     the 90/95% intervals inverting it. For each b0 the PPML restricted fit has offset b0 x and
     the fixed effects free (`ppml_restricted`), x is partialled on all fixed effects under
     weights mu0(b0), r = y - mu0(b0), cluster scores by `cluster` (codes 0..G-1 in df); the
@@ -464,7 +464,7 @@ class NestedFEWLS:
     and the jackknife sum J = sum_g (beta_(-g) - beta)(beta_(-g) - beta)'. The default scaling
     (ssc="pyfixest") reproduces pyfixest's CRV3 (test): G/(G - 1) (N - 1)/(N - k - 1) J, with k
     the explicit regressors (effects nested in the clusters are not counted), the convention of the
-    program's other CR3 results (Paper 3); "mnw" gives (G - 1)/G J (MacKinnon-Nielsen-Webb CV3)
+    earlier CR3 results; "mnw" gives (G - 1)/G J (MacKinnon-Nielsen-Webb CV3)
     and "jackknife" gives J (clubSandwich CR3 for OLS).
     The design is fixed, so beta, every beta_(-g) and the restricted residuals are linear in y;
     `fit` costs O(N k) per outcome. Collinear columns of Z after partialling are dropped (pivoted
@@ -1064,11 +1064,11 @@ def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None,
                  n_gap: int | None = None, mode: str = "inflate", grid: str = "default"
                  ) -> pd.DataFrame:
     """Rambachan-Roth relative-magnitudes 95% intervals for the average post-period effect
-    (section 8), by R HonestDiD (R/p4_honestdid.R), for every row of `es` (columns rep, n_pre,
-    b0.., V0.., as p4_dryrun writes them). `n_gap` unobserved periods (the excluded years) sit
+    (section 8), by R HonestDiD (R/honestdid.R), for every row of `es` (columns rep, n_pre,
+    b0.., V0.., as dryrun writes them). `n_gap` unobserved periods (the excluded years) sit
     between the reference and the first observed post period, so the bound scales with elapsed
     time (author decision 2026-10-29); default: the frame's n_gap column, else 0. `mode` is how
-    the gap enters (R/p4_honestdid.R): "inflate" (the first dry run: inserted periods with 1e4x
+    the gap enters (R/honestdid.R): "inflate" (the first dry run: inserted periods with 1e4x
     variance), "zero" (variant (a) of the author decision 2026-11-01: inserted periods without
     the variance inflation, free nuisance) or "step" (variant (b): no inserted periods, the first
     post step bounded by M-bar x (n_gap + 1)). `grid` "default" is HonestDiD's +-20 sd of the
@@ -1081,7 +1081,7 @@ def rm_intervals(es: pd.DataFrame, mbar=(0.5, 1.0, 2.0), out_csv=None,
         inp = Path(tmp) / "es.parquet"
         out = Path(out_csv) if out_csv else Path(tmp) / "rm.csv"
         es.to_parquet(inp)
-        subprocess.run(["Rscript", str(root / "R" / "p4_honestdid.R"), str(inp), str(out),
+        subprocess.run(["Rscript", str(root / "R" / "honestdid.R"), str(inp), str(out),
                         str(int(es.n_pre.iloc[0])), ",".join(str(m) for m in mbar),
                         str(int(n_gap if n_gap is not None else
                                 es.n_gap.iloc[0] if "n_gap" in es else 0)), mode, grid],

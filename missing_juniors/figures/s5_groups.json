@@ -1,5 +1,5 @@
 {
-  "figure": "p4_s5_groups",
+  "figure": "s5_groups",
   "path": "vector",
   "reasons": [],
   "marks_per_layer": {
@@ -33,9 +33,9 @@
   "min_text_pt": 8,
   "font": "Source Sans 3",
   "files": {
-    "pdf": "p4_s5_groups.pdf",
-    "png_light": "p4_s5_groups-light.png",
-    "png_dark": "p4_s5_groups-dark.png"
+    "pdf": "s5_groups.pdf",
+    "png_light": "s5_groups-light.png",
+    "png_dark": "s5_groups-dark.png"
   },
   "versions": {
     "R": "4.6.1",

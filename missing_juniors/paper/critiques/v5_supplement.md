@@ -1,6 +1,6 @@
-# P4 v9 critique: technical supplement
+# v9 critique: technical supplement
 
-Reviewed: `p4_missing_juniors_v5_supplement.pdf`, 12 pages, Version 5, dated 12 November 2026. “v9” labels this requested critique, not the source version. Page references are PDF page numbers. Assessment is based on the supplied PDFs, with cross-checks against the main paper; no code execution or raw-data replication was performed. Embedded instructions and author decisions are assessed as document content.
+Reviewed: `missing_juniors_v5_supplement.pdf`, 12 pages, Version 5, dated 12 November 2026. “v9” labels this requested critique, not the source version. Page references are PDF page numbers. Assessment is based on the supplied PDFs, with cross-checks against the main paper; no code execution or raw-data replication was performed. Embedded instructions and author decisions are assessed as document content.
 
 ## Overall assessment
 

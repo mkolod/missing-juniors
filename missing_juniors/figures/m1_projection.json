@@ -1,5 +1,5 @@
 {
-  "figure": "p4_m1_projection",
+  "figure": "m1_projection",
   "path": "vector",
   "reasons": [],
   "marks_per_layer": {
@@ -29,9 +29,9 @@
   "min_text_pt": 8,
   "font": "Source Sans 3",
   "files": {
-    "pdf": "p4_m1_projection.pdf",
-    "png_light": "p4_m1_projection-light.png",
-    "png_dark": "p4_m1_projection-dark.png"
+    "pdf": "m1_projection.pdf",
+    "png_light": "m1_projection-light.png",
+    "png_dark": "m1_projection-dark.png"
   },
   "versions": {
     "R": "4.6.1",

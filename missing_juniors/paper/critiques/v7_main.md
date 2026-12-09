@@ -1,7 +1,7 @@
-# Critique of the academic paper — p4 v7
+# Critique of the academic paper — v7
 
 Reviewed: 12 November 2026  
-Source: `p4_missing_juniors_v7.pdf` (17 pages), read alongside its supplement and pop-sci companion. Page references below are PDF page numbers.
+Source: `missing_juniors_v7.pdf` (17 pages), read alongside its supplement and pop-sci companion. Page references below are PDF page numbers.
 
 ## Overall assessment
 

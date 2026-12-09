@@ -1,5 +1,5 @@
-"""Paper 4: the power report of rule 9 (docs/econometrics_standards.md; author decision
-2026-10-29) from the STORED replications of the full dry run (data/interim/p4/dryrun/mc_*.parquet),
+"""The power report of rule 9 (docs/econometrics_standards.md; author decision
+2026-10-29) from the STORED replications of the full dry run (data/interim/dryrun/mc_*.parquet),
 without new simulations. Reporting only: no scenario, seed, criterion or label rule changes.
 Writes power9.json beside summary.json.
 
@@ -9,7 +9,7 @@ bootstrap):
   the replications (cluster test of record; randomisation and wild tests beside it); at every grid
   point also by the shift method from the beta = 0 replications (estimate - truth + s, standard
   error held fixed, normal test), labelled an approximation.
-- 9.2 label probabilities (section 2, `p4_estimators.decide`), at Holm's best case (p) and worst
+- 9.2 label probabilities (section 2, `estimators.decide`), at Holm's best case (p) and worst
   case (2p) for H2/H3; equivalence power ('no difference of practical size') at 0.
 - 9.3 type S and type M at 1/2 Delta and Delta (shift method; planted Delta beside it).
 - 9.4 median 90% and 95% interval widths in units of Delta (stored intervals).
@@ -18,7 +18,7 @@ bootstrap):
   plus cells (independent simulations; labelled).
 - 9.7 does not apply.
 
-    python -m ailabor.analysis.p4_power9
+    python -m juniors.analysis.power9
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis.p4_dryrun import DELTA, OUT, REPORT
+from juniors.analysis import estimators as est
+from juniors.analysis.dryrun import DELTA, OUT, REPORT
 
 GRID = (0.0, 0.5, 1.0, 1.5, 2.0)
 Z90, Z95 = stats.norm.ppf(0.95), stats.norm.ppf(0.975)

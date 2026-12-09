@@ -1,13 +1,13 @@
-"""Paper 4 robustness 9, the rate-sensitivity control as a generated regressor
-(preregistration/p4_missing_juniors.md section 6.5, 13 check 4): step 1 recovers each industry's
+"""The paper robustness 9, the rate-sensitivity control as a generated regressor
+(preregistration/missing_juniors.md section 6.5, 13 check 4): step 1 recovers each industry's
 sensitivity of the junior-senior hires gap to the 2-year yield; step 2 removes the bias that the
 correlated rate exposure puts into beta_1; the two-step pairs bootstrap (industries resampled,
 both steps refitted) tracks the sampling spread of beta_1."""
 import numpy as np
 import pytest
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 EST_W = sim.QWI_PRE + sim.QWI_POST
 

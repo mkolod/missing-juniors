@@ -1,9 +1,9 @@
-"""Paper 4 v6 post-freeze exploratory analyses (E1-E3), specified in docs/decisions.md on
+"""v6 post-freeze exploratory analyses (E1-E3), specified in docs/decisions.md on
 2026-11-12 before this script was run. No label, no test of record; frozen code called unchanged.
 
 Run from this worktree, whose data/raw is the pinned view (cut-off = the frozen real run):
-  cd <worktree> && PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py STAGE
-STAGE in {e1, e2acs, e2qwi, e3acs, e3qwi}. Outputs in papers/p4_missing_juniors/analysis/exploratory_v6/.
+  cd <worktree> && PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py STAGE
+STAGE in {e1, e2acs, e2qwi, e3acs, e3qwi}. Outputs in missing_juniors/analysis/exploratory_v6/.
 """
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ import pandas as pd
 import pyarrow.parquet as pq
 import yaml
 
-from ailabor.analysis import p4_analysis as A
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_load as L
+from juniors.analysis import analysis as A
+from juniors.analysis import estimators as est
+from juniors.analysis import load as L
 
 OUT = Path(__file__).resolve().parent / "exploratory_v6"
 PRE, POST = [2015, 2016, 2017, 2018, 2019], [2023, 2024]
@@ -26,7 +26,7 @@ SEED, B = 20261112, 999
 
 
 def cfg() -> dict:
-    return yaml.safe_load(open(L.io.ROOT / "config" / "p4_prereg.yaml"))
+    return yaml.safe_load(open(L.io.ROOT / "config" / "prereg.yaml"))
 
 
 def save(name: str, obj) -> None:

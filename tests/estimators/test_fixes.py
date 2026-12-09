@@ -1,4 +1,4 @@
-"""Paper 4 estimators added for the author's decisions of 2026-11-01 on the dry run (PR #124),
+"""The paper estimators added for the author's decisions of 2026-11-01 on the dry run (PR #124),
 on simulated data with known parameters:
 
 - item 1: Rambachan-Roth with the excluded years as (a) inserted periods without variance
@@ -16,11 +16,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
-needs_r = pytest.mark.needs_r("arrow", "HonestDiD", "pracma")   # R/p4_honestdid.R
+needs_r = pytest.mark.needs_r("arrow", "HonestDiD", "pracma")   # R/honestdid.R
 # skipped, with the reason, without R or the renv library (tests/conftest.py)
 
 # ---------------------------------------------------------------------------- item 1

@@ -1,4 +1,4 @@
-"""Paper 4 ACS samples (preregistration sections 1.4, 3.2, 4): ESR employment, armed-forces
+"""The paper ACS samples (preregistration sections 1.4, 3.2, 4): ESR employment, armed-forces
 occupations, group quarters by vintage, WKW before 2019 against WKWN from 2019, full-time
 full-year wage and salary workers, enrolment, ADJINC and CPI, OCC2010 mapping with split shares,
 and cell counts. Synthetic frames with the PUMS column names."""
@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.build import p4_samples as ps
+from juniors.build import samples as ps
 
 
 def _people(year):

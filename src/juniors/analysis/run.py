@@ -1,21 +1,21 @@
-"""Paper 4: the pre-registered analysis on the REAL data (preregistration/p4_missing_juniors.md,
+"""The pre-registered analysis on the REAL data (preregistration/missing_juniors.md,
 section 0.1 steps 5-6, section 17).
 
 Refuses to run unless:
-  1. the tag prereg-p4-v1 exists (p4_load.TAG);
-  2. the frozen paths (every Paper 4 module, the loaders, build and ingest code, utils/io.py,
-     R/p4_honestdid.R, the config and the preregistration) have no diff against the tag;
-  3. the sha256 of config/p4_prereg.yaml equals that of the config blob at the tag, the sha256 of
+  1. the tag prereg-v1 exists (load.TAG);
+  2. the frozen paths (every module, the loaders, build and ingest code, utils/io.py,
+     R/honestdid.R, the config and the preregistration) have no diff against the tag;
+  3. the sha256 of config/prereg.yaml equals that of the config blob at the tag, the sha256 of
      the preregistration document is logged in docs/decisions.md (the freeze entry), and the
-     config has no open item (p4_analysis.config_complete: `pending` empty, derived inputs pinned);
+     config has no open item (analysis.config_complete: `pending` empty, derived inputs pinned);
   4. every raw file of the sources in the config's raw_sources matches the sha256 recorded for it
-     in data/provenance.jsonl, and Paper 3's derived files match the sha256 pinned in the config.
-Writes papers/p4_missing_juniors/analysis/findings.yaml (every pre-specified estimate, whatever
+     in data/provenance.jsonl, and the derived crosswalk and exposure files match the sha256 pinned in the config.
+Writes missing_juniors/analysis/findings.yaml (every pre-specified estimate, whatever
 its sign or label; section 17) and findings_meta.json (tag, commits, hashes, time).
 
-Run (in tmux, logs in logs/): python -m ailabor.analysis.p4_run. The process pins itself to the
+Run (in tmux, logs in logs/): python -m juniors.analysis.run. The process pins itself to the
 config's run.cpu_set with one BLAS thread and stops if MemAvailable falls below run.mem_min_gb.
-Logged deviations run on their own: python -m ailabor.analysis.p4_run --deviation 1
+Logged deviations run on their own: python -m juniors.analysis.run --deviation 1
 """
 from __future__ import annotations
 
@@ -28,20 +28,20 @@ import time
 
 import yaml
 
-from ailabor.analysis import p4_load as L
-from ailabor.utils import io
+from juniors.analysis import load as L
+from juniors.utils import io
 
-OUT = io.ROOT / "papers" / "p4_missing_juniors" / "analysis"
+OUT = io.ROOT / "missing_juniors" / "analysis"
 CONFIG = L.CONFIG
-PREREG = "preregistration/p4_missing_juniors.md"
-FROZEN_PATHS = ["src/ailabor/analysis/p4_analysis.py", "src/ailabor/analysis/p4_load.py",
-                "src/ailabor/analysis/p4_layout.py", "src/ailabor/analysis/p4_estimators.py",
-                "src/ailabor/analysis/p4_sim.py", "src/ailabor/analysis/p4_dryrun.py",
-                "src/ailabor/analysis/p4_fix.py", "src/ailabor/analysis/p4_power9.py",
-                "src/ailabor/analysis/p4_realdry.py", "src/ailabor/analysis/p4_run.py",
-                "src/ailabor/build/p4_samples.py", "src/ailabor/build/crosswalks.py",
-                "src/ailabor/build/exposure.py", "src/ailabor/ingest/p4.py",
-                "src/ailabor/utils/io.py", "R/p4_honestdid.R", CONFIG, PREREG]
+PREREG = "preregistration/missing_juniors.md"
+FROZEN_PATHS = ["src/juniors/analysis/analysis.py", "src/juniors/analysis/load.py",
+                "src/juniors/analysis/layout.py", "src/juniors/analysis/estimators.py",
+                "src/juniors/analysis/sim.py", "src/juniors/analysis/dryrun.py",
+                "src/juniors/analysis/fix.py", "src/juniors/analysis/power9.py",
+                "src/juniors/analysis/realdry.py", "src/juniors/analysis/run.py",
+                "src/juniors/build/samples.py", "src/juniors/build/crosswalks.py",
+                "src/juniors/build/exposure.py", "src/juniors/ingest/missing_juniors.py",
+                "src/juniors/utils/io.py", "R/honestdid.R", CONFIG, PREREG]
 DEVIATIONS: dict = {}   # k -> function(inputs, cfg) -> dict, added only with a logged deviation
 
 
@@ -98,7 +98,7 @@ def check_inputs(c: dict) -> None:
 
 def check_frozen(c: dict) -> None:
     """Section 0.1, step 6: tag, frozen paths, config hash, logged document hash, no open item."""
-    from ailabor.analysis.p4_analysis import config_complete
+    from juniors.analysis.analysis import config_complete
     if not L.frozen():
         raise SystemExit(f"not frozen: create the {L.TAG} tag first (preregistration section 0.1)")
     changed = git("diff", "--name-only", L.TAG, "--", *FROZEN_PATHS)
@@ -149,7 +149,7 @@ def pin(c: dict) -> None:
     for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
         os.environ[k] = "1"
     os.sched_setaffinity(0, set(c["run"]["cpu_set"]))
-    from ailabor.analysis import p4_dryrun as dr
+    from juniors.analysis import dryrun as dr
     dr.MIN_MEM_GB = float(c["run"]["mem_min_gb"])
     dr.start_mem_watchdog()
 
@@ -159,7 +159,7 @@ def main() -> None:
     ap.add_argument("--deviation", type=int)
     args = ap.parse_args()
     c = L.cfg()
-    from ailabor.analysis import p4_analysis as A
+    from juniors.analysis import analysis as A
     if args.deviation is not None:
         if not L.frozen():
             raise SystemExit(f"not frozen: create the {L.TAG} tag first")

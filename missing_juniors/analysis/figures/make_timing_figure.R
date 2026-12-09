@@ -1,12 +1,12 @@
-# Paper 4 v6: exploratory timing figure (docs/decisions.md 2026-11-12, specified before running).
+# v6 exploratory timing figure (docs/decisions.md 2026-11-12, specified before running).
 # Draws analysis/exploratory_v6/e3_timing.csv (yearly PPML coefficients, CR1, reference 2019,
 # including 2021-2022 for the ACS and 2020-2022 for the QWI). No estimation here.
-# Usage (repo root): Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R
-source("R/figures/theme_ailabor.R")
+# Usage (repo root): Rscript missing_juniors/analysis/figures/make_timing_figure.R
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages(library(patchwork))
-d <- utils::read.csv("papers/p4_missing_juniors/analysis/exploratory_v6/e3_timing.csv", check.names = FALSE)
+d <- utils::read.csv("missing_juniors/analysis/exploratory_v6/e3_timing.csv", check.names = FALSE)
 d$reference <- d$reference %in% c("True", "TRUE", TRUE)
-out <- "papers/p4_missing_juniors/figures"
+out <- "missing_juniors/figures"
 blue <- AIL_OKABE_ITO[["blue"]]
 num <- function(x) sub("^-", "−", formatC(x, format = "f", digits = 3))
 panel <- function(src, mode) {
@@ -24,7 +24,7 @@ panel <- function(src, mode) {
     scale_x_continuous(breaks = 2015:2025, labels = function(x) sprintf("’%02d", x %% 100)) +
     scale_y_continuous(labels = num) +
     labs(subtitle = src, x = NULL, y = "log points per sd of exposure") +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 fig <- function(mode) {
   (panel("Employment (ACS, juniors 22–25)", mode) | panel("Hiring (QWI, juniors 22–24)", mode)) +
@@ -34,6 +34,6 @@ fig <- function(mode) {
         "Post-freeze, exploratory (decisions 2026-11-12). Each panel: the main PPML equation with exposure × junior × year terms, CR1",
         "intervals (90% thick, 95% thin), not the tests of record. Shaded: 2020–22, outside the main windows (no standard 2020 ACS file).",
         "Dashed: ChatGPT (30 Nov 2022).", sep = "\n"),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig, "p4_timing", out, height = 3.8)
+ail_save(fig, "timing", out, height = 3.8)

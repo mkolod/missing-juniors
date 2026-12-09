@@ -1,4 +1,4 @@
-"""Paper 4 dry run on the REAL layout (preregistration section 0.1 step 3, section 12 precision;
+"""Dry run on the REAL layout (preregistration section 0.1 step 3, section 12 precision;
 section 13 checks 1, 2 and 5 re-run on the real cells). Simulated outcomes only.
 
 What is real: the QWI state x bridged NAICS unit x age x quarter grid of R2026Q3 and its pattern of
@@ -7,17 +7,17 @@ the 475 OCC2010 cells with their real exposure and major groups, the real indust
 exposure (OEWS May 2019 staffing), the software units (OCC2010 1010, 1020; NAICS 5415, 5132), and
 the ACS sample persons per occupation and band (persons with an occupation code; the mean over the
 12 years, so no change over time enters). What is simulated: every outcome and every cell size
-other than those counts (p4_sim's parameters, unchanged from the first dry run).
+other than those counts (sim's parameters, unchanged from the first dry run).
 
 Scenarios: beta in {0, +Delta} for H1 (phi 1 and 3), H2, H3 and S2; replications 200 (H1, S2) and
-500 (H2, H3), as section 13. Statistics and pass criteria: p4_dryrun.mc_summary / pass_checks
+500 (H2, H3), as section 13. Statistics and pass criteria: dryrun.mc_summary / pass_checks
 (bias, 95% coverage, RI size, MDE at 80% power from the mean SE at beta = 0, power at Delta), S1's
 matched test size and inverted-interval coverage at beta = 0. The event-study, Rambachan-Roth,
 pre-test and check-4 parts are not re-run here (see docs/decisions.md 2026-11-05).
 
-Commands: python -m ailabor.analysis.p4_realdry time | mc --part P --scenario S [--phi F]
+Commands: python -m juniors.analysis.realdry time | mc --part P --scenario S [--phi F]
           [--reps N] [--chunk i --of n] | summarize | wildci (same options, plus --grid-reps,
-          --grid-points; the P4-a coverage check, design.md section 10) | summarize_wildci
+          --grid-points; the D-A coverage check, design.md section 10) | summarize_wildci
 """
 from __future__ import annotations
 
@@ -34,13 +34,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_load as L
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import load as L
+from juniors.analysis import sim as sim
 
 OUT = L.INTERIM / "realdry"
-REPORT = L.io.ROOT / "papers" / "p4_missing_juniors" / "analysis" / "dryrun" / "real_layout"
+REPORT = L.io.ROOT / "missing_juniors" / "analysis" / "dryrun" / "real_layout"
 SEED = 4800
 REPS = {"h1": 200, "h2": 500, "h3": 500, "s2": 200}
 M_MATCH = 20
@@ -294,12 +294,12 @@ def wild(part: str, scenario: str, phi: float, reps: int, chunk: int = 0, of: in
     return path
 
 
-# ============================================================================ P4-a coverage check
+# ============================================================================ D-A coverage check
 
 
 def wild_ci_rep(S, part: str, beta: float, phi: float, i: int, scenario: str,
                 grid_points: int = 0) -> dict:
-    """Coverage check of the H1/H2 test of record (author decision P4-a, 2026-11-05; design.md
+    """Coverage check of the H1/H2 test of record (author decision D-A, 2026-11-05; design.md
     section 10, fixed before the run): on the SAME simulated outcome as the stored replication i
     (first draw of its stream, as `mc` and `wild_rep`), the PPML estimate and CR1 SE (scale of the
     search only), then `ppml_wild_record`: the restricted wild score bootstrap p of beta = 0 and
@@ -474,7 +474,7 @@ def summarize() -> dict:
     out: dict = {"layout": {}, "cells": {}, "checks": {}}
     frames: dict = {}
     for f in sorted(OUT.glob("*of*.parquet")):
-        if f.name.startswith("wild"):          # wild_ (diagnostic), wildci_ (P4-a check)
+        if f.name.startswith("wild"):          # wild_ (diagnostic), wildci_ (D-A check)
             continue
         part, scen, phi = f.stem.split("_")[:3]
         frames.setdefault((part, phi), {}).setdefault(scen, []).append(pd.read_parquet(f))

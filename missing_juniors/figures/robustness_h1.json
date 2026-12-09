@@ -1,5 +1,5 @@
 {
-  "figure": "p4_robustness_h1",
+  "figure": "robustness_h1",
   "path": "hybrid",
   "reasons": ["render 0.50 s > 0.50 s at 150 dpi"],
   "marks_per_layer": {
@@ -44,9 +44,9 @@
   "min_text_pt": 8,
   "font": "Source Sans 3",
   "files": {
-    "pdf": "p4_robustness_h1.pdf",
-    "png_light": "p4_robustness_h1-light.png",
-    "png_dark": "p4_robustness_h1-dark.png"
+    "pdf": "robustness_h1.pdf",
+    "png_light": "robustness_h1-light.png",
+    "png_dark": "robustness_h1-dark.png"
   },
   "versions": {
     "R": "4.6.1",

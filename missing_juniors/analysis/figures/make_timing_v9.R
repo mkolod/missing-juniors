@@ -1,12 +1,12 @@
-# Paper 4 v9: timing figures, the exploratory paths that include 2020-22 beside the frozen event
+# v9 timing figures, the exploratory paths that include 2020-22 beside the frozen event
 # studies (author's v9 brief, 2026-11-16). Presentation only; no estimation here.
 # Draws analysis/exploratory_v6/e3_timing.csv (ACS yearly, CR1, post-freeze), figures/data/es_acs.csv
 # (frozen H2 event study), analysis/exploratory_v9/c8_quarterly_es.csv (QWI quarterly incl. 2020-22,
 # CR1, post-freeze check V9-C8) and figures/data/es_h1.csv (frozen H1 event study).
-# Usage (repo root): Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R
-source("R/figures/theme_ailabor.R")
+# Usage (repo root): Rscript missing_juniors/analysis/figures/make_timing_v9.R
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages(library(patchwork))
-pp <- "papers/p4_missing_juniors"
+pp <- "missing_juniors"
 out <- file.path(pp, "figures")
 rd <- function(f) utils::read.csv(f, check.names = FALSE, encoding = "UTF-8")
 blue <- AIL_OKABE_ITO[["blue"]]
@@ -41,7 +41,7 @@ panel_y <- function(d, title, mode, shade_label) {
     scale_y_continuous(labels = num) +
     coord_cartesian(ylim = ylim_e) +
     labs(subtitle = title, x = NULL, y = "log points per sd of exposure") +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 fig_emp <- function(mode) {
   (panel_y(ex, "Exploratory: all available years\n(2021 and 2022 added; no standard 2020 file)", mode, "2021–22\nadded") |
@@ -52,11 +52,11 @@ fig_emp <- function(mode) {
         "ACS 1-year PUMS, 475 OCC2010 occupations, ages 22–25 vs 35–54, PPML on weighted counts with occupation × band, band × year",
         "and occupation × year effects. Intervals 90% (thick) and 95% (thin), CR1 by occupation, not the tests of record.",
         "Left: post-freeze, exploratory (decisions 2026-11-12). Right: frozen. Dashed: ChatGPT (30 Nov 2022).", sep = "\n"),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
 # v9.2: the employment timing figure is now drawn by make_v92_figures.R (all years, occupation and
-# major-group intervals); the frozen panel is in the supplement (p4_es_h2_h3). Kept for the record:
-# ail_save(fig_emp, "p4_timing_emp", out, height = 3.9)
+# major-group intervals); the frozen panel is in the supplement (es_h2_h3). Kept for the record:
+# ail_save(fig_emp, "timing_emp", out, height = 3.9)
 
 # ---- hiring: exploratory quarterly incl. 2020-22 (V9-C8) | frozen quarterly ---------------------------
 hq <- rd(file.path(pp, "analysis/exploratory_v9/c8_quarterly_es.csv"))
@@ -78,7 +78,7 @@ panel_q <- function(d, title, mode, shade_label) {
     scale_y_continuous(breaks = pc_breaks, labels = pc_lab) +
     coord_cartesian(ylim = ylim_h) +
     labs(subtitle = title, x = NULL, y = "percent per sd of exposure") +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 fig_hire <- function(mode) {
   (panel_q(hq, "Exploratory: every quarter, 2020–22 included\n(the planned quarterly display, computed after the freeze)", mode, "2020–22\nincluded") |
@@ -89,6 +89,6 @@ fig_hire <- function(mode) {
         "QWI R2026Q3, 51 states × 258 bridged NAICS 4-digit units, new hires of 22–24 vs 35–54, PPML with the frozen effects.",
         "Intervals 90% (thick) and 95% (thin), CR1 by industry, not the tests of record. Left: post-freeze (check of 16 November 2026). Right: frozen.",
         "Dashed: ChatGPT (30 Nov 2022).", sep = "\n"),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_hire, "p4_timing_hire", out, height = 3.9)
+ail_save(fig_hire, "timing_hire", out, height = 3.9)

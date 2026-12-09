@@ -1,16 +1,16 @@
-"""Paper 4 layout check (preregistration/p4_missing_juniors.md section 0.1 step 2).
+"""The paper layout check (preregistration/missing_juniors.md section 0.1 step 2).
 
 Reads and records ONLY what step 2 allows: file names, column names, codes and code vintages,
 row counts, date ranges, QWI and J2J status-flag counts (share of suppressed or unavailable cells
 by age band, window and exposure quintile), ACS sample persons aged 22-25 and 35-54 per occupation
-and year (summarised over occupation-years; the full table goes to data/interim/p4, gitignored,
+and year (summarised over occupation-years; the full table goes to data/interim, gitignored,
 for the dry run's cell sizes), and the OEWS May 2019 industry-occupation coverage. It never reads
 a QWI or J2J value column (pyarrow include_columns lists keys and flags only) and never reads the
-ACS employment status, earnings, hours or weeks (p4_load drops them before the tag): no hires,
+ACS employment status, earnings, hours or weeks (load drops them before the tag): no hires,
 employment, separations or earnings value, growth rate, junior-senior ratio or regression is
 computed. Exposure and staffing are treatment, not outcome.
 
-Run: python -m ailabor.analysis.p4_layout   (writes papers/p4_missing_juniors/analysis/layout/)
+Run: python -m juniors.analysis.layout   (writes missing_juniors/analysis/layout/)
 """
 from __future__ import annotations
 
@@ -22,10 +22,10 @@ import re
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p4_load as L
-from ailabor.utils import io
+from juniors.analysis import load as L
+from juniors.utils import io
 
-OUT = io.ROOT / "papers" / "p4_missing_juniors" / "analysis" / "layout"
+OUT = io.ROOT / "missing_juniors" / "analysis" / "layout"
 
 
 def _q(t: int) -> str:
@@ -53,7 +53,7 @@ def md5_gz(path) -> str:
 
 
 def qwi_section(c: dict, st: dict, ex: pd.DataFrame) -> dict:
-    src = L.raw("p4_qwi")
+    src = L.raw("qwi")
     rec: dict = {"release": c["pins"]["qwi_release"], "files": {}, "md5_ok": {}}
     vers = {}
     for s in c["states"] + ["us"]:
@@ -103,7 +103,7 @@ def qwi_section(c: dict, st: dict, ex: pd.DataFrame) -> dict:
     cells = L.panel_cells(c, d0, "HirN", lambda i: unit.get(i), E, c["bands"]["qwi"], "junior",
                           "senior", qs)
     w_u = pd.Series(st["emp"], index=st["units"]).reindex(cells.attrs["units"]).to_numpy()
-    from ailabor.analysis.p4_estimators import weighted_quantile_bins
+    from juniors.analysis.estimators import weighted_quantile_bins
     Eu = E.reindex(cells.attrs["units"]).to_numpy()
     qb = weighted_quantile_bins(Eu, w_u, c["exposure"]["quintiles"])
     cells["quintile"] = qb[cells.unit]
@@ -137,7 +137,7 @@ def firm_section(c: dict) -> dict:
 
 
 def j2j_section(c: dict, st: dict) -> dict:
-    src = L.raw("p4_j2j")
+    src = L.raw("j2j")
     rec = {"release": c["pins"]["j2j_release"]}
     rec["version_lines"] = {s: (src / f"version_j2j_{s}.txt").read_text().strip()
                             for s in c["states"]}
@@ -202,7 +202,7 @@ def acs_section(c: dict, ex: pd.DataFrame) -> dict:
 
 
 def oews_section(st: dict, ex: pd.DataFrame) -> dict:
-    from ailabor.analysis.p4_estimators import shock_effective_n
+    from juniors.analysis.estimators import shock_effective_n
     cv = st["coverage"]
     E = st["E"]
     return {"industries_4digit": int(len(cv)), "units_with_staffing": len(st["units"]),
@@ -236,7 +236,7 @@ def exposure_section(c: dict, ex: pd.DataFrame) -> dict:
 
 def other_section(c: dict) -> dict:
     dgs = pd.read_csv(L.raw("fred_dgs2") / "DGS2.csv")
-    ff = pd.read_csv(L.raw("p4_fred") / "FEDFUNDS.csv")
+    ff = pd.read_csv(L.raw("fred") / "FEDFUNDS.csv")
     import json as _j
     ext = _j.loads((L.raw("ipums_cps_monthly") / "extract.json").read_text())
     return {"DGS2_range": [str(dgs.iloc[0, 0]), str(dgs.iloc[-1, 0])],

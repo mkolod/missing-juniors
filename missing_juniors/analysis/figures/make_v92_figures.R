@@ -1,11 +1,11 @@
-# Paper 4 v9.2 figures (docs/decisions.md 2026-11-17): the headline under four uncertainty
+# v9.2 figures (docs/decisions.md 2026-11-17): the headline under four uncertainty
 # calculations, the all-years employment path with occupation and major-group CR1 intervals, the
 # accounting split under both bootstraps, and the joint bootstrap draws. Presentation only; reads the
 # tidy files that paper/make_tables.py writes to figures/data/ and the stored draws.
-# Usage (repo root): Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R
-source("R/figures/theme_ailabor.R")
+# Usage (repo root): Rscript missing_juniors/analysis/figures/make_v92_figures.R
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages(library(patchwork))
-pp <- "papers/p4_missing_juniors"
+pp <- "missing_juniors"
 out <- file.path(pp, "figures")
 rd <- function(f) utils::read.csv(f, check.names = FALSE, encoding = "UTF-8")
 blue <- AIL_OKABE_ITO[["blue"]]
@@ -21,7 +21,7 @@ isref <- function(x) x %in% c("True", "TRUE", TRUE)
 CHATGPT <- 2022 + 333 / 365
 
 # ---- headline under four uncertainty calculations ----------------------------------------------
-inf <- rd(file.path(out, "data/p4_inference.csv"))
+inf <- rd(file.path(out, "data/inference.csv"))
 inf$row <- rev(seq_len(nrow(inf)))
 inf$grp <- ifelse(grepl("^Occupations", inf$procedure), "occ", "mg")
 fig_inf <- function(mode) {
@@ -36,12 +36,12 @@ fig_inf <- function(mode) {
          x = "percent per sd", y = NULL,
          caption = paste("Intervals 90% (thick) and 95% (thin). Blue: clusters = 475 occupations; vermillion: clusters = 22 SOC major groups",
                          "(post-freeze). Test of record: restricted wild score bootstrap with inverted intervals.", sep = "\n")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
-ail_save(fig_inf, "p4_inference", out, height = 2.8)
+ail_save(fig_inf, "inference", out, height = 2.8)
 
 # ---- all-years employment path: occupation (thick) and major-group (thin) 95% CR1 ---------------
-tm <- rd(file.path(out, "data/p4_timing_v92.csv"))
+tm <- rd(file.path(out, "data/timing_v92.csv"))
 tm$reference <- isref(tm$reference)
 oc <- tm[tm$clusters == "occupations" & !tm$reference, ]
 mg <- tm[tm$clusters == "major groups" & !tm$reference, ]
@@ -74,20 +74,20 @@ fig_t <- function(mode) {
          x = NULL, y = "percent per sd of exposure",
          caption = paste("ACS 1-year PUMS, 475 occupations, ages 22–25 vs 35–54, PPML with occupation × band, band × year and occupation × year effects.",
                          "CR1 intervals, not validated for the event study and not the tests of record. Post-freeze, exploratory. Dashed: ChatGPT (30 Nov 2022).", sep = "\n")) +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
-ail_save(fig_t, "p4_timing_emp", out, height = 3.5)
+ail_save(fig_t, "timing_emp", out, height = 3.5)
 
 # ---- accounting split: levels (left) and components under both bootstraps (right) ---------------
 lv <- rd(file.path(pp, "analysis/decomposition_v5/decomposition_levels.csv"))
 post <- aggregate(index ~ band + quintile, data = lv[lv$year %in% c(2023, 2024), ], FUN = mean)
 post$x <- post$quintile + ifelse(grepl("^juniors", post$band), -0.12, 0.12)
-sdrf <- file.path(out, "data/p4_levels_sdr.csv")
+sdrf <- file.path(out, "data/levels_sdr.csv")
 if (file.exists(sdrf)) {
   sd_ <- rd(sdrf)
   post <- merge(post, sd_[, c("band", "quintile", "lower_0.95", "upper_0.95")], by = c("band", "quintile"), all.x = TRUE)
 } else { post$`lower_0.95` <- NA; post$`upper_0.95` <- NA }
-dc <- rd(file.path(out, "data/p4_decomp_v92.csv"))
+dc <- rd(file.path(out, "data/decomp_v92.csv"))
 dc <- dc[dc$weights == "common" & dc$component != "majority contrast", ]
 comps <- c("junior slope", "mid-career contribution", "relative slope")
 dc$row <- (length(comps) + 1 - match(dc$component, comps))
@@ -110,7 +110,7 @@ fig_d <- function(mode) {
     scale_x_continuous(breaks = 1:5, labels = c("Q1\n(least)", "Q2", "Q3", "Q4", "Q5\n(most)"), limits = c(0.7, 6.4)) +
     labs(subtitle = "Employment in 2023–24, index 2015–19 = 100 (absolute;\n475 occupations; bars: 95% survey-sampling ranges only)",
          x = "exposure quintile", y = "index") +
-    theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
+    theme_paper(mode) + theme(plot.margin = margin(6, 40, 6, 6))
   col <- ail_col(green, mode)
   b <- ggplot() +
     geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
@@ -123,7 +123,7 @@ fig_d <- function(mode) {
     scale_x_continuous(breaks = pc_breaks, labels = pc_lab) +
     labs(subtitle = "Accounting split (455 occupations); 95% intervals\nresampling occupations (thick) or major groups (thin)",
          x = "percent per sd", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
   (a | b) + plot_layout(widths = c(1.1, 1)) +
     plot_annotation(
       title = "Young employment grew in the four higher-exposure quintiles;\nmid-career employment grew faster in three of those four",
@@ -132,9 +132,9 @@ fig_d <- function(mode) {
         "both bands' base-period weights; the mid-career contribution is minus its slope. The parts add exactly in log units;",
         "on this percent axis they combine multiplicatively, (1 + junior)/(1 + mid-career) - 1. Pairs bootstraps, 999 draws each.",
         "Post-freeze, descriptive; not the frozen PPML estimate.", sep = "\n"),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_d, "p4_decomposition", out, height = 3.9)
+ail_save(fig_d, "decomposition", out, height = 3.9)
 
 # ---- joint draws of (b_J, b_S) ------------------------------------------------------------------
 dr <- rd(file.path(pp, "analysis/exploratory_v92/k4_draws.csv"))
@@ -155,13 +155,13 @@ fig_j <- function(mode) {
       coord_equal(xlim = c(-0.12, 0.2), ylim = c(-0.06, 0.26)) +
       scale_x_continuous(labels = function(x) num(x)) + scale_y_continuous(labels = function(x) num(x)) +
       labs(subtitle = sub, x = expression("junior slope " * b[J]), y = expression("mid-career slope " * b[S])) +
-      theme_ailabor(mode)
+      theme_paper(mode)
   }
   (panel(ocd, blue, "Resampling occupations") | panel(mgd, verm, "Resampling major groups")) +
     plot_annotation(
       title = "The relative slope is well determined; its split is not",
       caption = paste("999 bootstrap draws each, common weights. Solid line: b_J = b_S (relative slope zero; draws above it have b_J < b_S).",
                       "Dashed line: b_J = −b_S; above it the mid-career contribution is the larger part. Circle: point estimate.", sep = "\n"),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_j, "p4_decomp_joint", out, height = 3.6)
+ail_save(fig_j, "decomp_joint", out, height = 3.6)

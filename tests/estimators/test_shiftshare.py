@@ -1,11 +1,11 @@
-"""Paper 4 shift-share diagnostics (preregistration/p4_missing_juniors.md section 6.1): the AKM
+"""The paper shift-share diagnostics (preregistration/missing_juniors.md section 6.1): the AKM
 standard error on simulated shift-share data with exogenous shocks covers near nominal where the
 heteroskedasticity-robust one does not; the AKM formula refuses share matrices with more shocks
 than units (the H1 industry x occupation case, a question for the author)."""
 import numpy as np
 import pytest
 
-from ailabor.analysis import p4_estimators as est
+from juniors.analysis import estimators as est
 
 
 def _draw(rng, S, beta):
@@ -73,7 +73,7 @@ def test_akm_major_groups_coverage():
 def test_h1_industry_change_by_hand():
     import pandas as pd
 
-    from ailabor.analysis import p4_sim as sim
+    from juniors.analysis import sim as sim
     pre, post = [sim.qtr(2019, 1)], [sim.qtr(2023, 1)]
     cells = pd.DataFrame({"unit": [0, 0, 0, 0], "age": [1, 0, 1, 0],
                           "t": [pre[0], pre[0], post[0], post[0]], "E": 0.7})

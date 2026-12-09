@@ -1,8 +1,8 @@
-"""Paper 4 v9.4 post-result checks V94-1 to V94-6 (docs/decisions.md 2026-11-18, logged before
+"""v9.4 post-result checks V94-1 to V94-6 (docs/decisions.md 2026-11-18, logged before
 computing). Exploratory: no label, no test of record changes; frozen code is called unchanged.
 
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src nice -n 10 taskset -c <free core in 15-19> \
-      python ~/ai-labor-wt-p4v8/papers/p4_missing_juniors/analysis/exploratory_v94.py STAGE
+  cd <worktree> && PYTHONPATH=src nice -n 10 taskset -c <free core in 15-19> \
+      python <worktree>/missing_juniors/analysis/exploratory_v94.py STAGE
 STAGE in {m1, m2, m3, m4, m5, m6}. Outputs in exploratory_v94/ next to this file.
 """
 from __future__ import annotations
@@ -23,9 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exploratory_v6 as X6  # noqa: E402
 import exploratory_v9 as X9  # noqa: E402
 
-from ailabor.analysis import p4_analysis as A  # noqa: E402
-from ailabor.analysis import p4_estimators as est  # noqa: E402
-from ailabor.analysis import p4_load as L  # noqa: E402
+from juniors.analysis import analysis as A  # noqa: E402
+from juniors.analysis import estimators as est  # noqa: E402
+from juniors.analysis import load as L  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exploratory_v94"
@@ -165,7 +165,7 @@ def m3() -> None:
     vs, ws = v / v.sum(), w / w.sum()
     with np.errstate(divide="ignore", invalid="ignore"):
         d1718 = np.log(tot[2018].to_numpy()) - np.log(tot[2017].to_numpy())
-    I = L.io.paths()["interim"] / "p3"
+    I = L.io.paths()["interim"] / "derived"
     x10 = pd.read_parquet(I / "census2010_to_occ2010.parquet")
     x18 = pd.read_parquet(I / "census2018_to_occ2010.parquet")
     t10 = _titles(pd.read_parquet(I / "census2010_soc_patterns.parquet"))
@@ -208,7 +208,7 @@ def m3() -> None:
 
 # ---------------------------------------------------------------- V94-4
 def _w2019() -> pd.Series:
-    z = L.io.latest_pull("p4_oews_2019_ind") / "oesm19in4.zip"
+    z = L.io.latest_pull("oews_2019_ind") / "oesm19in4.zip"
     with zipfile.ZipFile(z) as f:
         d = pd.read_excel(f.open("oesm19in4/national_owner_M2019_dl.xlsx"), dtype=str)
     d = d[(d.o_group == "detailed") & d.own_code.isin(["5", "123"])]
@@ -221,10 +221,10 @@ def _w2019() -> pd.Series:
 
 def m4() -> None:
     X9.guard()
-    from ailabor.build import exposure as BX
+    from juniors.build import exposure as BX
     c = X6.cfg()
     ex = L.exposure_occ(c)
-    I = L.io.paths()["interim"] / "p3"
+    I = L.io.paths()["interim"] / "derived"
     p18 = pd.read_parquet(I / "census2018_soc_patterns.parquet")
     p10 = pd.read_parquet(I / "census2010_soc_patterns.parquet")
     c18 = pd.read_parquet(I / "census2018_to_occ2010.parquet").rename(columns={"census2018": "census"})

@@ -1,10 +1,10 @@
-"""Paper 4 industry exposure E_i = sum_o s_io e_o (preregistration section 3.2, Q6) and the
+"""The paper industry exposure E_i = sum_o s_io e_o (preregistration section 3.2, Q6) and the
 shock-level effective sample size (section 6.1)."""
 import numpy as np
 import pytest
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 
 def test_staffing_share_aggregation():

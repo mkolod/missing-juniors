@@ -1,5 +1,5 @@
 {
-  "figure": "p4_timing_hire",
+  "figure": "timing_hire",
   "path": "vector",
   "reasons": [],
   "marks_per_layer": {
@@ -37,9 +37,9 @@
   "min_text_pt": 8,
   "font": "Source Sans 3",
   "files": {
-    "pdf": "p4_timing_hire.pdf",
-    "png_light": "p4_timing_hire-light.png",
-    "png_dark": "p4_timing_hire-dark.png"
+    "pdf": "timing_hire.pdf",
+    "png_light": "timing_hire-light.png",
+    "png_dark": "timing_hire-dark.png"
   },
   "versions": {
     "R": "4.6.2",

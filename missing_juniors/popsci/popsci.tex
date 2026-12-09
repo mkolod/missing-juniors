@@ -1,4 +1,4 @@
-% Paper 4, plain-language version, v9.7 (2 December 2026; v9.7 adds the page "Doing versus deciding",
+% Plain-language version, v9.7 (2 December 2026; v9.7 adds the page "Doing versus deciding",
 % a plain-language version of the paper's post-results execution-vs-judgment hypothesis; v9.6.1 26 November 2026; v9.6.1 is the author's rewrite,
 % "Where are the missing juniors?", with the paper's Figures 3, 2 and 1, ported with no new numbers; v9.6 after the v9.5 critique: the observed lead,
 % the second-fifth exception in place of the invented box, a precise deck naming the ACS, one practical uncertainty
@@ -10,14 +10,14 @@
 % hiring comparator restored, 95% ranges throughout, contributions hedged, young workers kept apart from
 % newcomers, one closing paragraph on the pipeline; v8 framed the pipeline question; v7 opening matched to
 % the v7 abstract and timing; five-part structure from the v5 critique; title, subtitle and opening from the v3 review;
-% the 2032 scenario dropped by author decision), in the format of the Paper 1 and
-% Paper 3b plain-language versions. Every number comes from the manuscript (../paper/paper.tex),
+% the 2032 scenario dropped by author decision), in the format of the author's
+% plain-language versions. Every number comes from the manuscript (../paper/paper.tex),
 % whose numbers come from ../analysis/findings.yaml; nothing here is a new analysis. Percent is
 % 100(e^b - 1) of the stored log-scale estimates and interval ends, rounded.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p4_missing_juniors_v9.7_popsci.pdf. PDFs are never committed.
-% Figures: the paper's own figures (../figures/p4_decomposition.pdf, p4_timing_emp.pdf, p4_inference.pdf).
+% then copy $B/popsci.pdf out of the repository. PDFs are never committed.
+% Figures: the paper's own figures (../figures/decomposition.pdf, timing_emp.pdf, inference.pdf).
 % The earlier popsci figures (../analysis/figures/make_popsci_figures.R) are no longer used.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in,top=0.9in,bottom=0.9in]{geometry}
@@ -101,7 +101,7 @@ overall and allows employment at a given age to change nationwide.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../figures/p4_decomposition.pdf}
+\includegraphics[width=\textwidth]{../figures/decomposition.pdf}
 \figcap{Employment by exposure.}{The left panel shows headcounts indexed to their own baseline. In the right panel,
 the estimate for young workers spans both slower and faster growth as exposure rises. Source: paper, Figure~3.}
 \end{figure}
@@ -127,7 +127,7 @@ employer started using an AI tool.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../figures/p4_timing_emp.pdf}
+\includegraphics[width=\textwidth]{../figures/timing_emp.pdf}
 \figcap{Each year relative to 2019.}{The annual bars give approximate pointwise ranges. The separate 2022--24
 comparison uses the paper's bootstrap test. Source: paper, Figure~2.}
 \end{figure}
@@ -152,7 +152,7 @@ the 22 groups as independent of one another.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{../figures/p4_inference.pdf}
+\includegraphics[width=\textwidth]{../figures/inference.pdf}
 \figcap{One estimate, four uncertainty calculations.}{Every dot marks the same 3.7\% decline. Longer lines
 show a wider range. Compare the second and fourth rows for the two bootstrap results discussed above. Source:
 paper, Figure~1.}
@@ -211,7 +211,7 @@ from payrolls or job postings.
 \vfill
 {\labelfont\footnotesize\color{muted}\textbf{Source} Marek Kolodziej, \emph{Young workers lost relative ground in
 AI-exposed occupations}, v9.7, 2 December 2026, and its supplement
-(\href{https://github.com/mkolod/ai-labor-program/tree/main/papers/p4_missing_juniors}{github.com/mkolod/ai-labor-program}).
+(\href{https://github.com/mkolod/missing-juniors}{github.com/mkolod/missing-juniors}).
 Employment and pay come from the ACS, hiring from the Quarterly Workforce Indicators, and the independent household
 comparison from the CPS. The main analyses follow a plan internally frozen in the project's code repository before
 the outcome run; the exceptions are one loader fix and one corrected employment rate. The freeze is not an

@@ -1,5 +1,5 @@
-"""Paper 4 PPML triple differences on simulated data with known parameters
-(preregistration/p4_missing_juniors.md sections 6.1, 6.2, 13 checks 1-2): beta_1 with
+"""The paper PPML triple differences on simulated data with known parameters
+(preregistration/missing_juniors.md sections 6.1, 6.2, 13 checks 1-2): beta_1 with
 cell x age x calendar-quarter, state x age x quarter and state x industry x quarter effects (H1),
 beta_2 with occupation x age, age x year and occupation x year effects (H2), the restricted fit and
 one-step score used by the randomisation tests, the event-study reference set, binned level
@@ -8,9 +8,9 @@ import numpy as np
 import pyfixest as pf
 import pytest
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 
 @pytest.fixture(scope="module")

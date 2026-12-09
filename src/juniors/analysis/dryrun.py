@@ -1,11 +1,11 @@
-"""Paper 4 dry run on simulated outcomes (preregistration/p4_missing_juniors.md, section 13).
+"""Dry run on simulated outcomes (preregistration/missing_juniors.md, section 13).
 
-BUILD AND TIME ONLY in this PR: the full Monte Carlo is scheduled by the author. No Paper 4 data
-file is opened; every layout is simulated (p4_sim) because the layout check has not been done.
-Design, scenarios, replications, seeds and pass criteria: papers/p4_missing_juniors/analysis/
+BUILD AND TIME ONLY in this PR: the full Monte Carlo is scheduled by the author. No data
+file is opened; every layout is simulated (sim) because the layout check has not been done.
+Design, scenarios, replications, seeds and pass criteria: missing_juniors/analysis/
 dryrun/design.md.
 
-Commands (python -m ailabor.analysis.p4_dryrun ...):
+Commands (python -m juniors.analysis.dryrun ...):
   time [--reps R]              time R replications of every part on this core; project the run
   prepare                      build and cache the H3 SDR replicate operators (once, before any
                                h3 job; about 40 min on one fast core)
@@ -40,15 +40,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 warnings.filterwarnings("ignore", category=UserWarning)
 ROOT = Path(__file__).resolve().parents[3]
-OUT = Path(os.environ.get("P4_DRYRUN_OUT", ROOT / "data" / "interim" / "p4" / "dryrun"))
-REPORT = Path(os.environ.get("P4_DRYRUN_REPORT",
-                           ROOT / "papers" / "p4_missing_juniors" / "analysis" / "dryrun"))
-LOGS = Path(os.environ.get("P4_LOGS", Path.home() / "ai-labor-program" / "logs"))
+OUT = Path(os.environ.get("JUNIORS_DRYRUN_OUT", ROOT / "data" / "interim" / "dryrun"))
+REPORT = Path(os.environ.get("JUNIORS_DRYRUN_REPORT",
+                           ROOT / "missing_juniors" / "analysis" / "dryrun"))
+LOGS = Path(os.environ.get("JUNIORS_LOGS", ROOT / "logs"))
 
 DELTA = {"h1": 0.045, "h2": 0.045, "h3": 0.03, "s1": 0.10, "s2": 0.045}   # section 2
 SCENARIOS = {"null": 0.0, "plus": 1.0, "minus": -1.0, "plus2": 2.0, "minus2": -2.0}
@@ -575,7 +575,7 @@ def mc_summary(d: pd.DataFrame, delta: float, p_col: str = "p", ri_col: str | No
 
 
 def in_band(rate: float, lo: float, hi: float, nominal: float, R: int, k: float = 2.0) -> bool:
-    """Author decision 2026-10-29 (before the run, as Paper 6): a band counts as missed only if
+    """Author decision 2026-10-29 (before the run): a band counts as missed only if
     the estimated rate lies more than k = 2 Monte Carlo SE outside it, the MCSE taken at the
     nominal rate, sqrt(nominal (1 - nominal) / R) (so a rate of 0 or 1 still has a margin)."""
     m = k * np.sqrt(nominal * (1 - nominal) / R)

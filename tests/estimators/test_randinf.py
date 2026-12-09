@@ -1,13 +1,13 @@
-"""Paper 4 randomisation inference (preregistration/p4_missing_juniors.md sections 6.4, 7, 13
+"""The paper randomisation inference (preregistration/missing_juniors.md sections 6.4, 7, 13
 checks 1, 2 and 5): permutation of exposure across units with the one-step statistic (size,
 inversion), the S1 placebo-group test, and the S2 restricted wild score bootstrap with Webb
 weights (size)."""
 import numpy as np
 import pytest
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 
 def test_ri_pvalue_bounds_and_identity():

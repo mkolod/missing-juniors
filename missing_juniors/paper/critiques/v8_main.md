@@ -1,6 +1,6 @@
-# Critique of the academic paper — p4 v8
+# Critique of the academic paper — v8
 
-Reviewed: `p4_missing_juniors_v8.pdf`, version 8, 16 November 2026, with its supplement and popular-science companion.
+Reviewed: `missing_juniors_v8.pdf`, version 8, 16 November 2026, with its supplement and popular-science companion.
 
 ## Overall assessment
 

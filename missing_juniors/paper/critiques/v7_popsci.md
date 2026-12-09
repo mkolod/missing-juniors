@@ -1,7 +1,7 @@
-# Critique of the pop-sci version — p4 v7
+# Critique of the pop-sci version — v7
 
 Reviewed: 12 November 2026  
-Source: `p4_missing_juniors_v7_popsci.pdf` (4 pages), checked against the academic paper and supplement. Page references are PDF pages.
+Source: `missing_juniors_v7_popsci.pdf` (4 pages), checked against the academic paper and supplement. Page references are PDF pages.
 
 ## Overall assessment
 

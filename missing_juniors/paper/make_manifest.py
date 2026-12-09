@@ -1,4 +1,4 @@
-"""Paper 4 reproducibility manifest (v6): every main and supplement table and figure, its script,
+"""The paper reproducibility manifest (v6): every main and supplement table and figure, its script,
 its input records with full sha256, its status (frozen / corrected / post-freeze) and the command
 that regenerates it. Writes manifest_v6.json beside this file and tables/supp_manifest.tex.
 
@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-P4 = HERE.parent
+PAPER = HERE.parent
 
 REC = {
     "findings": "analysis/findings.yaml",
@@ -66,38 +66,38 @@ REC = {
     "v97abs": "analysis/exploratory_v97/absorption.json",
 }
 # raw inputs of post-freeze reruns that read sources the frozen run did not (hash from data/provenance.jsonl)
-RAW = {"v94m4": ["p4_oews_2019_ind", "oews_2021_national", "eloundou_gpts"]}
+RAW = {"v94m4": ["oews_2019_ind", "oews_2021_national", "eloundou_gpts"]}
 CMD = {
-    "frozen": "python -m ailabor.analysis.p4_run (tag prereg-p4-v1 + deviation 1; pinned raw view)",
-    "tables": "cd papers/p4_missing_juniors/paper && python make_tables.py",
-    "figs": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)",
-    "audit": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json",
-    "decomp": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/decomposition_v5.py OUTDIR",
-    "decompfig": "Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R",
-    "expl": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}",
-    "timing": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_figure.R",
-    "popsci": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R",
-    "v8checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {c1,c2,c3,c4}",
-    "v9checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}",
-    "v9sims": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v9.py run CELL; ... summarize",
-    "v9timing": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R",
-    "v92checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)",
-    "v92sims": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize",
-    "v94checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
-    "v95checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}",
-    "v96checks": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v96.py",
-    "v97arith": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v97.py",
-    "v92figs": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)",
+    "frozen": "python -m juniors.analysis.run (tag prereg-v1 + deviation 1; pinned raw view)",
+    "tables": "cd missing_juniors/paper && python make_tables.py",
+    "figs": "Rscript missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)",
+    "audit": "PYTHONPATH=src python missing_juniors/analysis/audit_employment_rate.py OUT.json",
+    "decomp": "PYTHONPATH=src python missing_juniors/analysis/decomposition_v5.py OUTDIR",
+    "decompfig": "Rscript missing_juniors/analysis/figures/make_decomposition_figure.R",
+    "expl": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}",
+    "timing": "Rscript missing_juniors/analysis/figures/make_timing_figure.R",
+    "popsci": "python make_tables.py; Rscript missing_juniors/analysis/figures/make_popsci_figures.R",
+    "v8checks": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {c1,c2,c3,c4}",
+    "v9checks": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}",
+    "v9sims": "PYTHONPATH=src python missing_juniors/analysis/sims_v9.py run CELL; ... summarize",
+    "v9timing": "Rscript missing_juniors/analysis/figures/make_timing_v9.R",
+    "v92checks": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)",
+    "v92sims": "PYTHONPATH=src python missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize",
+    "v94checks": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
+    "v95checks": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}",
+    "v96checks": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v96.py",
+    "v97arith": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v97.py",
+    "v92figs": "Rscript missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)",
 }
 ITEMS = [
     ("Main table: analysis status", "paper.tex", "hand-written", ["findings"], "documentation", "tables"),
     ("Main table: estimands", "paper.tex", "hand-written", ["findings"], "documentation", "tables"),
     ("Main table: frozen estimates (compact; full in the supplement)", "tables/hypotheses.tex; tables/supp_hypotheses_full.tex", "make_tables.py", ["findings", "v9c9", "v92k1"], "frozen + post-freeze row", "tables"),
-    ("Main figure: headline under four uncertainty calculations", "../figures/p4_inference.pdf", "make_v92_figures.R", ["findings", "v9c9", "v92k1"], "frozen + post-freeze", "v92figs"),
+    ("Main figure: headline under four uncertainty calculations", "../figures/inference.pdf", "make_v92_figures.R", ["findings", "v9c9", "v92k1"], "frozen + post-freeze", "v92figs"),
     ("Main text and supp.: major-group check with 99,999 draws; leave one group out", "tables/macros.tex", "exploratory_v92.py k1", ["v92k1"], "post-freeze, exploratory", "v92checks"),
     ("Main text and supp.: composition of the 2024 widening; crosswalk completeness", "tables/supp_v92_comp.tex; tables/macros.tex", "exploratory_v92.py k3", ["v92k3", "v92k3x"], "post-freeze, exploratory", "v92checks"),
     ("Main table and supp.: split under junior weights and the major-group bootstrap", "tables/supp_v92_decomp.tex; tables/macros.tex", "exploratory_v92.py k4", ["v92k4", "v92k4d"], "post-freeze, exploratory", "v92checks"),
-    ("Supp. figure: joint bootstrap draws of the split", "../figures/p4_decomp_joint.pdf", "make_v92_figures.R", ["v92k4d", "draws"], "post-freeze", "v92figs"),
+    ("Supp. figure: joint bootstrap draws of the split", "../figures/decomp_joint.pdf", "make_v92_figures.R", ["v92k4d", "draws"], "post-freeze", "v92figs"),
     ("Supp. validation of the major-group procedures; occupation test at -Delta", "tables/supp_v92_sims.tex; tables/supp_v92_occminus.tex", "sims_v92.py", ["v92sims"], "post-freeze, exploratory", "v92sims"),
     ("Main text: quintile separation of exposure", "tables/macros.tex", "inline (decisions log V92 text items)", ["v92k5"], "arithmetic on exposure", "v92checks"),
     ("Main table: decomposition across weights", "tables/macros.tex", "decomposition_v5.py, exploratory_v6.py e1", ["decomp", "e1"], "post-freeze, exploratory", "expl"),
@@ -106,10 +106,10 @@ ITEMS = [
     ("Main table: hiring baseline panel", "tables/macros.tex", "make_tables.py; exploratory_v6.py e3qwi, e4inc, e4bal", ["findings", "e3qwi", "e4inc", "e4bal"], "frozen + post-freeze", "expl"),
     ("Supp. table: hiring vs published", "supplement.tex", "hand-written from macros", ["findings"], "frozen", "tables"),
     ("Main table: prior work", "paper.tex", "hand-written from macros", ["findings", "decomp"], "frozen + post-freeze", "tables"),
-    ("Main figure: growth by quintile", "../figures/p4_levels_quintiles.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
-    ("Main figure: employment timing, all years, occupation and major-group CR1", "../figures/p4_timing_emp.pdf", "make_v92_figures.R", ["v92k3"], "post-freeze", "v92figs"),
-    ("Main figure: hiring by quarter, inclusive beside frozen", "../figures/p4_timing_hire.pdf", "make_timing_v9.R", ["v9c8", "findings"], "post-freeze + frozen", "v9timing"),
-    ("Main figure: decomposition (occupation and major-group bootstraps)", "../figures/p4_decomposition.pdf", "make_v92_figures.R", ["decomp", "v92k4"], "post-freeze", "v92figs"),
+    ("Main figure: growth by quintile", "../figures/levels_quintiles.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Main figure: employment timing, all years, occupation and major-group CR1", "../figures/timing_emp.pdf", "make_v92_figures.R", ["v92k3"], "post-freeze", "v92figs"),
+    ("Main figure: hiring by quarter, inclusive beside frozen", "../figures/timing_hire.pdf", "make_timing_v9.R", ["v9c8", "findings"], "post-freeze + frozen", "v9timing"),
+    ("Main figure: decomposition (occupation and major-group bootstraps)", "../figures/decomposition.pdf", "make_v92_figures.R", ["decomp", "v92k4"], "post-freeze", "v92figs"),
     ("Post-2022 increments (text, hiring panel)", "tables/macros.tex", "exploratory_v6.py e4inc", ["e4inc"], "post-freeze, exploratory", "expl"),
     ("Employment rate 22-25 (text, deviation 2)", "tables/macros.tex", "audit_employment_rate.py", ["audit", "findings"], "corrected", "audit"),
     ("Supp. sample flow, QWI drop reasons, ACS coverage", "tables/supp_qwi_flow.tex; tables/supp_acs_cov.tex", "exploratory_v6.py e2qwi, e4acscov", ["findings", "e2qwi", "e2acs"], "frozen counts + post-freeze classification", "expl"),
@@ -117,11 +117,11 @@ ITEMS = [
     ("Supp. decomposition and reconciliation", "tables/supp_decomp_levels*.tex", "decomposition_v5.py, exploratory_v6.py e1", ["decomp", "e1"], "post-freeze", "expl"),
     ("Supp. exposure measures", "tables/measures.tex", "make_tables.py", ["findings"], "frozen", "tables"),
     ("Supp. hiring robustness and event study", "tables/supp_h1_*.tex", "make_tables.py", ["findings"], "frozen", "tables"),
-    ("Supp. software group", "tables/supp_s1.tex; ../figures/p4_s1_placebo.pdf", "make_tables.py; make_figures.R", ["findings"], "frozen", "tables"),
+    ("Supp. software group", "tables/supp_s1.tex; ../figures/s1_placebo.pdf", "make_tables.py; make_figures.R", ["findings"], "frozen", "tables"),
     ("Supp. groups, sexes, regions, firms", "tables/supp_s5.tex; tables/supp_s4.tex", "make_tables.py", ["findings"], "frozen", "tables"),
     ("Supp. benchmark-equivalent quantities (archival)", "tables/macros.tex", "make_tables.py", ["findings"], "frozen", "tables"),
     ("Supp. next-stage calculation (archival)", "tables/supp_m1.tex", "make_tables.py", ["findings"], "frozen", "tables"),
-    ("Supp. robustness figures", "../figures/p4_estimates.pdf; ../figures/p4_robustness_h2.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Supp. robustness figures", "../figures/estimates.pdf; ../figures/robustness_h2.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
     ("Supp. employment-rate audit table", "supplement.tex", "audit_employment_rate.py", ["audit"], "corrected", "audit"),
     ("Majority contrast and timing contrasts of record (v8 checks)", "tables/macros.tex", "exploratory_v6.py c1, c3", ["c1v8", "draws", "c3v8"], "post-freeze, exploratory", "v8checks"),
     ("Supp. CPS table (incomplete quarter, link weights)", "tables/supp_cps.tex", "exploratory_v6.py c2; exploratory_v9.py c3", ["findings", "c2v8", "v9c3"], "frozen + post-freeze", "v9checks"),
@@ -131,12 +131,12 @@ ITEMS = [
     ("Supp. joint age-band contrasts", "tables/supp_v9_bands.tex", "exploratory_v9.py c6", ["v9c6"], "post-freeze, exploratory", "v9checks"),
     ("Supp. CPS link rates", "tables/supp_v9_link.tex", "exploratory_v9.py c3", ["v9c3"], "post-freeze, exploratory", "v9checks"),
     ("Supp. crosswalk and industry coverage", "tables/supp_v9_xwalk.tex; tables/macros.tex", "exploratory_v9.py c4a, c4c", ["v9c4a", "v9c4c"], "post-freeze, exploratory", "v9checks"),
-    ("Supp. frozen event studies, employment and pay", "../figures/p4_es_h2_h3.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
+    ("Supp. frozen event studies, employment and pay", "../figures/es_h2_h3.pdf", "make_figures.R", ["findings"], "frozen", "figs"),
     ("Main text and supp.: influence of major groups", "tables/supp_v94_infl.tex; tables/macros.tex", "exploratory_v94.py m1", ["v94m1", "v92k1"], "post-result, exploratory", "v94checks"),
     ("Main text and supp.: timing contrasts under the major-group test of record; sup-t bands", "tables/supp_v94_timing.tex; tables/macros.tex", "exploratory_v94.py m2; exploratory_v6.py c3", ["v94m2", "c3v8"], "post-result, exploratory", "v94checks"),
     ("Supp. concordance audit of the 20 most influential cells", "tables/supp_v94_concord.tex", "exploratory_v94.py m3; reading accepted by the author 2026-11-22", ["v94m3", "v94m3t", "v94m3r", "v92k3x"], "post-result, exploratory", "v94checks"),
     ("Main text and supp.: exposure score with May 2019 OEWS weights", "tables/macros.tex", "exploratory_v94.py m4 (rerun 2026-11-20)", ["v94m4"], "post-result, exploratory", "v94checks"),
-    ("Main figure and supp.: survey-sampling intervals of the level indices", "tables/supp_v94_sdr.tex; ../figures/p4_decomposition.pdf", "exploratory_v94.py m5", ["v94m5"], "post-result, exploratory", "v94checks"),
+    ("Main figure and supp.: survey-sampling intervals of the level indices", "tables/supp_v94_sdr.tex; ../figures/decomposition.pdf", "exploratory_v94.py m5", ["v94m5"], "post-result, exploratory", "v94checks"),
     ("Main text and supp.: ACS and CPS over a common window", "tables/supp_v94_cps.tex; tables/macros.tex", "exploratory_v94.py m6", ["v94m6"], "post-result, exploratory", "v94checks"),
     ("Main text and supp.: wide-grid check of the inverted 22-group interval", "tables/macros.tex", "exploratory_v95.py v1", ["v95v1", "v92k1"], "post-result, exploratory", "v95checks"),
     ("Main text and supp.: observed score concentration in the simulated designs", "tables/supp_v95_infl.tex; tables/macros.tex", "exploratory_v95.py v2", ["v95v2", "v95v2r", "v94m1", "v9c2", "v92sims"], "post-result, exploratory", "v95checks"),
@@ -156,7 +156,7 @@ def sha(p: Path) -> str:
 def raw_hashes() -> dict:
     """sha256 of each raw source named in RAW, from data/provenance.jsonl (the latest pull of each)."""
     prov = {}
-    for line in (P4.parent.parent / "data" / "provenance.jsonl").read_text().splitlines():
+    for line in (PAPER.parent / "data" / "provenance.jsonl").read_text().splitlines():
         if line.strip():
             r = json.loads(line)
             prov[r["source"]] = {"file": r["file"], "sha256": r["sha256"]}
@@ -168,9 +168,9 @@ def build_info(manifest: Path) -> None:
     any tracked file of the paper differs from it, the build date and the manifest digest (v9.4 critique)."""
     import datetime
     import subprocess
-    root = P4.parent.parent
+    root = PAPER.parent
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", str(P4)], cwd=root,
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", str(PAPER)], cwd=root,
                            capture_output=True, text=True).stdout.strip()
     (HERE / "tables" / "build_info.tex").write_text(
         "% Written by make_manifest.py at build time; not tracked.\n"
@@ -182,7 +182,7 @@ def build_info(manifest: Path) -> None:
 
 
 def main() -> None:
-    hashes = {k: sha(P4 / v) for k, v in REC.items()}
+    hashes = {k: sha(PAPER / v) for k, v in REC.items()}
     rawh = raw_hashes()
     items = [{"item": i, "output": o, "script": s, "inputs": {k: {"file": REC[k], "sha256": hashes[k]} for k in ins},
               "status": st, "command": CMD[c],

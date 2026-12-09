@@ -1,5 +1,5 @@
 {
-  "figure": "p4_es_h1",
+  "figure": "es_h1",
   "path": "hybrid",
   "reasons": ["render 0.52 s > 0.50 s at 150 dpi"],
   "marks_per_layer": {
@@ -34,9 +34,9 @@
   "min_text_pt": 8,
   "font": "Source Sans 3",
   "files": {
-    "pdf": "p4_es_h1.pdf",
-    "png_light": "p4_es_h1-light.png",
-    "png_dark": "p4_es_h1-dark.png"
+    "pdf": "es_h1.pdf",
+    "png_light": "es_h1-light.png",
+    "png_dark": "es_h1-dark.png"
   },
   "versions": {
     "R": "4.6.1",

@@ -2,17 +2,17 @@
 magnitudes.employment_rate_22_25 in findings.yaml (prereg section 11: "the employment rate of
 22-25s overall (ACS) is shown beside H2").
 
-The frozen code (p4_analysis.build_acs) builds the rate from `allp`, but only after the line
+The frozen code (analysis.build_acs) builds the rate from `allp`, but only after the line
 `d = d[d.occ2010.notna()]`, so its denominator is restricted to people with a mapped occupation
 code, i.e. people who worked in the past five years (OCCP is blank otherwise). This script
 reproduces the frozen number and computes the rate the preregistration describes, with no other
 change: civilians and armed forces aged 22-25 not in group quarters, current employment status
 (ESR 1, 2, 4, 5), person weights PWGTP. Variants are reported for transparency.
 
-Reads data/interim/p4/acs/persons_<year>.parquet (the frozen run's extracts) through
-ailabor.analysis.p4_load, so the occupation mapping and group-quarters rule are the frozen ones.
+Reads data/interim/acs/persons_<year>.parquet (the frozen run's extracts) through
+juniors.analysis.load, so the occupation mapping and group-quarters rule are the frozen ones.
 Run from the main checkout so the data paths resolve:
-  cd ~/ai-labor-program && PYTHONPATH=src python <worktree>/papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json
+  PYTHONPATH=src python <worktree>/missing_juniors/analysis/audit_employment_rate.py OUT.json
 Reads only AGEP, ESR, PWGTP, OCCP and the relationship code; writes one JSON file.
 """
 from __future__ import annotations
@@ -24,13 +24,13 @@ import numpy as np
 import pyarrow.parquet as pq
 import yaml
 
-from ailabor.analysis import p4_load as L
+from juniors.analysis import load as L
 
 YEARS = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
 
 
 def main(out: str) -> None:
-    c = yaml.safe_load(open(L.io.ROOT / "config" / "p4_prereg.yaml"))
+    c = yaml.safe_load(open(L.io.ROOT / "config" / "prereg.yaml"))
     a = c["acs"]
     lo, hi = c["bands"]["acs"]["junior"]
     res = {}

@@ -1,7 +1,7 @@
-"""Paper 4 v9.2 post-freeze checks V92-1, V92-3, V92-4 (docs/decisions.md 2026-11-17, fixed before
+"""v9.2 post-freeze checks V92-1, V92-3, V92-4 (docs/decisions.md 2026-11-17, fixed before
 running; V92-2 is sims_v92.py). No label, no test of record changes; frozen code is called unchanged.
 
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src nice -n 10 taskset -c 1 python <this file> STAGE
+  cd <worktree> && PYTHONPATH=src nice -n 10 taskset -c 1 python <this file> STAGE
 STAGE in {k1, k3, k4}. Outputs in exploratory_v92/ next to this file.
 """
 from __future__ import annotations
@@ -22,9 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exploratory_v6 as X6  # noqa: E402
 import exploratory_v9 as X9  # noqa: E402
 
-from ailabor.analysis import p4_analysis as A  # noqa: E402
-from ailabor.analysis import p4_estimators as est  # noqa: E402
-from ailabor.analysis import p4_load as L  # noqa: E402
+from juniors.analysis import analysis as A  # noqa: E402
+from juniors.analysis import estimators as est  # noqa: E402
+from juniors.analysis import load as L  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exploratory_v92"
@@ -180,8 +180,8 @@ def k3() -> None:
     print("std", r["pooled"]["beta"], r["inc_2024_minus_2023"]["estimate"], flush=True)
     save("k3_composition.json", res)
     # (iv) feeding codes per vintage (from the crosswalk files)
-    x10 = pd.read_parquet(L.P3 / "census2010_to_occ2010.parquet")
-    x18 = pd.read_parquet(L.P3 / "census2018_to_occ2010.parquet")
+    x10 = pd.read_parquet(L.DERIVED / "census2010_to_occ2010.parquet")
+    x18 = pd.read_parquet(L.DERIVED / "census2018_to_occ2010.parquet")
     x10 = x10.assign(c12=x10.census2012.where(x10.census2012.notna(), x10.census2010))
     f = pd.DataFrame({
         "codes_2010": x10.groupby("occ2010").census2010.agg(lambda v: " ".join(sorted(set(v)))),

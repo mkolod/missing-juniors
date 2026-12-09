@@ -1,6 +1,6 @@
-"""Paper 4 manuscript tables and number macros, written from the frozen record only.
+"""The paper manuscript tables and number macros, written from the frozen record only.
 
-Reads ../analysis/findings.yaml (frozen real run of 2026-11-09, tag prereg-p4-v1 plus logged
+Reads ../analysis/findings.yaml (frozen real run of 2026-11-09, tag prereg-v1 plus logged
 deviation 1; sha256 ec776f52...28b1) and writes tables/*.tex. No estimation, no new number: every
 value is a stored estimate, or arithmetic on one stated where it is used (percent = 100(e^b - 1);
 effective se = 95% width / 3.92; MDE = 2.80 x effective se, as in RESULTS.md).
@@ -875,7 +875,7 @@ def v92_tables(M: dict) -> None:
                 ("Major groups (22), CR1", C9["major_group"]), (f"Major groups (22), test of record, B = {R_['B']:,}", R_)]
         fd = HERE.parent / "figures" / "data"
         fd.mkdir(parents=True, exist_ok=True)
-        with open(fd / "p4_inference.csv", "w", newline="") as fh:
+        with open(fd / "inference.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["procedure", "estimate", "lower_0.9", "upper_0.9", "lower_0.95", "upper_0.95"])
             for nm, r in rows:
@@ -920,7 +920,7 @@ def v92_tables(M: dict) -> None:
                  CompStdIncNinetyFive=ci(st["inc_2024_minus_2023"]["lo95"], st["inc_2024_minus_2023"]["hi95"]))
         # yearly path with both cluster levels, for the timing figure
         fd = HERE.parent / "figures" / "data"
-        with open(fd / "p4_timing_v92.csv", "w", newline="") as fh:
+        with open(fd / "timing_v92.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["clusters", "year", "estimate", "se", "reference", "lower_0.9", "upper_0.9", "lower_0.95", "upper_0.95"])
             for cl, key in (("occupations", "all_years_occ"), ("major groups", "all_years_major")):
@@ -953,7 +953,7 @@ def v92_tables(M: dict) -> None:
         write("supp_v92_decomp.tex", "\n".join(lines) + "\n")
         # tidy file for the decomposition figure: components under both bootstraps
         fd = HERE.parent / "figures" / "data"
-        with open(fd / "p4_decomp_v92.csv", "w", newline="") as fh:
+        with open(fd / "decomp_v92.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["weights", "bootstrap", "component", "estimate", "lower_0.95", "upper_0.95", "lower_0.9", "upper_0.9"])
             for wn, pt, sets in (("common", K["common"]["point"], (("occupations", K["common"]["occ_bootstrap_stored"]), ("major groups", cm))),
@@ -1195,7 +1195,7 @@ def v94_tables(M: dict) -> None:
                  LvSthreePlain=f"{S_[3]:.1f}", LvSfourPlain=f"{S_[4]:.1f}")  # v9.6.1 plain forms
         fd = HERE.parent / "figures" / "data"
         fd.mkdir(parents=True, exist_ok=True)
-        with open(fd / "p4_levels_sdr.csv", "w", newline="") as fh:
+        with open(fd / "levels_sdr.csv", "w", newline="") as fh:
             w = csv.writer(fh); w.writerow(["band", "quintile", "index", "lower_0.95", "upper_0.95"])
             for r in R:
                 if r["band"] != "difference":

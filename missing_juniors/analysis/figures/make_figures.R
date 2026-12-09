@@ -1,16 +1,16 @@
-# Paper 4 figures, preregistration section 14 (docs/figure_style.md). POST-FREEZE PRESENTATION:
+# Figures, preregistration section 14 (docs/figure_style.md). POST-FREEZE PRESENTATION:
 # written 2026-11-09 after the frozen real run; draws the tidy CSVs that make_inputs.py wrote from
-# papers/p4_missing_juniors/analysis/findings.yaml (tag prereg-p4-v1 + logged deviation 1).
+# missing_juniors/analysis/findings.yaml (tag prereg-v1 + logged deviation 1).
 # No estimation here. Usage (repo root):
-#   Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R [data_dir] [out_dir]
+#   Rscript missing_juniors/analysis/figures/make_figures.R [data_dir] [out_dir]
 # Margins Δ (preregistration section 2): H1, H2, S2 0.045; H3 0.03; S1 0.10 log points per sd of
 # occupation exposure (Eloundou human β, OEWS-2021-weighted sd).
-source("R/figures/theme_ailabor.R")
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages(library(patchwork))
 
 args <- commandArgs(trailingOnly = TRUE)
-data_dir <- if (length(args) >= 1) args[1] else "papers/p4_missing_juniors/figures/data"
-out <- if (length(args) >= 2) args[2] else "papers/p4_missing_juniors/figures"
+data_dir <- if (length(args) >= 1) args[1] else "missing_juniors/figures/data"
+out <- if (length(args) >= 2) args[2] else "missing_juniors/figures"
 blue <- AIL_OKABE_ITO[["blue"]]
 verm <- AIL_OKABE_ITO[["vermillion"]]
 green <- AIL_OKABE_ITO[["green"]]
@@ -70,13 +70,13 @@ fig_es_h1 <- function(mode) {
                             peq(m1$pretest_p_boot), peq(m1$wald_pre_p_asymptotic),
                             ci(m1$rm1_lb, m1$rm1_ub)),
          x = NULL, y = "log points per sd of exposure") +
-    theme_ailabor(mode) +
+    theme_paper(mode) +
     labs(caption = cap(
       "QWI R2026Q3, 51 states × 258 bridged NAICS 4-digit units, ages 22–24 vs 35–54, HirN, PPML.",
       "Intervals 90% (thick) and 95% (thin), CR1 by industry, normal. The 2020 NBER recession lies inside the excluded years.",
       paste(DELTA_NOTE, "Δ = 0.045 applies to the pooled estimate; shown for scale."), POST))
 }
-ail_save(fig_es_h1, "p4_es_h1", out, height = 4.2)
+ail_save(fig_es_h1, "es_h1", out, height = 4.2)
 
 # ---- 2. H2 and H3 event studies, yearly ---------------------------------------------------------
 esa <- rd("es_acs.csv")
@@ -106,7 +106,7 @@ panel_es_acs <- function(h, delta, title, mode, ylim) {
     labs(subtitle = sprintf("%s\npre-trend test (bootstrap) %s\nRM M̄ = 1 %s\nreported as association; frozen gate in supplement", title,
                             peq(m$pretest_p_boot), ci(m$rm1_lb, m$rm1_ub)),
          x = NULL, y = "log points per sd") +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 fig_es_acs <- function(mode) {
   (panel_es_acs("H2", 0.045, "H2 junior employment (Δ = 0.045)", mode, c(-0.08, 0.06)) |
@@ -118,9 +118,9 @@ fig_es_acs <- function(mode) {
         "CR1 by occupation, normal; H3: WLS on log FTFY earnings, CR3 by occupation, t(473). Intervals 90% (thick), 95% (thin).",
         "Dashed: ChatGPT (30 Nov 2022); shaded: NBER recessions (2020, inside the excluded years).",
         paste(DELTA_NOTE, "Δ applies to the pooled estimate; shown for scale."), POST),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_es_acs, "p4_es_h2_h3", out, height = 4.2)
+ail_save(fig_es_acs, "es_h2_h3", out, height = 4.2)
 
 # ---- 3. Levels by exposure quintile (S6) --------------------------------------------------------
 lv <- rd("levels_quintiles.csv")
@@ -153,7 +153,7 @@ panel_lv <- function(src, mode) {
                        limits = c(0.7, 6.2)) +
     scale_y_continuous(breaks = pc_breaks, labels = pc_lab) +
     labs(subtitle = src, x = "employment-weighted exposure quintile", y = "post − pre, percent") +
-    theme_ailabor(mode) + theme(plot.margin = margin(6, 62, 6, 6))
+    theme_paper(mode) + theme(plot.margin = margin(6, 62, 6, 6))
 }
 fig_levels <- function(mode) {
   (panel_lv("QWI new hires (H1 cells)", mode) | panel_lv("ACS employment (H2 cells)", mode)) +
@@ -163,9 +163,9 @@ fig_levels <- function(mode) {
         "Juniors 22–24 (QWI) or 22–25 (ACS), mid-career 35–54. Each band: PPML of its level on quintile × Post (Q1 the",
         "reference), unit and time effects. Difference: junior − mid-career, the binned triple difference. All series are relative to Q1,",
         "not absolute change; the separate fits weight cells differently and need not add up. Intervals 90/95%, CR1, normal.", POST),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_levels, "p4_levels_quintiles", out, height = 4.2)
+ail_save(fig_levels, "levels_quintiles", out, height = 4.2)
 
 # ---- 4. All estimates against their margins ---------------------------------------------------
 es <- rd("estimates.csv")
@@ -187,7 +187,7 @@ panel_est <- function(d, title, mode, xlim, xlab = "log points per sd of exposur
     scale_x_continuous(labels = function(x) num(x, 2)) +
     coord_cartesian(xlim = xlim) +
     labs(subtitle = title, x = xlab, y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 fig_estimates <- function(mode) {
   a <- panel_est(es[es$panel == "Confirmatory (Holm over H2, H3)", ],
@@ -201,16 +201,16 @@ fig_estimates <- function(mode) {
                   mode, c(-0.45, 0.45), "log points, software group against size-matched placebo groups")
   (a / b / c1) + plot_layout(heights = c(2, 2, 3)) +
     plot_annotation(
-      title = "Paper 4: preregistered estimates against their margins",
+      title = "the paper: preregistered estimates against their margins",
       caption = cap(
         "Labels follow the preregistered rule (prereg. §2): detected = adjusted p < 0.05 (BH q < 0.10); no difference of practical size =",
         "90% interval inside ±Δ; else inconclusive. The frozen code gives detected precedence (H3 meets both conditions).",
         "H1, H2: wild score bootstrap test of record, inverted 90/95% intervals (no 50%). H3: CR3, t(473), 50/90/95%. S1: matched",
         "randomization test, inverted 90/95%. S2: wild score bootstrap p, CR1 interval. No-power statement (prereg. §2): simulated",
         "MDEs above the margins (S2 1.48 × Δ; S1 about 1–2.3 × Δ), so inconclusive was the expected outcome even at an effect of Δ.", POST),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_estimates, "p4_estimates", out, height = 7.2)
+ail_save(fig_estimates, "estimates", out, height = 7.2)
 
 # ---- 5. Robustness ladders --------------------------------------------------------------------
 rb <- rd("robustness.csv")
@@ -240,18 +240,18 @@ fig_rb <- function(h, delta, title, extra = NULL) {
              "Intervals 50/90/95% (thick to thin) from the stored CR1 (H1, H2) or CR3 (H3) SEs, as stored; main of record and",
              "the descriptive rate-control rows (pairs bootstrap, failing the dry-run check) as stored. Robustness rows keep CR1",
              "(prereg. §7). Placebo treatments (Webb robots, RTI) sit with the measures in the BH family of section 7.", extra, POST)) +
-      theme_ailabor(mode) +
+      theme_paper(mode) +
       theme(panel.grid.major.y = element_blank(), strip.text.y = element_text(angle = 0, hjust = 0))
   }
 }
 n_rows <- function(h) sum(rb$hyp == h)
 ail_save(fig_rb("H1", 0.045, "H1 (secondary, replication): robustness, placebos and exposure measures",
                 "Row 16 shows the lowest and highest of the 19 leave-one-sector-out estimates (all 19 in RESULTS.md)."),
-         "p4_robustness_h1", out, height = 1.6 + 0.2 * n_rows("H1"))
+         "robustness_h1", out, height = 1.6 + 0.2 * n_rows("H1"))
 ail_save(fig_rb("H2", 0.045, "H2 (confirmatory): robustness, placebos and exposure measures"),
-         "p4_robustness_h2", out, height = 1.6 + 0.2 * n_rows("H2"))
+         "robustness_h2", out, height = 1.6 + 0.2 * n_rows("H2"))
 ail_save(fig_rb("H3", 0.03, "H3 (confirmatory): robustness, placebos and exposure measures"),
-         "p4_robustness_h3", out, height = 1.6 + 0.2 * n_rows("H3"))
+         "robustness_h3", out, height = 1.6 + 0.2 * n_rows("H3"))
 
 # ---- 6. Software group against its placebo groups (S1) ----------------------------------------
 s1 <- rd("s1_placebo.csv")
@@ -278,10 +278,10 @@ fig_s1 <- function(mode) {
          caption = cap(
            "Gray: placebo groups' 5–95% (thick) and 2.5–97.5% (thin) quantiles and median, as stored; the 999 draws are not in the",
            "record, so a quantile dotplot (prereg. §14 item 6) cannot be drawn from it. Pools: 20 nearest units in 2019 junior size per",
-           "member (ACS: OCC2010 1010, 1020; QWI: NAICS 5415, 5132). Shaded: ±Δ = 0.10. QWI is descriptive (P4-b).", POST)) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+           "member (ACS: OCC2010 1010, 1020; QWI: NAICS 5415, 5132). Shaded: ±Δ = 0.10. QWI is descriptive (D-B).", POST)) +
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
-ail_save(fig_s1, "p4_s1_placebo", out, height = 3.6)
+ail_save(fig_s1, "s1_placebo", out, height = 3.6)
 
 # ---- 7. Who loses (S5) ------------------------------------------------------------------------
 s5 <- rd("s5_groups.csv")
@@ -296,7 +296,7 @@ panel_s5 <- function(h, delta, title, mode) {
     facet_grid(dim ~ ., scales = "free_y", space = "free_y") +
     scale_x_continuous(labels = function(x) num(x, 2)) +
     labs(subtitle = title, x = "log points per sd of exposure", y = NULL) +
-    theme_ailabor(mode) +
+    theme_paper(mode) +
     theme(panel.grid.major.y = element_blank(), strip.text.y = element_text(angle = 0, hjust = 0))
 }
 fig_s5 <- function(mode) {
@@ -308,9 +308,9 @@ fig_s5 <- function(mode) {
         "Estimate and BH q (S5 family, 24 tests, prereg. §7) in the label. Intervals 50/90/95%: H2 CR1 normal, H3 CR3 t(G − 1).",
         "Section 11 asks for missing jobs and pay by group; the frozen record stores the coefficients only, so this figure shows them.",
         POST),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_s5, "p4_s5_groups", out, height = 8.0)
+ail_save(fig_s5, "s5_groups", out, height = 8.0)
 
 # ---- 8. M1 pipeline projection ----------------------------------------------------------------
 m1d <- rd("m1_projection.csv")
@@ -328,7 +328,7 @@ fig_m1 <- function(mode) {
       scale_x_continuous(labels = function(x) num(x, 0)) +
       labs(subtitle = sprintf("%d (juniors of %d, 9 years on); total %sk", y, y - 9,
                               num(sum(d$central), 0)), x = "thousands of workers aged 31–34", y = NULL) +
-      theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+      theme_paper(mode) + theme(panel.grid.major.y = element_blank())
   }
   (panel(2032) | (panel(2033) + theme(axis.text.y = element_blank()))) +
     plot_annotation(
@@ -338,7 +338,7 @@ fig_m1 <- function(mode) {
         "Bands: β₂'s 90% and 95% intervals crossed with π's replicate-weight (SDR) uncertainty; no 50% band. Groups at 0 have no",
         "occupation above mean exposure. Ignores re-entry, mid-career entry from other occupations and any change in π.",
         "2034 needs ACS 2025 (not released). The total is the sum of the group centres; no band for it is stored.", POST),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig_m1, "p4_m1_projection", out, height = 5.0)
+ail_save(fig_m1, "m1_projection", out, height = 5.0)
 cat("done\n")

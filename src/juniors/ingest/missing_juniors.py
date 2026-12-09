@@ -1,25 +1,25 @@
-"""Paper 4 raw inputs, pulled once at the layout check (preregistration/p4_missing_juniors.md
+"""The paper raw inputs, pulled once at the layout check (preregistration/missing_juniors.md
 sections 0.1 step 2 and 3.1). Every file goes to data/raw/<source>/<date>/ with a provenance record
 (sha256) in data/provenance.jsonl; config/sources.yaml has one entry per source.
 
 Sources (URLs built from the pinned release in config/sources.yaml):
-  p4_qwi          LEHD QWI R2026Q3, state files sa_f_gs_n4_op_u (sex x age, all firms, state,
+  qwi          LEHD QWI R2026Q3, state files sa_f_gs_n4_op_u (sex x age, all firms, state,
                   NAICS 4-digit, all ownership), the 50 states and DC; version and md5 files;
                   the national file qwi_us_sa_f_gn_ns_op_u (sector consistency check).
-  p4_qwi_firm     LEHD QWI R2026Q3, state files sa_fa_gs_n4_op_u and sa_fs_gs_n4_op_u (firm age,
+  qwi_firm     LEHD QWI R2026Q3, state files sa_fa_gs_n4_op_u and sa_fs_gs_n4_op_u (firm age,
                   firm size; S4).
-  p4_j2j          LEHD J2J R2026Q3, state files j2j_<st>_sa_f_gs_ns_oslp_u (S2).
-  p4_lehd_schema  LEHD public-use schema V4.14.0 label files (age groups, flags, industry,
+  j2j          LEHD J2J R2026Q3, state files j2j_<st>_sa_f_gs_ns_oslp_u (S2).
+  lehd_schema  LEHD public-use schema V4.14.0 label files (age groups, flags, industry,
                   firm age and size, ownership, variables).
-  p4_acs_pums     ACS 1-year PUMS person files (US), 2010-2019, 2021-2024 (2021-2022 for robustness 7; 2025 not released
+  acs_pums     ACS 1-year PUMS person files (US), 2010-2019, 2021-2024 (2021-2022 for robustness 7; 2025 not released
                   at the pull), and each year's data dictionary.
-  p4_oews_2019_ind  BLS OEWS May 2019 national industry-specific estimates, NAICS 4-digit
+  oews_2019_ind  BLS OEWS May 2019 national industry-specific estimates, NAICS 4-digit
                   (oesm19in4.zip), from the Internet Archive's copy because bls.gov refuses
                   scripted downloads (HTTP 403); to be verified once by browser.
-  p4_fred         FRED FEDFUNDS (effective federal funds rate, monthly), section 6.5.
-  p4_naics        Census NAICS 2017<->2022 concordances (the bridge of section 3.2).
+  fred         FRED FEDFUNDS (effective federal funds rate, monthly), section 6.5.
+  naics        Census NAICS 2017<->2022 concordances (the bridge of section 3.2).
 
-Run: python -m ailabor.ingest.p4 <source> [...]
+Run: python -m juniors.ingest.missing_juniors <source> [...]
 No source needs a key or an account.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ import time
 
 import requests
 
-from ailabor.utils import io
+from juniors.utils import io
 
 STATES = ["ak", "al", "ar", "az", "ca", "co", "ct", "dc", "de", "fl", "ga", "hi", "ia", "id",
           "il", "in", "ks", "ky", "la", "ma", "md", "me", "mi", "mn", "mo", "ms", "mt", "nc",
@@ -52,7 +52,7 @@ SCHEMA_FILES = ["label_agegrp.csv", "label_flags.csv", "label_industry.csv", "la
 
 def _urls(source: str) -> dict[str, str]:
     s = io.sources()[source]
-    if source == "p4_qwi":
+    if source == "qwi":
         base = s["base"]
         out = {}
         for st in STATES:
@@ -62,20 +62,20 @@ def _urls(source: str) -> dict[str, str]:
         out["qwi_us_sa_f_gn_ns_op_u.csv.gz"] = f"{base}/us/qwi_us_sa_f_gn_ns_op_u.csv.gz"
         out["version_qwi_us.txt"] = f"{base}/us/version_qwi.txt"
         return out
-    if source == "p4_qwi_firm":
+    if source == "qwi_firm":
         base = s["base"]
         return {f"qwi_{st}_sa_{f}_gs_n4_op_u.csv.gz": f"{base}/{st}/qwi_{st}_sa_{f}_gs_n4_op_u.csv.gz"
                 for st in STATES for f in ("fa", "fs")}
-    if source == "p4_j2j":
+    if source == "j2j":
         base = s["base"]
         out = {}
         for st in STATES:
             out[f"j2j_{st}_sa_f_gs_ns_oslp_u.csv.gz"] = f"{base}/{st}/j2j/j2j_{st}_sa_f_gs_ns_oslp_u.csv.gz"
             out[f"version_j2j_{st}.txt"] = f"{base}/{st}/j2j/version_j2j.txt"
         return out
-    if source == "p4_lehd_schema":
+    if source == "lehd_schema":
         return {f: f"{s['base']}/{f}" for f in SCHEMA_FILES}
-    if source == "p4_acs_pums":
+    if source == "acs_pums":
         out = {}
         for y in ACS_YEARS:
             out[f"csv_pus_{y}.zip"] = f"{ACS_BASE}/data/pums/{y}/1-Year/csv_pus.zip"

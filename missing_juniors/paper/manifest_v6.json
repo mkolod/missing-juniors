@@ -201,7 +201,7 @@
     }
    },
    "status": "documentation",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Main table: estimands",
@@ -214,7 +214,7 @@
     }
    },
    "status": "documentation",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Main table: frozen estimates (compact; full in the supplement)",
@@ -235,11 +235,11 @@
     }
    },
    "status": "frozen + post-freeze row",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Main figure: headline under four uncertainty calculations",
-   "output": "../figures/p4_inference.pdf",
+   "output": "../figures/inference.pdf",
    "script": "make_v92_figures.R",
    "inputs": {
     "findings": {
@@ -256,7 +256,7 @@
     }
    },
    "status": "frozen + post-freeze",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
   },
   {
    "item": "Main text and supp.: major-group check with 99,999 draws; leave one group out",
@@ -269,7 +269,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
   },
   {
    "item": "Main text and supp.: composition of the 2024 widening; crosswalk completeness",
@@ -286,7 +286,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
   },
   {
    "item": "Main table and supp.: split under junior weights and the major-group bootstrap",
@@ -303,11 +303,11 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
   },
   {
    "item": "Supp. figure: joint bootstrap draws of the split",
-   "output": "../figures/p4_decomp_joint.pdf",
+   "output": "../figures/decomp_joint.pdf",
    "script": "make_v92_figures.R",
    "inputs": {
     "v92k4d": {
@@ -320,7 +320,7 @@
     }
    },
    "status": "post-freeze",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
   },
   {
    "item": "Supp. validation of the major-group procedures; occupation test at -Delta",
@@ -333,7 +333,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/sims_v92.py run CELL [--chunk i --of n] [--reps R]; ... summarize"
   },
   {
    "item": "Main text: quintile separation of exposure",
@@ -346,7 +346,7 @@
     }
    },
    "status": "arithmetic on exposure",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v92.py {k1,k3,k4} (k5: quintile separation, inline in the decisions log)"
   },
   {
    "item": "Main table: decomposition across weights",
@@ -363,7 +363,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Main table: robustness",
@@ -376,7 +376,7 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Pay-sample selection, window averages (table file; cut from the main text in v9.6)",
@@ -389,7 +389,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Main table: hiring baseline panel",
@@ -414,7 +414,7 @@
     }
    },
    "status": "frozen + post-freeze",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. table: hiring vs published",
@@ -427,7 +427,7 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Main table: prior work",
@@ -444,11 +444,11 @@
     }
    },
    "status": "frozen + post-freeze",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Main figure: growth by quintile",
-   "output": "../figures/p4_levels_quintiles.pdf",
+   "output": "../figures/levels_quintiles.pdf",
    "script": "make_figures.R",
    "inputs": {
     "findings": {
@@ -457,11 +457,11 @@
     }
    },
    "status": "frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
    "item": "Main figure: employment timing, all years, occupation and major-group CR1",
-   "output": "../figures/p4_timing_emp.pdf",
+   "output": "../figures/timing_emp.pdf",
    "script": "make_v92_figures.R",
    "inputs": {
     "v92k3": {
@@ -470,11 +470,11 @@
     }
    },
    "status": "post-freeze",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
   },
   {
    "item": "Main figure: hiring by quarter, inclusive beside frozen",
-   "output": "../figures/p4_timing_hire.pdf",
+   "output": "../figures/timing_hire.pdf",
    "script": "make_timing_v9.R",
    "inputs": {
     "v9c8": {
@@ -487,11 +487,11 @@
     }
    },
    "status": "post-freeze + frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_timing_v9.R"
+   "command": "Rscript missing_juniors/analysis/figures/make_timing_v9.R"
   },
   {
    "item": "Main figure: decomposition (occupation and major-group bootstraps)",
-   "output": "../figures/p4_decomposition.pdf",
+   "output": "../figures/decomposition.pdf",
    "script": "make_v92_figures.R",
    "inputs": {
     "decomp": {
@@ -504,7 +504,7 @@
     }
    },
    "status": "post-freeze",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_v92_figures.R (after make_tables.py)"
   },
   {
    "item": "Post-2022 increments (text, hiring panel)",
@@ -517,7 +517,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Employment rate 22-25 (text, deviation 2)",
@@ -534,7 +534,7 @@
     }
    },
    "status": "corrected",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/audit_employment_rate.py OUT.json"
   },
   {
    "item": "Supp. sample flow, QWI drop reasons, ACS coverage",
@@ -555,7 +555,7 @@
     }
    },
    "status": "frozen counts + post-freeze classification",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. selection rates (FTFY)",
@@ -568,7 +568,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. decomposition and reconciliation",
@@ -585,7 +585,7 @@
     }
    },
    "status": "post-freeze",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {e1,e2acs,e2qwi,e3acs,e3qwi,e4inc,e4bal,e4acscov}"
   },
   {
    "item": "Supp. exposure measures",
@@ -598,7 +598,7 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Supp. hiring robustness and event study",
@@ -611,11 +611,11 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Supp. software group",
-   "output": "tables/supp_s1.tex; ../figures/p4_s1_placebo.pdf",
+   "output": "tables/supp_s1.tex; ../figures/s1_placebo.pdf",
    "script": "make_tables.py; make_figures.R",
    "inputs": {
     "findings": {
@@ -624,7 +624,7 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Supp. groups, sexes, regions, firms",
@@ -637,7 +637,7 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Supp. benchmark-equivalent quantities (archival)",
@@ -650,7 +650,7 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Supp. next-stage calculation (archival)",
@@ -663,11 +663,11 @@
     }
    },
    "status": "frozen",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   },
   {
    "item": "Supp. robustness figures",
-   "output": "../figures/p4_estimates.pdf; ../figures/p4_robustness_h2.pdf",
+   "output": "../figures/estimates.pdf; ../figures/robustness_h2.pdf",
    "script": "make_figures.R",
    "inputs": {
     "findings": {
@@ -676,7 +676,7 @@
     }
    },
    "status": "frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
    "item": "Supp. employment-rate audit table",
@@ -689,7 +689,7 @@
     }
    },
    "status": "corrected",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/audit_employment_rate.py OUT.json"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/audit_employment_rate.py OUT.json"
   },
   {
    "item": "Majority contrast and timing contrasts of record (v8 checks)",
@@ -710,7 +710,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v6.py {c1,c2,c3,c4}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v6.py {c1,c2,c3,c4}"
   },
   {
    "item": "Supp. CPS table (incomplete quarter, link weights)",
@@ -731,7 +731,7 @@
     }
    },
    "status": "frozen + post-freeze",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
   },
   {
    "item": "Supp. pay-sample restrictions and gradient",
@@ -748,7 +748,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
   },
   {
    "item": "Supp. fresh-seed and stress simulations",
@@ -761,7 +761,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/sims_v9.py run CELL; ... summarize"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/sims_v9.py run CELL; ... summarize"
   },
   {
    "item": "Supp. decomposition: replicate weights, major groups; majority contrast",
@@ -778,7 +778,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
   },
   {
    "item": "Supp. joint age-band contrasts",
@@ -791,7 +791,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
   },
   {
    "item": "Supp. CPS link rates",
@@ -804,7 +804,7 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
   },
   {
    "item": "Supp. crosswalk and industry coverage",
@@ -821,11 +821,11 @@
     }
    },
    "status": "post-freeze, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v9.py {c1,c3,c4a,c4c,c5,c6,c7,c8}"
   },
   {
    "item": "Supp. frozen event studies, employment and pay",
-   "output": "../figures/p4_es_h2_h3.pdf",
+   "output": "../figures/es_h2_h3.pdf",
    "script": "make_figures.R",
    "inputs": {
     "findings": {
@@ -834,7 +834,7 @@
     }
    },
    "status": "frozen",
-   "command": "Rscript papers/p4_missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
+   "command": "Rscript missing_juniors/analysis/figures/make_figures.R (after make_inputs.py)"
   },
   {
    "item": "Main text and supp.: influence of major groups",
@@ -851,7 +851,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
   },
   {
    "item": "Main text and supp.: timing contrasts under the major-group test of record; sup-t bands",
@@ -868,7 +868,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
   },
   {
    "item": "Supp. concordance audit of the 20 most influential cells",
@@ -893,7 +893,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
   },
   {
    "item": "Main text and supp.: exposure score with May 2019 OEWS weights",
@@ -906,11 +906,11 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}",
    "raw_inputs": {
     "v94m4": {
-     "p4_oews_2019_ind": {
-      "file": "data/raw/p4_oews_2019_ind/2026-11-05/oesm19in4.zip",
+     "oews_2019_ind": {
+      "file": "data/raw/oews_2019_ind/2026-11-05/oesm19in4.zip",
       "sha256": "384b7dff0f56059b0d84e966a4858b595fd0613c35fef7e5feab43cee9b73eaa"
      },
      "oews_2021_national": {
@@ -926,7 +926,7 @@
   },
   {
    "item": "Main figure and supp.: survey-sampling intervals of the level indices",
-   "output": "tables/supp_v94_sdr.tex; ../figures/p4_decomposition.pdf",
+   "output": "tables/supp_v94_sdr.tex; ../figures/decomposition.pdf",
    "script": "exploratory_v94.py m5",
    "inputs": {
     "v94m5": {
@@ -935,7 +935,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
   },
   {
    "item": "Main text and supp.: ACS and CPS over a common window",
@@ -948,7 +948,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v94.py {m1,m2,m3,m4,m5,m6}"
   },
   {
    "item": "Main text and supp.: wide-grid check of the inverted 22-group interval",
@@ -965,7 +965,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
   },
   {
    "item": "Main text and supp.: observed score concentration in the simulated designs",
@@ -994,7 +994,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
   },
   {
    "item": "Supp.: range of the composition standardization weights",
@@ -1011,7 +1011,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v95.py {v1,v2,v3}"
   },
   {
    "item": "Main text and supp.: gradient without the five doubtful audited cells",
@@ -1028,7 +1028,7 @@
     }
    },
    "status": "post-result, exploratory",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v96.py"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v96.py"
   },
   {
    "item": "Main text and supp.: execution vs judgment arithmetic (absorption ratio)",
@@ -1041,7 +1041,7 @@
     }
    },
    "status": "post-result hypothesis, not preregistered",
-   "command": "PYTHONPATH=src python papers/p4_missing_juniors/analysis/exploratory_v97.py"
+   "command": "PYTHONPATH=src python missing_juniors/analysis/exploratory_v97.py"
   },
   {
    "item": "Popsci levels index (not used in the v9.6.1 popsci, which shows main Figures 3, 2 and 1)",
@@ -1054,7 +1054,7 @@
     }
    },
    "status": "post-freeze",
-   "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
+   "command": "python make_tables.py; Rscript missing_juniors/analysis/figures/make_popsci_figures.R"
   },
   {
    "item": "Popsci age contrasts, percent (not used in the v9.6.1 popsci)",
@@ -1067,7 +1067,7 @@
     }
    },
    "status": "frozen (percent = 100(exp(b) - 1))",
-   "command": "python make_tables.py; Rscript papers/p4_missing_juniors/analysis/figures/make_popsci_figures.R"
+   "command": "python make_tables.py; Rscript missing_juniors/analysis/figures/make_popsci_figures.R"
   },
   {
    "item": "Popsci headline numbers",
@@ -1100,7 +1100,7 @@
     }
    },
    "status": "frozen + post-freeze",
-   "command": "cd papers/p4_missing_juniors/paper && python make_tables.py"
+   "command": "cd missing_juniors/paper && python make_tables.py"
   }
  ],
  "environment": "uv.lock and renv.lock at the repository root; R 4.6; Python 3.12",

@@ -1,7 +1,7 @@
-"""Paper 4 pre-freeze guards (p4_load, p4_layout, p4_analysis, p4_run): no outcome column is read
+"""The paper pre-freeze guards (load, layout, analysis, run): no outcome column is read
 before the tag, real inputs are refused without it, the runner refuses an unfrozen, changed or
 unlogged state, and the bridge and cell builders behave as documented. The refusals run in a
-throwaway clone with the p4 tags deleted, so the tests still pass after the freeze."""
+throwaway clone with the tags deleted, so the tests still pass after the freeze."""
 import subprocess
 from pathlib import Path
 
@@ -9,10 +9,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p4_analysis as A
-from ailabor.analysis import p4_load as L
-from ailabor.analysis import p4_run as R
-from ailabor.utils import io
+from juniors.analysis import analysis as A
+from juniors.analysis import load as L
+from juniors.analysis import run as R
+from juniors.utils import io
 
 SRC = io.ROOT          # the working tree under test (the clones copy the frozen files from it)
 
@@ -26,21 +26,21 @@ def _need_pulls(*sources: str) -> None:
         except FileNotFoundError:
             missing.append(s)
     if missing:
-        pytest.skip(f"raw pulls not present: {', '.join(missing)} (data/raw is gitignored; pull with ailabor.ingest.p4)")
+        pytest.skip(f"raw pulls not present: {', '.join(missing)} (data/raw is gitignored; pull with juniors.ingest.missing_juniors)")
 
 
 def _need_p3_crosswalks() -> None:
     names = ("census2010_to_occ2010.parquet", "census2018_to_occ2010.parquet")
-    missing = [n for n in names if not (L.P3 / n).exists()]
+    missing = [n for n in names if not (L.DERIVED / n).exists()]
     if missing:
-        pytest.skip(f"Paper 3 occupation crosswalks not present in data/interim/p3: {', '.join(missing)} "
+        pytest.skip(f"Paper 3 occupation crosswalks not present in data/interim/derived: {', '.join(missing)} "
                     "(built by Paper 3's pipeline; gitignored)")
 
 
 def _clone_without_tags(tmp_path, monkeypatch) -> Path:
     repo = tmp_path / "r"
     subprocess.run(["git", "clone", "-q", str(io.ROOT), str(repo)], check=True)
-    tags = subprocess.run(["git", "-C", str(repo), "tag", "--list", "prereg-p4-*"],
+    tags = subprocess.run(["git", "-C", str(repo), "tag", "--list", "prereg-*"],
                           capture_output=True, text=True, check=True).stdout.split()
     for t in tags:
         subprocess.run(["git", "-C", str(repo), "tag", "-d", t], check=True, capture_output=True)
@@ -70,7 +70,7 @@ def test_real_outcomes_refused_before_freeze(tmp_path, monkeypatch):
 
 
 def test_structure_reads_never_request_value_columns(monkeypatch, tmp_path):
-    _need_pulls("p4_qwi", "p4_j2j")
+    _need_pulls("qwi", "j2j")
     asked = []
 
     def fake(path, cols, c):
@@ -123,8 +123,10 @@ def test_runner_refuses_before_freeze(tmp_path, monkeypatch):
         R.check_frozen(L.cfg())
 
 
-def test_frozen_paths_cover_every_p4_module_and_exist():
-    mods = {str(p.relative_to(io.ROOT)) for p in (io.ROOT / "src" / "ailabor").rglob("p4*.py")}
+def test_frozen_paths_cover_every_module_and_exist():
+    mods = {str(p.relative_to(io.ROOT)) for p in (io.ROOT / "src" / "juniors").rglob("*.py")
+            if p.name != "__init__.py" and p.parent.name != "utils"
+            and p.name not in ("crosswalks.py", "exposure.py", "panels.py")}
     assert mods <= set(R.FROZEN_PATHS)
     for p in R.FROZEN_PATHS:
         assert (io.ROOT / p).exists(), p
@@ -146,12 +148,12 @@ def test_runner_refuses_on_log_diff_and_config_hash(tmp_path, monkeypatch):
     dm.write_text(dm.read_text() + f"\n{doc}\n")
     ok = {**L.cfg(), "pending": {}}           # the pre-tag open items are tested separately
     R.check_frozen(ok)
-    f = repo / "src/ailabor/analysis/p4_estimators.py"
+    f = repo / "src/juniors/analysis/estimators.py"
     f.write_text(f.read_text() + "\n# edit\n")
     with pytest.raises(SystemExit, match="differs"):
         R.check_frozen(ok)
     subprocess.run(["git", "-C", str(repo), "checkout", "--",
-                    "src/ailabor/analysis/p4_estimators.py"], check=True)
+                    "src/juniors/analysis/estimators.py"], check=True)
     R.check_frozen(ok)
     c = {**L.cfg(), "pending": {"x": "open"}}
     with pytest.raises(SystemExit, match="open items"):
@@ -196,7 +198,7 @@ def test_config_complete():
 
 
 def test_naics_bridge_components_and_oews_members():
-    _need_pulls("p4_naics")
+    _need_pulls("naics")
     u = L.naics_units()
     assert u["22:5132"] == "5132" and u["17:5112"] == "5132"     # software publishers
     assert u["22:5415"] == "5415"
@@ -209,7 +211,7 @@ def test_naics_bridge_components_and_oews_members():
 
 
 def test_panel_cells_band_and_unit_missingness():
-    _need_pulls("p4_naics")
+    _need_pulls("naics")
     c = L.cfg()
     rows = []
     for ind in ("5171", "5178", "5415"):

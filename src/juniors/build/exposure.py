@@ -1,4 +1,4 @@
-"""Occupation exposure measures on IPUMS OCC2010, for the treatment of the lost job (Paper 3).
+"""Occupation exposure measures on IPUMS OCC2010, for the treatment of the lost job.
 
 Measures (raw files and terms in config/sources.yaml):
 - aioe: Felten, Raj & Seamans (2021) AI Occupational Exposure, SOC 2010. Built before 2022.
@@ -20,13 +20,13 @@ Measures (raw files and terms in config/sources.yaml):
 - ad_task_{abstract,routine,manual}, ad_rti: Autor & Dorn (2013) task content by occ1990dd, a
   non-AI routine-task benchmark. RTI = ln(routine) - ln(manual) - ln(abstract).
 
-Aggregation: SOC scores go to Census codes (most specific SOC pattern, ailabor.build.crosswalks) and
+Aggregation: SOC scores go to Census codes (most specific SOC pattern, juniors.build.crosswalks) and
 on to OCC2010, as the employment-weighted mean over the SOC codes in each OCC2010 cell. Weights are
 BLS OEWS May 2021 national employment (before ChatGPT); a SOC code without an OEWS count gets the
 mean weight of its cell, and the share of such weight is reported (*_wt_imputed). Eloundou
 O*NET-SOC codes are first averaged to 6-digit SOC (unweighted: O*NET has no employment counts).
 
-Output: data/interim/p3/exposure_occ2010.parquet. Run: python -m ailabor.build.exposure
+Output: data/interim/derived/exposure_occ2010.parquet. Run: python -m juniors.build.exposure
 """
 from __future__ import annotations
 
@@ -36,8 +36,8 @@ import zipfile
 import numpy as np
 import pandas as pd
 
-from ailabor.build.crosswalks import match_soc
-from ailabor.utils import io
+from juniors.build.crosswalks import match_soc
+from juniors.utils import io
 
 # --- pure functions (unit-tested) ----------------------------------------------------------------
 
@@ -259,7 +259,7 @@ def rti(abstract, routine, manual):
 # --- builder -------------------------------------------------------------------------------------
 
 def main() -> None:
-    interim = io.paths()["interim"] / "p3"
+    interim = io.paths()["interim"] / "derived"
     p18 = pd.read_parquet(interim / "census2018_soc_patterns.parquet")
     p10 = pd.read_parquet(interim / "census2010_soc_patterns.parquet")
     c18 = pd.read_parquet(interim / "census2018_to_occ2010.parquet").rename(

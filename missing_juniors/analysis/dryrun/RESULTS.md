@@ -1,26 +1,26 @@
-# Paper 4 dry run: results (simulated data only, 2026-10-31/11-01)
+# Dry run: results (simulated data only, 2026-10-31/11-01)
 
 *Re-checks after the author's decisions of 2026-11-01 and 2026-11-02: the last two sections.*
 
 Author go-ahead 2026-10-31. Run as built (design.md: parts, scenarios, seeds, replications, pass
 criteria and the 2-MCSE band rule of decision 4 unchanged). Every input is the simulated layout of
-design.md section 1; no Paper 4 data file was downloaded or opened. Files: `summary.json`
-(`p4_dryrun summarize`), `power9.json` (rule 9, `p4_power9`, from the stored replications).
+design.md section 1; no data file was downloaded or opened. Files: `summary.json`
+(`dryrun summarize`), `power9.json` (rule 9, `power9`, from the stored replications).
 
 **Run.** 56 jobs from design.md section 7 (`prepare` first, `mc` per cell with its seed, `rm`
 for the event studies, `looks`), scheduled one per core on cores 0, 1, 16–19, with at most one
 H3-type job (`prepare`, `h3`, `h3es`, `looks`) at a time. The in-code guard ran before each job;
-tmux. Scheduler log `~/ai-labor-program/logs/p4_dryrun_sched_20261031.log`, job logs
-`~/ai-labor-program/logs/p4_dryrun_20261031/`. 2026-10-31 19:34 to 11-01 04:54: **9.3 h wall;
+tmux. Scheduler log `<repo>/logs/dryrun_sched_20261031.log`, job logs
+`<repo>/logs/dryrun_20261031/`. 2026-10-31 19:34 to 11-01 04:54: **9.3 h wall;
 about 60 core-hours** (projected 43 and 7.9 h). Cores 0 and 1 are the slower Cortex-A725 cores:
 jobs placed there ran about 2.5–3× slower (`h1es` 48 s a replication against 19 s probed, and the
 H1 Rambachan–Roth chunk on core 0 took 7.2 h against about 2 h on the X925 cores; a diagnostic
 re-timing of its replications on fast cores gave 207–233 s each, so no replication was
 pathological). The H3 event-study Rambachan–Roth batches were run in 6 chunks
-(`rm --chunk i --of 6`) on cores 5–9 and 15 after Paper 7 finished, instead of the scheduler's
+(`rm --chunk i --of 6`) on cores 5–9 and 15 after another job finished, instead of the scheduler's
 single-chunk jobs, which were stopped before writing output. The rows are identical either way
 (each chunk is a subset of rows). Peak memory: 12.2 GB (H3 parts), 0.6–3.5 GB for the others. All
-Paper 4 tests (70) passed first.
+the paper's tests (70) passed first.
 
 ## Checks against the pre-set criteria
 
@@ -82,8 +82,8 @@ committed (0b324f5, 2026-11-02 01:25) before its own screening run. All re-check
 run's simulated draws. Item 1 reads the stored event-study coefficients. Items 2–4 replay the first
 run's random streams, and every replayed replication reproduced the stored first-run number it was
 checked against (largest difference 8e-12). Numbers: `fix_summary.json`
-(`python -m ailabor.analysis.p4_fix summarize`); outputs `data/interim/p4/fix20261101/` (main
-checkout, not committed); logs `~/ai-labor-program/logs/p4_fix_20261101/`. Compute: cores 5–9
+(`python -m juniors.analysis.fix summarize`); outputs `data/interim/fix20261101/` (main
+checkout, not committed); logs `<repo>/logs/fix_20261101/`. Compute: cores 5–9
 only, at most 5 processes, 2026-11-01 21:36 to 2026-11-02 05:52 (four scheduled batches, each under 4 h wall); about 41 core-hours; peak
 memory under 12 GB a process (MemAvailable never below 85 GB).
 
@@ -236,7 +236,7 @@ gate turned on the pre-test alone.
 group's one-step estimate is unbiased within simulation error in every cell except ACS +2Δ
 (+0.011, MCSE 0.004).
 
-## Coverage check of the H1/H2 test of record (author decision P4-a; 2026-11-07)
+## Coverage check of the H1/H2 test of record (author decision D-A; 2026-11-07)
 
 Design and criteria: design.md section 10 (committed before the run, 5dc6435). Real layout,
 simulated outcomes replayed from the 2026-11-05 real-layout dry run; restricted wild score

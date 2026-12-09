@@ -1,8 +1,8 @@
-"""Paper 4: tidy inputs for the figures of preregistration section 14, read from the frozen record.
+"""Tidy inputs for the figures of preregistration section 14, read from the frozen record.
 
 Post-freeze presentation code (written 2026-11-09, after the frozen real run). No estimation and no
-data read: every number comes from `papers/p4_missing_juniors/analysis/findings.yaml` as stored by
-`python -m ailabor.analysis.p4_run` (tag prereg-p4-v1 plus the logged deviation 1). The only values
+data read: every number comes from `missing_juniors/analysis/findings.yaml` as stored by
+`python -m juniors.analysis.run` (tag prereg-v1 plus the logged deviation 1). The only values
 computed here are interval endpoints that the record does not store:
 
 - 50%, 90% and 95% intervals for rows stored with an estimate and a standard error only (event
@@ -19,9 +19,9 @@ computed here are interval endpoints that the record does not store:
   matched randomization test) and the M1 bands have no 50% interval; they are drawn with their
   stored 90% and 95% intervals only.
 
-Usage (repo root): python papers/p4_missing_juniors/analysis/figures/make_inputs.py [out_dir]
+Usage (repo root): python missing_juniors/analysis/figures/make_inputs.py [out_dir]
 Writes CSVs (log points per sd of occupation exposure unless stated) to
-papers/p4_missing_juniors/figures/data/ by default.
+missing_juniors/figures/data/ by default.
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ import pandas as pd
 import yaml
 from scipy import stats
 
-ROOT = Path(__file__).resolve().parents[4]
-PAPER = ROOT / "papers" / "p4_missing_juniors"
+ROOT = Path(__file__).resolve().parents[3]
+PAPER = ROOT / "missing_juniors"
 FINDINGS = PAPER / "analysis" / "findings.yaml"
 DELTA = {"H1": 0.045, "H2": 0.045, "H3": 0.03, "S1": 0.10, "S2": 0.045}   # prereg section 2
 LEVELS = (0.5, 0.9, 0.95)
@@ -187,7 +187,7 @@ def main(out: Path) -> None:
          "p_adj": fam["S2"]["q_bh"], "adj": "BH q", "label": fam["S2"]["label"],
          "inference": "wild p; CR1 interval", **stored(s2, None)},
         {"panel": "Secondary, outside the family (no label)", "hyp": "S1",
-         "name": "S1 software, QWI new hires (descriptive, method decision P4-b)", "delta": DELTA["S1"],
+         "name": "S1 software, QWI new hires (descriptive, method decision D-B)", "delta": DELTA["S1"],
          "p": f["h1"]["s1_qwi"]["p"], "p_adj": np.nan, "adj": "", "label": "descriptive",
          "inference": "matched randomization, inverted", **iv(f["h1"]["s1_qwi"])},
         {"panel": "Secondary, outside the family (no label)", "hyp": "S1",
@@ -265,7 +265,7 @@ def main(out: Path) -> None:
 
     # ---- 6 software group against its placebo groups --------------------------------------
     rows = []
-    for name, r in (("QWI new hires (descriptive, method decision P4-b)", f["h1"]["s1_qwi"]),
+    for name, r in (("QWI new hires (descriptive, method decision D-B)", f["h1"]["s1_qwi"]),
                     ("ACS employment (secondary family)", f["h2"]["s1_acs_employment"]),
                     ("ACS pay (no label)", f["h3"]["s1_acs_pay"])):
         qs = r["placebo_quantiles"]

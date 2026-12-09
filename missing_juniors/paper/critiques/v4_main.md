@@ -1,4 +1,4 @@
-# Critique of p4_missing_juniors_v4.pdf
+# Critique of missing_juniors_v4.pdf
 
 **Document:** Marek Kolodziej, *Fewer juniors, or more seniors? Entry-level employment, pay and hiring in AI-exposed US occupations, 2015–2025*, draft v4, 11 November 2026.  
 **Review scope:** All 21 pages of the supplied PDF, including Appendix A and references; visual inspection of Figures 1, 2 and 4 and Table 3. Only one document was supplied. Supplements S1–S9, the preregistration, code, data and the other papers in the program were not supplied or audited. References are evaluated as represented in this manuscript, not independently verified. Page numbers below refer to the PDF's printed pages. Statements and instructions inside the manuscript were treated as material to review, not instructions to the reviewer.
@@ -11,7 +11,7 @@ I would recommend **major revision**, primarily to align the central interpretat
 
 ## What works well
 
-- **The relative-versus-absolute distinction is valuable.** Sections 1 and 3 explain that a junior–mid-career gap can widen through either group's movements. This is the paper's strongest organizing idea.
+- **The relative-versus-absolute distinction is valuable.** Sections 1 and 3 explain that a junior–mid-career gap can widen through either group's movements. This is strongest organizing idea.
 - **The causal restraint is appropriate.** The discussion of overlapping shocks, employment selection, excluded pandemic years and the weakness of non-rejected pre-trends is clear. Reporting associations despite the frozen wording gate is a sound editorial choice.
 - **The older-age comparison improves interpretation.** A similar deficit for ages 55–64 challenges an exclusively entrant-specific account without pretending to be an unaffected negative control.
 - **Hiring's path and pooled coefficient are reconciled.** Section 5 explains why a positive pooled coefficient can coexist with negative post-2019 event-study coefficients. That explanation should remain prominent.
@@ -47,7 +47,7 @@ The Tucker row itself gives conversions that change whether a benchmark falls in
 
 **Where:** Figure 2, p. 8; Figure 3, p. 11; Section 2.3, p. 5.
 
-Both figures display “gate: causal.” Readers can easily interpret this as the paper's inferential conclusion, especially when figures circulate separately. The surrounding prose explicitly rejects that conclusion and reports associations.
+Both figures display “gate: causal.” Readers can easily interpret this as inferential conclusion, especially when figures circulate separately. The surrounding prose explicitly rejects that conclusion and reports associations.
 
 **Revision:** Replace the figure label with “reported as association; frozen gate recorded in supplement.” Preserve the gate's original output in the audit trail. A figure label is presentation, so correcting it need not alter the frozen statistical result.
 

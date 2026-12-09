@@ -1,5 +1,5 @@
 {
-  "figure": "p4_timing",
+  "figure": "timing",
   "path": "vector",
   "reasons": [],
   "marks_per_layer": {
@@ -35,9 +35,9 @@
   "min_text_pt": 8,
   "font": "Source Sans 3",
   "files": {
-    "pdf": "p4_timing.pdf",
-    "png_light": "p4_timing-light.png",
-    "png_dark": "p4_timing-dark.png"
+    "pdf": "timing.pdf",
+    "png_light": "timing-light.png",
+    "png_dark": "timing-dark.png"
   },
   "versions": {
     "R": "4.6.1",
@@ -46,12 +46,12 @@
     "ggrastr": "1.0.2"
   },
   "png_quantized": {
-    "p4_timing-dark.png": {
+    "timing-dark.png": {
       "colors": 256,
       "bytes_before": 48721,
       "bytes_after": 48712
     },
-    "p4_timing-light.png": {
+    "timing-light.png": {
       "colors": 256,
       "bytes_before": 48373,
       "bytes_after": 48368

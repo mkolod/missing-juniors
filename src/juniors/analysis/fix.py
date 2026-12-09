@@ -1,16 +1,16 @@
-"""Paper 4 dry run: re-checks for the author's decisions of 2026-11-01 on PR #124 (simulated data
-only; design and pass criteria fixed in papers/p4_missing_juniors/analysis/dryrun/design.md
+"""Dry run: re-checks for the author's decisions of 2026-11-01 on PR #124 (simulated data
+only; design and pass criteria fixed in missing_juniors/analysis/dryrun/design.md
 section 8 before any re-check was run).
 
 Every re-check reuses the first dry run's simulated draws. Where the first run's files hold what is
 needed (the event-study coefficients and covariances of check 3) they are read; otherwise the
-replication stream of the first run is REPLAYED: the same `default_rng` key as `p4_dryrun.mc`, the
+replication stream of the first run is REPLAYED: the same `default_rng` key as `dryrun.mc`, the
 same calls in the same order (outcome draw, then the randomisation draws), so replication r gets
 the identical outcome. Each replayed job checks that it reproduces a stored number of the first run
 (`verify_*` columns). New random numbers (score-bootstrap weights, matched placebo groups) come
 from separate streams keyed by replication, so they never shift the replayed stream.
 
-Commands (python -m ailabor.analysis.p4_fix ...), all behind p4_dryrun's compute guard:
+Commands (python -m juniors.analysis.fix ...), all behind dryrun's compute guard:
   rm      --file F --mode zero|step [--mbar 1] [--grid wide] [--chunk i --of n]
           item 1: Rambachan-Roth variant (a) "zero" or (b) "step" on a stored event-study file
   h1es    --pretrend L [--chunk i --of n]
@@ -40,18 +40,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
-FIX = Path(os.environ.get("P4_FIX_OUT", dr.ROOT / "data" / "interim" / "p4" / "fix20261101"))
+FIX = Path(os.environ.get("JUNIORS_FIX_OUT", dr.ROOT / "data" / "interim" / "fix20261101"))
 TAG = 20261101                       # suffix of every new random stream
 M_MATCH = 20                         # S1 matched pool: nearest units per group member (design 8)
 B_RATE = 199
 
 
 def _key(part: str, scenario: str, seed: int, phi: float = 1.0, pretrend: float = 0.0) -> list:
-    """The first run's stream key (p4_dryrun.mc)."""
+    """The first run's stream key (dryrun.mc)."""
     return [seed, list(dr.SCENARIOS).index(scenario), dr.PARTS.index(part), int(phi * 10),
             round(pretrend * 1e4)]
 

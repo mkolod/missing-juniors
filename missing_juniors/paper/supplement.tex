@@ -1,4 +1,4 @@
-% Paper 4, manuscript v9.7 (2026-12-02; v9.7 adds the execution-vs-judgment arithmetic, section sec:v97, no frozen
+% Manuscript v9.7 (2026-12-02; v9.7 adds the execution-vs-judgment arithmetic, section sec:v97, no frozen
 % number changed; v9.6.1 2026-11-26, v9.6.1 ports the author's prose revision of v9.6, no new
 % numbers; v9.6 adds the replication lookup, the 2010-11 sample correction,
 % the bounded concordance claim with check V96-1, exact limits for the conditional counts and the scales note;
@@ -75,7 +75,7 @@ check. \emph{Rebuild} needs only the stored outputs (\path{make_tables.py}, \pat
 \toprule
 Result & Where & Status & Program (reproduce) & Data \\
 \midrule
-Headline employment gradient; pay; hiring & Main Tab.~\ref{M-tab:hyp}--\ref{M-tab:rob}; \ref{sec:hypfull}, \ref{sec:h1full} & frozen & \path{ailabor.analysis.p4_run} (record \path{findings.yaml}) & ACS, QWI, J2J, CPS \\
+Headline employment gradient; pay; hiring & Main Tab.~\ref{M-tab:hyp}--\ref{M-tab:rob}; \ref{sec:hypfull}, \ref{sec:h1full} & frozen & \path{juniors.analysis.run} (record \path{findings.yaml}) & ACS, QWI, J2J, CPS \\
 22-group test of record & Main Fig.~\ref{M-fig:inference}; \ref{sec:v92} & added 17 Nov & \path{exploratory_v92.py k1} & ACS \\
 Its wide-grid inversion check & \ref{sec:v94} & added 23 Nov & \path{exploratory_v95.py v1} & ACS \\
 Influence of major groups, against the simulations & Main \ref{M-sec:depend}; Tab.~\ref{tab:v94infl}--\ref{tab:v95infl} & added 18, 23 Nov & \path{exploratory_v94.py m1}; \path{exploratory_v95.py v2} & ACS; simulated \\
@@ -85,11 +85,11 @@ Level counts & Main Fig.~\ref{M-fig:decomp}; Tab.~\ref{tab:v94sdr} & added 12, 1
 Accounting split & Main Tab.~\ref{M-tab:decomp}; \ref{sec:decomp} & added 12--17 Nov & \path{decomposition_v5.py}; \path{exploratory_v9.py c5}; \path{exploratory_v92.py k4} & ACS \\
 Joint age-band contrasts & Main \ref{M-sec:h2}; Tab.~\ref{tab:v9bands} & added 16 Nov & \path{exploratory_v9.py c6} & ACS \\
 Pay-sample selection & Main \ref{M-sec:h3}; \ref{sec:selection}, Tab.~\ref{tab:v9sel} & added 14, 16 Nov & \path{exploratory_v6.py e2acs, c4}; \path{exploratory_v9.py c7} & ACS \\
-CPS, with the common window & Main \ref{M-sec:h2}, \ref{M-sec:secondary}; Tab.~\ref{tab:cps}, \ref{tab:v94cps} & frozen; added 14--18 Nov & \path{p4_run}; \path{exploratory_v6.py c2}; \path{exploratory_v9.py c3}; \path{exploratory_v94.py m6} & IPUMS CPS \\
+CPS, with the common window & Main \ref{M-sec:h2}, \ref{M-sec:secondary}; Tab.~\ref{tab:cps}, \ref{tab:v94cps} & frozen; added 14--18 Nov & \path{run}; \path{exploratory_v6.py c2}; \path{exploratory_v9.py c3}; \path{exploratory_v94.py m6} & IPUMS CPS \\
 Concordance audit; without doubtful cells & \ref{sec:v9other}; Tab.~\ref{tab:v94concord} & added 16, 18, 26 Nov & \path{exploratory_v9.py c4a}; \path{exploratory_v94.py m3}; \path{exploratory_v96.py} & ACS, Census titles \\
 May 2019 exposure weights & Main \ref{M-sec:rob}; \ref{sec:v94} & added 20 Nov & \path{exploratory_v94.py m4} & ACS, OEWS 2019 \\
 Employment rate of 22--25s & Main \ref{M-sec:h2}; \ref{sec:run} & corrected 11 Nov & \path{audit_employment_rate.py} & ACS \\
-Simulations & Main App.~\ref{M-app:sims}; \ref{sec:dryrun}--\ref{sec:v92} & selection before 9 Nov; validation 16--17 Nov & \path{src/.../p4_dryrun.py}; \path{sims_v9.py}; \path{sims_v92.py} & none (simulated) \\
+Simulations & Main App.~\ref{M-app:sims}; \ref{sec:dryrun}--\ref{sec:v92} & selection before 9 Nov; validation 16--17 Nov & \path{src/.../dryrun.py}; \path{sims_v9.py}; \path{sims_v92.py} & none (simulated) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -145,8 +145,8 @@ Section~\ref{sec:v9} compares merged cells, single-code cells and SOC minor grou
 
 \paragraph{Correction in v9.6.} The 2010 codes enter both the annex's synthetic-cohort base and the first two years
 of the 2010--2013 placebo baseline (compared with 2015--2017, main Table~\ref{M-tab:rob}). Earlier prose mentioned
-only the annex. The configuration (\path{config/p4_prereg.yaml}, \texttt{acs\_placebo}) and loader
-(\path{p4_load._occ_vintage}) confirm the table label. The frozen employment placebo used 6,629 cells over seven
+only the annex. The configuration (\path{config/prereg.yaml}, \texttt{acs\_placebo}) and loader
+(\path{load._occ_vintage}) confirm the table label. The frozen employment placebo used 6,629 cells over seven
 years. The employment and pay placebo estimates stand.
 
 \paragraph{Earnings.} We require positive wage and salary earnings, 35 or more usual hours, 50--52 weeks (WKW = 1
@@ -587,7 +587,7 @@ Published result & Ours & Direction \\
 The frozen event studies of junior employment and the pay gap, reference 2019, with 2020--2022 excluded by
 design (frozen record; employment CR1 and pay CR3 standard errors in parentheses, not the tests of record).
 The employment path with 2021--2022 restored is in the main text (Section~\ref{M-sec:timing}); the plot of
-these coefficients is \path{figures/p4_es_h2_h3.pdf}.
+these coefficients is \path{figures/es_h2_h3.pdf}.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -607,14 +607,14 @@ joint $p$ of record. RM: relative-magnitude interval at $\bar M=1$.}\label{tab:e
 %==================================================================================================
 \section{The bootstrap algorithm}\label{sec:algo}
 
-One function, \path{p4_estimators.ppml_wild_record}, implements the employment test, hiring test and major-group
+One function, \path{estimators.ppml_wild_record}, implements the employment test, hiring test and major-group
 check. The calls differ only in their cluster codes (occupations, bridged industries or major groups). The box
 specifies the statistic, draws and interval inversion. Software versions are in \path{uv.lock}.
 Section~\ref{sec:v94} checks the connected-acceptance-set assumption on a wide grid for the 22-group result.
 
 \begin{center}
 \fbox{\begin{minipage}{0.95\textwidth}\small
-\textbf{Restricted wild score bootstrap with test inversion} (frozen code, tag \texttt{prereg-p4-v1})
+\textbf{Restricted wild score bootstrap with test inversion} (frozen code, tag \texttt{prereg-v1})
 \begin{enumerate}[leftmargin=1.4em]
 \item \emph{Draws.} One $B\times G$ matrix $W$ of Webb six-point weights ($\pm\sqrt{3/2}$, $\pm1$,
 $\pm\sqrt{1/2}$, equally likely) is drawn once from the stage's own random stream (config seed and stage
@@ -655,8 +655,8 @@ checked them, so the figures in this section are selection-stage diagnostics. A 
 seeds, with the methods held fixed, and separate stress designs were run after the freeze
 (Section~\ref{sec:v9}).
 
-\paragraph{The simulation designs.} Code: \texttt{src/ailabor/analysis/p4\_sim.py} (generators),
-\texttt{p4\_realdry.py} (real layouts), \texttt{p4\_dryrun.py} (summaries and criteria); every parameter
+\paragraph{The simulation designs.} Code: \texttt{src/juniors/analysis/sim.py} (generators),
+\texttt{realdry.py} (real layouts), \texttt{dryrun.py} (summaries and criteria); every parameter
 below is a stated assumption, not an estimate from data.
 \emph{Layouts: what is fixed and what is simulated.} Fixed in every run (selection, fresh-seed and
 stress): the QWI state $\times$ bridged industry $\times$ band $\times$ quarter grid with its actual
@@ -697,7 +697,7 @@ Carlo standard errors (at the nominal rate) outside the band.
 and explains the choices concerning CR1, randomization inference and rate control. The first software placebo
 pool rejected too often (QWI sizes 0.140 and 0.110). Size-matched pools gave 0.064 for ACS and 0.075 for QWI on
 simulated layouts. On the real layout the QWI test had size 0.105 and coverage 0.885, so it is descriptive (method
-decision P4-b, 5 November 2026, distinct from Paper~4b). Bootstrap bias correction and clustered first-step
+decision D-B, 5 November 2026, distinct from Paper~4b). Bootstrap bias correction and clustered first-step
 calibration both failed screening for rate control. Split-half calibration passed screening (0.915, 0.955) and
 failed confirmation (0.945, 0.890).
 
@@ -991,7 +991,7 @@ The intervals under both weightings and both bootstraps are in main Table~\ref{M
 the stored intervals exactly).
 The two slopes are strongly correlated across draws (\CmOccCorr{} resampling occupations, \CmMgCorr{}
 resampling major groups), which is why the relative slope is far better determined than its parts (the draws lie along the
-diagonal $b_S=b_J$; plot: \path{figures/p4_decomp_joint.pdf}). With juniors' own weights the junior slope is \JwJ{} and the relative slope
+diagonal $b_S=b_J$; plot: \path{figures/decomp_joint.pdf}). With juniors' own weights the junior slope is \JwJ{} and the relative slope
 \JwR; its majority contrast, \JwMaj, has a 95\% interval of \JwOccMaj{} resampling occupations and
 \JwMgMaj{} resampling major groups. Under the major-group bootstrap the relative slope is non-negative in
 \CmMgNonneg\% (common) and \JwMgNonneg\% (junior weights) of draws, so the ratio share is not a usable
@@ -1154,11 +1154,11 @@ Survey and window & Estimate & Occupations & Major groups \\
 \FloatBarrier
 \section{The run and what the record lacks}\label{sec:run}
 
-\paragraph{Provenance.} The plan is in \texttt{preregistration/p4\_missing\_juniors.md}. The project froze it at
-git tag \texttt{prereg-p4-v1} on commit 2a0f027 (merged 8 November 2026) and logged the tag on 9 November. This was
+\paragraph{Provenance.} The plan is in \texttt{preregistration/missing\_juniors.md}. The project froze it at
+git tag \texttt{prereg-v1} on commit 2a0f027 (merged 8 November 2026) and logged the tag on 9 November. This was
 an internal freeze. No public time-stamped registration or archived release exists yet.
 
-\paragraph{Run.} \texttt{python -m ailabor.analysis.p4\_run}, 9 November 2026, from commit 09bd861
+\paragraph{Run.} \texttt{python -m juniors.analysis.run}, 9 November 2026, from commit 09bd861
 (the tag plus deviation 1); the runner refused to start unless the tag existed, the frozen files were
 unchanged except for a diff whose sha256 was logged, the configuration hash matched and every raw
 input matched its provenance hash. Wall clock 35 min 40 s (29.3 min in the analysis), peak resident
@@ -1176,10 +1176,10 @@ by \path{paper/make_manifest.py}; also typeset in \path{paper/tables/supp_hashes
 \paragraph{Files and versions.} Script and output names retain the draft version that introduced them, from
 \path{decomposition_v5.py} to \path{sims_v92.py}. The project has stored bootstrap and simulation draws since v8.
 Regeneration uses the frozen seeds and preserves the original record. The employment-rate audit has a unit test in
-\path{tests/unit/test_p4_employment_rate_audit.py}. Hashes establish file identity. The decisions log supplies the
+\path{tests/unit/test_employment_rate_audit.py}. Hashes establish file identity. The decisions log supplies the
 chronology.
 
-The internal freeze (\texttt{prereg-p4-v1}) and first outcome run date to 9 November 2026. The latest analysis was
+The internal freeze (\texttt{prereg-v1}) and first outcome run date to 9 November 2026. The latest analysis was
 the execution-vs-judgment arithmetic of 2 December (Section~\ref{sec:v97}). These PDFs were built \BuildDate{} from commit \texttt{\BuildCommit} (working tree
 \BuildClean). The project has no immutable release yet, pending the author's approval for a tag. The JSON manifest
 retains its v6 filename and is regenerated for each draft. For v9.7 it covers outputs through that arithmetic (\path{exploratory_v97/absorption.json}), including the

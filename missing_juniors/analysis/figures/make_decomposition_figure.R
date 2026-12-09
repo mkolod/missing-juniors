@@ -1,12 +1,12 @@
-# Paper 4 v5: post-freeze descriptive decomposition figure (docs/decisions.md 2026-11-12, specified
+# v5 post-freeze descriptive decomposition figure (docs/decisions.md 2026-11-12, specified
 # before running). Draws the tidy CSVs written by analysis/decomposition_v5.py; no estimation here.
 # Usage (repo root):
-#   Rscript papers/p4_missing_juniors/analysis/figures/make_decomposition_figure.R [data_dir] [out_dir]
-source("R/figures/theme_ailabor.R")
+#   Rscript missing_juniors/analysis/figures/make_decomposition_figure.R [data_dir] [out_dir]
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages(library(patchwork))
 args <- commandArgs(trailingOnly = TRUE)
-data_dir <- if (length(args) >= 1) args[1] else "papers/p4_missing_juniors/analysis/decomposition_v5"
-out <- if (length(args) >= 2) args[2] else "papers/p4_missing_juniors/figures"
+data_dir <- if (length(args) >= 1) args[1] else "missing_juniors/analysis/decomposition_v5"
+out <- if (length(args) >= 2) args[2] else "missing_juniors/figures"
 blue <- AIL_OKABE_ITO[["blue"]]
 verm <- AIL_OKABE_ITO[["vermillion"]]
 green <- AIL_OKABE_ITO[["green"]]
@@ -35,7 +35,7 @@ fig <- function(mode) {
                        limits = c(0.7, 6.4)) +
     labs(subtitle = "Employment in 2023–24, index 2015–19 = 100\n(absolute; 475 occupations; no intervals)",
          x = "exposure quintile", y = "index") +
-    theme_ailabor(mode) + theme(plot.margin = margin(6, 40, 6, 6))
+    theme_paper(mode) + theme(plot.margin = margin(6, 40, 6, 6))
   b <- ggplot() +
     geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
     ail_pointintervals(cp, green, mode, x = "row", horizontal = TRUE, levels = c(0.9, 0.95)) +
@@ -43,7 +43,7 @@ fig <- function(mode) {
     scale_x_continuous(labels = function(x) num(x)) +
     labs(subtitle = "Common-weight decomposition of the relative\ngradient (log points per sd; 455 occupations)",
          x = "log points per sd", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
   (a | b) + plot_layout(widths = c(1.1, 1)) +
     plot_annotation(
       title = "Post-freeze decomposition: junior and mid-career components of the relative gap",
@@ -52,6 +52,6 @@ fig <- function(mode) {
         "log growth on exposure, common base-period weights; they sum exactly to the relative slope. 90/95% intervals from an",
         "occupation pairs bootstrap (999 draws). Descriptive, specified before running (decisions 2026-11-12); not the frozen PPML estimate.",
         sep = "\n"),
-      theme = theme_ailabor(mode))
+      theme = theme_paper(mode))
 }
-ail_save(fig, "p4_decomposition", out, height = 3.9)
+ail_save(fig, "decomposition", out, height = 3.9)

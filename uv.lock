@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "ailabor"
+name = "juniors"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -59,7 +59,7 @@ fast = [
     { name = "jax", version = "0.10.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "jax", version = "0.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-p11 = [
+nk = [
     { name = "econpizza" },
     { name = "jax", version = "0.10.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "jax", version = "0.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -73,12 +73,12 @@ requires-dist = [
     { name = "diff-diff" },
     { name = "differences", specifier = ">=0.2" },
     { name = "duckdb", specifier = ">=1.0" },
-    { name = "econpizza", marker = "extra == 'p11'", specifier = "==0.6.10" },
+    { name = "econpizza", marker = "extra == 'nk'", specifier = "==0.6.10" },
     { name = "ipumspy", specifier = ">=0.5" },
     { name = "ipykernel", marker = "extra == 'dev'", specifier = ">=6" },
     { name = "ivmodels" },
     { name = "jax", marker = "extra == 'fast'", specifier = ">=0.4" },
-    { name = "jax", marker = "extra == 'p11'", specifier = ">=0.4" },
+    { name = "jax", marker = "extra == 'nk'", specifier = ">=0.4" },
     { name = "lifelines", specifier = ">=0.29" },
     { name = "linearmodels", specifier = ">=6.0" },
     { name = "matplotlib", specifier = ">=3.9" },
@@ -88,7 +88,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.2" },
     { name = "polars", specifier = ">=1.0" },
     { name = "pyarrow", specifier = ">=16" },
-    { name = "pydsge", marker = "extra == 'p11'", specifier = "==0.2.6" },
+    { name = "pydsge", marker = "extra == 'nk'", specifier = "==0.2.6" },
     { name = "pydynpd" },
     { name = "pyfixest", specifier = ">=0.30" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
@@ -108,7 +108,7 @@ requires-dist = [
     { name = "wildboottest" },
     { name = "xlrd", specifier = ">=2.0.2" },
 ]
-provides-extras = ["fast", "p11", "dev"]
+provides-extras = ["fast", "nk", "dev"]
 
 [[package]]
 name = "annotated-doc"

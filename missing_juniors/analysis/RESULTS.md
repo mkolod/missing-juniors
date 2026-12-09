@@ -1,7 +1,7 @@
-# Paper 4: results of the frozen real run
+# Results of the frozen real run
 
-**Run.** `python -m ailabor.analysis.p4_run` from the `p4-results` worktree at commit 09bd861: the
-tag `prereg-p4-v1` (commit 2a0f027, the author's merge of PR #151) plus the logged post-freeze
+**Run.** `python -m juniors.analysis.run` from the `results` worktree at commit 09bd861: the
+tag `prereg-v1` (commit 2a0f027, the author's merge of PR #151) plus the logged post-freeze
 deviation 1 (below). The runner's guard passed: tag present, the sha256 of the diff of the frozen
 paths from the tag (b19cb4ac…5203) logged in docs/decisions.md, config sha256 bcc27c09…e45c equal to
 the tagged config, preregistration sha256 1b5a70ae…07f1 logged, every raw input equal to its
@@ -9,8 +9,8 @@ provenance sha256. `findings_meta.json` records the tag, tag commit, head 09bd86
 and both hashes; the frozen-path diff hash was recomputed for this write-up and matches the logged
 one. Finished 2026-11-09 08:17:56 PT (16:17:56 UTC); wall clock 35 min 40 s from launch (07:42:17
 PT), of which 1,758 s (29.3 min) inside `run_all`; peak RSS 31.9 GiB, lowest MemAvailable
-59 GiB, both at 08:12 during the H3 stage. Log `logs/p4_run_real_20261109c.log`,
-memory trace `logs/p4_guard_20261109c.log` (both gitignored, in the worktree). Outputs:
+59 GiB, both at 08:12 during the H3 stage. Log `logs/run_real_20261109c.log`,
+memory trace `logs/guard_20261109c.log` (both gitignored, in the worktree). Outputs:
 `findings.yaml` (sha256 ec776f52…28b1) and `findings_meta.json`.
 
 Every number below is from `findings.yaml`. Units are log points per sd of occupation exposure
@@ -19,7 +19,7 @@ Every number below is from `findings.yaml`. Units are log points per sd of occup
 < 0.05; BH q < 0.10 in the secondary family), *no difference of practical size* (the 90% interval
 inside (−Δ, +Δ), two one-sided tests at 5%), *inconclusive* (neither, never read as "no effect").
 They sit in a column and are not verdicts. Intervals are 90% and 95%; the tests of record are the
-restricted wild score bootstrap with inverted intervals for H1 and H2 (decision P4-a), CR3 with
+restricted wild score bootstrap with inverted intervals for H1 and H2 (decision D-A), CR3 with
 t(G − 1) for H3, the matched randomisation test with inverted intervals for S1, and the wild score
 bootstrap p for S2. Robustness, placebo and subgroup rows use CR1 (CR3 for H3), section 7. Nothing
 here was added after the freeze except the figures (marked as post-freeze presentation) and the
@@ -56,7 +56,7 @@ in exposed work.
 **The H3 label (author decision 2026-11-09: both, in this order).** H3 meets both preregistered
 conditions: Holm p 0.010 < 0.05 (*detected*) and a 90% interval inside ±0.03 (*no difference of
 practical size*). Section 2 does not say which label wins when both hold; the frozen code
-(`p4_estimators.decide`) gives *detected* precedence, so `findings.yaml` says *detected*. H3 is
+(`estimators.decide`) gives *detected* precedence, so `findings.yaml` says *detected*. H3 is
 reported as **"detected, and smaller than the practical-size margin"**: a small positive relative
 pay gain for juniors.
 
@@ -329,7 +329,7 @@ randomisation test. Outside the family:
 
 | S1 row | β | 90% CI | 95% CI | p | Status |
 |---|---|---|---|---|---|
-| QWI new hires, matched test | −0.113 | [−0.367, +0.141] | [−0.387, +0.161] | 0.501 | descriptive (P4-b: failed the real-layout size check at φ = 1); no label |
+| QWI new hires, matched test | −0.113 | [−0.367, +0.141] | [−0.387, +0.161] | 0.501 | descriptive (D-B: failed the real-layout size check at φ = 1); no label |
 | ACS pay (H3 contrast), matched test | +0.018 | [−0.044, +0.079] | [−0.083, +0.119] | 0.554 | no label (not in a family) |
 | QWI, CR1 (not of record) | −0.116 (se 0.041) | [−0.183, −0.049] | [−0.196, −0.037] | 0.004 | the group's CR1 interval covered about half the time in the dry run |
 | ACS employment, CR1 (not of record) | +0.067 (se 0.023) | [+0.029, +0.105] | [+0.022, +0.112] | 0.004 | as above |
@@ -473,7 +473,7 @@ level; the projection is of the relative shortfall.
   management and office occupations.
 
 **Hand-offs (section 17).** β₂ (−0.038 [−0.058, −0.014] at 90%), β₃ (+0.009 [+0.004, +0.015]) and
-M1 by major group go to Paper 7 (pipeline-risk dimension, senior-supply path) and Paper 4b, with the
+M1 by major group are handed to follow-up work (pipeline-risk dimension, senior-supply path), with the
 S6 and placebo-age caveats.
 
 ## Prior art (section 16 table, filled after the run)
@@ -500,13 +500,13 @@ Rule as above (agree / differ / not comparable). Their numbers as recorded in se
 
 ## The run, and what the record lacks
 
-**Deviation 1 (logged before the run; docs/decisions.md, 2026-11-09, "Paper 4 post-freeze
+**Deviation 1 (logged before the run; docs/decisions.md, 2026-11-09, "the paper post-freeze
 deviation 1, 2014 ACS outcome types").** The first real launch (06:45 PT) grew to 94.5 GB because
 the 2014 ACS extract stores WAGP and WKHP as text (text × integer repeats the string); it was
-stopped at 06:51 before any estimate. The in-process watchdog (`p4_dryrun.start_mem_watchdog`,
+stopped at 06:51 before any estimate. The in-process watchdog (`dryrun.start_mem_watchdog`,
 SIGTERM below 40 GB MemAvailable) did not fire: the main thread held the interpreter lock inside
 one long C call, so the watchdog thread never ran. The author approved a loader fix
-(`p4_load.numeric_outcomes`: text outcome columns to numbers, blank to missing, any other text
+(`load.numeric_outcomes`: text outcome columns to numbers, blank to missing, any other text
 raises) and a runner change that accepts a diff from the tag only if its sha256 is logged (commit
 6c0559a; diff sha256 b19cb4ac…5203, recomputed and matching). The 2014 ACS enters only
 robustness 7a of H2 and H3 (pre window from 2012) and the 2014 employment rate; the main
@@ -521,7 +521,7 @@ the in-process watchdog cannot interrupt a C call and that an outside guard is n
 
 **Warnings in the log ("divide by zero encountered in log").** 621 during the H1 robustness stage
 and 3 during the H2 robustness stage, all from one line,
-`p4_estimators.rate_sensitivity`: `np.log(g[1]) - np.log(g[0])`, the national junior–senior log
+`estimators.rate_sensitivity`: `np.log(g[1]) - np.log(g[0])`, the national junior–senior log
 hires gap of step 1 of the rate control (robustness 9). A read-only check of the inputs (no
 estimate) found 15 unit-quarters with zero national senior hires and 23 with zero junior hires in
 2005Q1–2019Q4, all in two bridged units: NAICS 4821 rail transportation (27 of its 60 quarters)
@@ -563,7 +563,7 @@ its CR1 90% interval; *detected* takes precedence over *no difference of practic
 ## Figures (post-freeze presentation, prereg. section 14)
 
 Drawn after the run from `findings.yaml` only (`analysis/figures/make_inputs.py` writes tidy CSVs
-to `figures/data/`, `analysis/figures/make_figures.R` draws them with `R/figures/theme_ailabor.R`;
+to `figures/data/`, `analysis/figures/make_figures.R` draws them with `R/figures/theme_paper.R`;
 no estimation). Intervals: 50/90/95% where the record stores an se (the method checked against
 the stored 90/95% endpoints), 90/95% only for the inverted intervals of record (H1, H2, S1) and M1.
 Grey shading: ±Δ from section 2.
@@ -571,65 +571,65 @@ Grey shading: ±Δ from section 2.
 1. Junior hires event study (H1):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_es_h1-dark.png">
-  <img alt="H1 quarterly event study: the gradient rises from −0.07 in 2015 to 0 in 2019 and sits 0 to 0.05 below 2019 after 2022" src="../figures/p4_es_h1-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/es_h1-dark.png">
+  <img alt="H1 quarterly event study: the gradient rises from −0.07 in 2015 to 0 in 2019 and sits 0 to 0.05 below 2019 after 2022" src="../figures/es_h1-light.png" width="800">
 </picture>
 
 2. Junior employment and pay event studies (H2, H3):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_es_h2_h3-dark.png">
-  <img alt="H2 yearly event study flat before 2019 and −0.032, −0.055 in 2023–24; H3 flat before and +0.010, +0.006 after" src="../figures/p4_es_h2_h3-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/es_h2_h3-dark.png">
+  <img alt="H2 yearly event study flat before 2019 and −0.032, −0.055 in 2023–24; H3 flat before and +0.010, +0.006 after" src="../figures/es_h2_h3-light.png" width="800">
 </picture>
 
 3. Levels by exposure quintile (S6):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_levels_quintiles-dark.png">
-  <img alt="S6: ACS senior employment rises 0.13–0.21 in exposure quintiles 3–5 while junior employment is flat; QWI hires show no pattern" src="../figures/p4_levels_quintiles-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/levels_quintiles-dark.png">
+  <img alt="S6: ACS senior employment rises 0.13–0.21 in exposure quintiles 3–5 while junior employment is flat; QWI hires show no pattern" src="../figures/levels_quintiles-light.png" width="800">
 </picture>
 
 4. All estimates against their margins:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_estimates-dark.png">
-  <img alt="Coefficient plot: H2 and H3 detected, H1, S1 and S2 inconclusive, against their margins" src="../figures/p4_estimates-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/estimates-dark.png">
+  <img alt="Coefficient plot: H2 and H3 detected, H1, S1 and S2 inconclusive, against their margins" src="../figures/estimates-light.png" width="800">
 </picture>
 
 5. Robustness and exposure measures, H1, H2, H3:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_robustness_h1-dark.png">
-  <img alt="H1 robustness ladder" src="../figures/p4_robustness_h1-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/robustness_h1-dark.png">
+  <img alt="H1 robustness ladder" src="../figures/robustness_h1-light.png" width="800">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_robustness_h2-dark.png">
-  <img alt="H2 robustness ladder" src="../figures/p4_robustness_h2-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/robustness_h2-dark.png">
+  <img alt="H2 robustness ladder" src="../figures/robustness_h2-light.png" width="800">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_robustness_h3-dark.png">
-  <img alt="H3 robustness ladder" src="../figures/p4_robustness_h3-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/robustness_h3-dark.png">
+  <img alt="H3 robustness ladder" src="../figures/robustness_h3-light.png" width="800">
 </picture>
 
 6. Software group against its placebo groups (S1):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_s1_placebo-dark.png">
-  <img alt="S1: the software statistic lies inside the placebo distribution for QWI hires, ACS employment and ACS pay" src="../figures/p4_s1_placebo-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/s1_placebo-dark.png">
+  <img alt="S1: the software statistic lies inside the placebo distribution for QWI hires, ACS employment and ACS pay" src="../figures/s1_placebo-light.png" width="800">
 </picture>
 
 7. Who loses (S5 coefficients; jobs and pay by group are not in the record):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_s5_groups-dark.png">
-  <img alt="S5: H2 and H3 by education, sex, race and origin, nativity" src="../figures/p4_s5_groups-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/s5_groups-dark.png">
+  <img alt="S5: H2 and H3 by education, sex, race and origin, nativity" src="../figures/s5_groups-light.png" width="800">
 </picture>
 
 8. Pipeline projection (M1):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../figures/p4_m1_projection-dark.png">
-  <img alt="M1: projected next-stage shortfall by major group in 2032 and 2033, largest in computer, business, management and office occupations" src="../figures/p4_m1_projection-light.png" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/m1_projection-dark.png">
+  <img alt="M1: projected next-stage shortfall by major group in 2032 and 2033, largest in computer, business, management and office occupations" src="../figures/m1_projection-light.png" width="800">
 </picture>

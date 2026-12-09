@@ -1,4 +1,4 @@
-"""Paper 4 section 11 and M1 formulas on a toy panel against hand-computed values (section 13
+"""The paper section 11 and M1 formulas on a toy panel against hand-computed values (section 13
 check 6, exact), plus the reporting machinery: Holm and Benjamini-Hochberg (section 7), the
 section 2 labels, the pre-trend gate (section 8), the joint Wald test, SDR standard errors and
 replicate factors, exposure quintile bins, and the leave-one-out loop (robustness 16)."""
@@ -8,7 +8,7 @@ import pytest
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-from ailabor.analysis import p4_estimators as est
+from juniors.analysis import estimators as est
 
 E = np.array([-0.5, 0.0, 0.4, 1.2])
 NJ = np.array([1000.0, 2000.0, 3000.0, 500.0])
@@ -124,7 +124,7 @@ def test_leave_one_out():
 
 def test_mc_summary_and_pass_checks():
     """The dry-run summary on fabricated replications with known coverage and size."""
-    from ailabor.analysis import p4_dryrun as dr
+    from juniors.analysis import dryrun as dr
     rng = np.random.default_rng(3)
     cells = {}
     for tr in (0.0, 0.045, -0.045):
@@ -143,7 +143,7 @@ def test_mc_summary_and_pass_checks():
 
 def test_band_rule_two_mcse():
     """Author decision 2026-10-29: a band is missed only beyond 2 MCSE (at the nominal rate)."""
-    from ailabor.analysis import p4_dryrun as dr
+    from juniors.analysis import dryrun as dr
     m200 = 2 * np.sqrt(0.95 * 0.05 / 200)          # 0.0308
     assert dr.in_band(0.92, 0.93, 0.97, 0.95, 200)
     assert not dr.in_band(0.93 - m200 - 0.001, 0.93, 0.97, 0.95, 200)

@@ -1,4 +1,4 @@
-"""Paper 4 Rambachan-Roth bound across the excluded years (author decision 2026-10-29, before the
+"""The paper Rambachan-Roth bound across the excluded years (author decision 2026-10-29, before the
 freeze; preregistration section 8): with 2020-2022 entered as unobserved periods, the
 relative-magnitudes bound scales with elapsed time, so a planted linear pre-trend that continues
 through the gap is covered at M-bar = 1; treating 2019 -> 2023 as one step is not. Simulated
@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p4_estimators as est
+from juniors.analysis import estimators as est
 
-needs_r = pytest.mark.needs_r("arrow", "HonestDiD", "pracma")   # R/p4_honestdid.R
+needs_r = pytest.mark.needs_r("arrow", "HonestDiD", "pracma")   # R/honestdid.R
 # skipped, with the reason, without R or the renv library (tests/conftest.py)
 REL = np.array([-4, -3, -2, -1, 4, 5])          # years from 2019 of the coefficients
 LAM, SD, REPS = 0.045, 0.01, 30

@@ -1,6 +1,6 @@
 # Review: academic paper
 
-Source: `/Users/mkolod/Downloads/p4_missing_juniors_v3.pdf`  
+Source: `~/Downloads/missing_juniors_v3.pdf`  
 Document: *Fewer juniors, or more seniors? Entry-level employment, pay and hiring in AI-exposed US occupations, 2015–2025*, version 3, 11 November 2026.  
 Review date: 11 November 2026.
 

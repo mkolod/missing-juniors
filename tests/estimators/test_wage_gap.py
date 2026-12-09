@@ -1,4 +1,4 @@
-"""Paper 4 H3, the junior-senior pay gap (preregistration/p4_missing_juniors.md sections 6.3, 7, 9,
+"""The paper H3, the junior-senior pay gap (preregistration/missing_juniors.md sections 6.3, 7, 9,
 13 check 2): NestedFEWLS (person-level WLS, occupation x age and occupation x year effects nested
 in the occupation clusters partialled out, CV3 by the exact leave-one-cluster-out formula) against
 pyfixest feols with CRV3, beta_3 recovery, the SDR replicate operator, and the RIF median."""
@@ -6,8 +6,8 @@ import numpy as np
 import pyfixest as pf
 import pytest
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 
 @pytest.fixture(scope="module")

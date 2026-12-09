@@ -1,11 +1,11 @@
-"""Paper 4 post-freeze deviation of 2026-11-09: ACS outcome columns stored as text (the 2014
+"""The paper post-freeze deviation of 2026-11-09: ACS outcome columns stored as text (the 2014
 extract) are converted to numbers, blank -> missing, matching the years stored as numbers."""
 import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pytest
 
-from ailabor.analysis import p4_load as L
+from juniors.analysis import load as L
 
 
 def _as_pandas(t: pa.Table) -> pd.DataFrame:

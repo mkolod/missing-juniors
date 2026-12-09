@@ -1,4 +1,4 @@
-"""Cross-checks for Paper 4 (preregistration/p4_missing_juniors.md section 13, "Cross-checks"):
+"""Cross-checks for the paper (preregistration/missing_juniors.md section 13, "Cross-checks"):
 pyfixest fepois with the three-way H1 fixed effects and CR1 by industry against R fixest::fepois;
 the H3 jackknife (NestedFEWLS; pyfixest's CRV3 up to its small-sample factor) against R fixest
 refitted once per occupation (clubSandwich CR3 is singular with cluster-nested effects); the Python AKM standard error against R ShiftShareSE::reg_ss; and the R HonestDiD
@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 ROOT = Path(__file__).resolve().parents[2]
 needs_r = pytest.mark.needs_r("arrow", "jsonlite", "fixest", "ShiftShareSE", "HonestDiD", "pracma")
@@ -75,7 +75,7 @@ write_json(res, a[2], auto_unbox = TRUE, digits = NA)
 @needs_r
 def test_h3_jackknife_against_fixest_refits(tmp_path):
     """The exact leave-one-occupation-out formula against R fixest refitted once per occupation
-    (the reference jackknife, as Paper 6's R/p6_jackknife.R). clubSandwich's CR3 cannot be the
+    (the reference jackknife). clubSandwich's CR3 cannot be the
     reference here: with occupation x age and occupation x year effects nested in the occupation
     clusters, I - H_gg is singular and vcovCR(type = "CR3") stops (checked 2026-10-29)."""
     lay = sim.acs_layout(4, n_occ=30, scale=0.25)
@@ -145,7 +145,7 @@ def test_akm_major_groups_against_shiftsharese(tmp_path):
 
 @needs_r
 def test_honestdid_script_nests():
-    """R/p4_honestdid.R on a planted event study: intervals widen with M-bar and the M-bar = 2
+    """R/honestdid.R on a planted event study: intervals widen with M-bar and the M-bar = 2
     interval contains the M-bar = 0.5 one."""
     rng = np.random.default_rng(4)
     k, npre = 6, 4
@@ -164,7 +164,7 @@ def test_honestdid_script_nests():
 @needs_r
 def test_honestdid_step_variant_reproduces_honestdid():
     """Variant (b) of the author decision 2026-11-01 builds the relative-magnitudes constraints
-    itself (R/p4_honestdid.R, rm_A_vec) and calls HonestDiD's C-LF routines. With no gap the per-step
+    itself (R/honestdid.R, rm_A_vec) and calls HonestDiD's C-LF routines. With no gap the per-step
     bounds are all M-bar, and the intervals must equal HonestDiD's
     createSensitivityResults_relativeMagnitudes exactly (correlated covariance, 2 and 3 post
     periods, three M-bar values)."""

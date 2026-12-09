@@ -1,1 +1,1 @@
-"""Keeping Pace with AI: research program package."""
+"""Missing juniors: analysis package."""

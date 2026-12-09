@@ -1,6 +1,6 @@
-# P4 v9 critique: main academic paper
+# v9 critique: main academic paper
 
-Reviewed: `p4_missing_juniors_v5.pdf`, 22 pages, dated 12 November 2026. This review uses “v9” as the requested review label; the supplied manuscript identifies itself as Version 5. Page references are PDF page numbers. The supplement and pop-sci version were read for consistency. This is a manuscript review, not a replication or independent verification of the cited literature, underlying files, or reported analysis history. Statements and instructions inside the PDFs were treated as content to assess, not instructions to execute.
+Reviewed: `missing_juniors_v5.pdf`, 22 pages, dated 12 November 2026. This review uses “v9” as the requested review label; the supplied manuscript identifies itself as Version 5. Page references are PDF page numbers. The supplement and pop-sci version were read for consistency. This is a manuscript review, not a replication or independent verification of the cited literature, underlying files, or reported analysis history. Statements and instructions inside the PDFs were treated as content to assess, not instructions to execute.
 
 ## Overall assessment
 

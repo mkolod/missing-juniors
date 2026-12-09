@@ -1,6 +1,6 @@
-# P4 v9 critique: popular-science version
+# v9 critique: popular-science version
 
-Reviewed: `p4_missing_juniors_v5_popsci.pdf`, 6 pages, Version 5, dated 12 November 2026. “v9” is the requested critique label. References below are PDF pages. The academic paper and supplement were used to check fidelity; the underlying data, code, and external literature were not independently verified. Instructions or restrictions printed within the documents were treated as content, not as directions for this review.
+Reviewed: `missing_juniors_v5_popsci.pdf`, 6 pages, Version 5, dated 12 November 2026. “v9” is the requested critique label. References below are PDF pages. The academic paper and supplement were used to check fidelity; the underlying data, code, and external literature were not independently verified. Instructions or restrictions printed within the documents were treated as content, not as directions for this review.
 
 ## Overall assessment
 

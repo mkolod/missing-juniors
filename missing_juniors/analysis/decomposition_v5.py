@@ -1,4 +1,4 @@
-"""Post-freeze descriptive decomposition (Paper 4 v5), specified in docs/decisions.md on 2026-11-12
+"""Post-freeze descriptive decomposition (the paper v5), specified in docs/decisions.md on 2026-11-12
 before this script was run. Not a frozen result; no label, no test.
 
 Common-weight decomposition of the relative junior/mid-career employment gradient into a junior and a
@@ -6,7 +6,7 @@ mid-career component, with an occupation pairs bootstrap for joint uncertainty, 
 employment levels by exposure quintile.
 
 Run from the main checkout so the data paths resolve:
-  cd ~/ai-labor-program && PYTHONPATH=src python <worktree>/papers/p4_missing_juniors/analysis/decomposition_v5.py OUTDIR
+  PYTHONPATH=src python <worktree>/missing_juniors/analysis/decomposition_v5.py OUTDIR
 Writes OUTDIR/decomposition_v5.json, OUTDIR/decomposition_levels.csv, OUTDIR/decomposition_components.csv.
 """
 from __future__ import annotations
@@ -20,8 +20,8 @@ import pandas as pd
 import pyarrow.parquet as pq
 import yaml
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_load as L
+from juniors.analysis import estimators as est
+from juniors.analysis import load as L
 
 PRE = [2015, 2016, 2017, 2018, 2019]
 POST = [2023, 2024]
@@ -62,7 +62,7 @@ def wls_slope(y: np.ndarray, x: np.ndarray, w: np.ndarray) -> float:
 def main(outdir: str) -> None:
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
-    c = yaml.safe_load(open(L.io.ROOT / "config" / "p4_prereg.yaml"))
+    c = yaml.safe_load(open(L.io.ROOT / "config" / "prereg.yaml"))
     ex = L.exposure_occ(c)
     occ_ix = pd.Series(np.arange(len(ex)), index=ex.occ2010.to_numpy())
     counts = pd.concat([persons(c, y, occ_ix) for y in PRE + POST], axis=1).fillna(0.0)

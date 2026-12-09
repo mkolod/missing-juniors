@@ -1,4 +1,4 @@
-% Paper 4, manuscript v9.7 (2026-12-02; v9.7 adds a post-results discussion subsection, execution vs judgment,
+% Manuscript v9.7 (2026-12-02; v9.7 adds a post-results discussion subsection, execution vs judgment,
 % with one back-of-the-envelope calculation and four new citations, no frozen number changed; v9.6.1 2026-11-26, ports the author's prose revision of v9.6, no new
 % numbers; v9.6 after the three v9.5 critiques: the four fifths, the 2010-11
 % sample, the concordance bound, the squared-score share, the comparator pair and the CPS beside the headline, check
@@ -11,11 +11,11 @@
 % Render (from this directory):
 %   python make_tables.py && python make_manifest.py
 %   ~/.local/bin/tectonic -k supplement.tex && ~/.local/bin/tectonic -k paper.tex   (twice each)
-% PDFs are gitignored; copies go to ~/ai-labor-papers/ as p4_missing_juniors_v<N>.pdf and _supplement.
+% PDFs are gitignored; copies go to ~/pdf/ as missing_juniors_v<N>.pdf and _supplement.
 % Every number comes from ../analysis/findings.yaml (frozen run of 2026-11-09), the deviation-2 audit
 % or the post-freeze outputs in ../analysis/ (decomposition_v5/, exploratory_v6/), through
 % tables/macros.tex and tables/*.tex. Published numbers of other studies are as recorded in
-% preregistration/p4_missing_juniors.md sections 0.2 and 16.
+% preregistration/missing_juniors.md sections 0.2 and 16.
 \documentclass[11pt]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{fontspec}
@@ -46,10 +46,10 @@
 \large Timing, age composition and uncertainty in US public data\\(ACS 2015--2024; CPS to 2026)\\[4pt]
 \normalsize Version 9.7}
 \author{Marek Kolodziej\thanks{The analysis plan was frozen internally on 9 November 2026 (git tag
-\texttt{prereg-p4-v1}); it is not a public time-stamped registration. \supp{sec:run} gives the run history,
+\texttt{prereg-v1}); it is not a public time-stamped registration. \supp{sec:run} gives the run history,
 deviations and manifest digest. These PDFs were built on \BuildDate{} from commit \texttt{\BuildCommitShort}
-(\BuildClean); the latest analysis is dated 2 December 2026. Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p4\_missing\_juniors/}. Permission to use Webb's scores, AIOE and the Autor--Dorn routine-task
+(\BuildClean); the latest analysis is dated 2 December 2026. Repository: github.com/mkolod/missing-juniors,
+\texttt{missing\_juniors/}. Permission to use Webb's scores, AIOE and the Autor--Dorn routine-task
 scores was granted on 16 November 2026. Webb's raw scores are withheld from redistribution. The author used
 Claude (Anthropic) for coding and drafting and reviewed the source manuscript. This edition revises its prose.}}
 \date{Version 9.7, 2 December 2026}
@@ -375,7 +375,7 @@ identifying variation (Section~\ref{sec:disclose}, \supp{sec:v94}).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.30\textheight,keepaspectratio]{../figures/p4_inference.pdf}
+\includegraphics[width=\textwidth,height=0.30\textheight,keepaspectratio]{../figures/inference.pdf}
 \caption{The headline employment gradient under four uncertainty calculations: clustered by the 475
 occupations (CR1 and the frozen test of record) or by the 22 SOC major groups (CR1 and the same test with
 \MgBB{} draws; post-freeze). Same estimate, same cells. Intervals 90\% (thick) and 95\% (thin). In the
@@ -406,7 +406,7 @@ considerable influence on the magnitude and precision.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.33\textheight,keepaspectratio]{../figures/p4_timing_emp.pdf}
+\includegraphics[width=\textwidth,height=0.33\textheight,keepaspectratio]{../figures/timing_emp.pdf}
 \caption{The junior employment gradient by year, reference 2019, every available year (2021 and 2022
 added; there is no standard 2020 ACS file; exploratory, post-freeze). A descriptive path: the 95\%
 intervals clustered by occupation (thick) and by major group (thin) are CR1 and have not been validated
@@ -466,7 +466,7 @@ reading and a schooling reading, so they do not discriminate between them.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.34\textheight,keepaspectratio]{../figures/p4_decomposition.pdf}
+\includegraphics[width=\textwidth,height=0.34\textheight,keepaspectratio]{../figures/decomposition.pdf}
 \caption{The counts. Left: employment in 2023--2024 indexed to 2015--2019 $=100$ by exposure quintile (all 475
 occupations; absolute, not relative to Q1; repeated cross-sectional counts of age bands, not cohorts).
 Employment can grow in absolute terms while remaining below the level it would otherwise have reached.
@@ -485,7 +485,7 @@ at most 1.7 points (\supp{sec:v94}).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.38\textheight,keepaspectratio]{../figures/p4_levels_quintiles.pdf}
+\includegraphics[width=\textwidth,height=0.38\textheight,keepaspectratio]{../figures/levels_quintiles.pdf}
 \caption{The modeled contrasts against the least exposed quintile (frozen): growth from 2015--2019 to 2023--2024
 relative to quintile 1 (not absolute change), each band estimated separately, so not a decomposition of the
 junior--mid-career difference; QWI new hires (left) and ACS employment (right). Intervals 90\% (thick) and 95\%
@@ -604,7 +604,7 @@ patterns and the check using balanced support.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{../figures/p4_timing_hire.pdf}
+\includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{../figures/timing_hire.pdf}
 \caption{The junior hiring gradient by quarter, reference the four quarters of 2019: left, every
 quarter including 2020--2022 (the preregistered exploratory display, computed after the freeze); right,
 the frozen event study (pre-trend tests: bootstrap-calibrated $p=\HonePreBoot$, of record; asymptotic

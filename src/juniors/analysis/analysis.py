@@ -1,15 +1,15 @@
-"""Paper 4: every pre-specified estimate of preregistration/p4_missing_juniors.md (sections 2, 6-11,
+"""Every pre-specified estimate of preregistration/missing_juniors.md (sections 2, 6-11,
 17), as one function of an input bundle.
 
-`build_inputs(c, mode)` assembles the bundle from p4_load: mode "real" after the tag only
-(p4_load refuses otherwise), mode "synthetic" for the shape check (section 13 check 7): the real
+`build_inputs(c, mode)` assembles the bundle from load: mode "real" after the tag only
+(load refuses otherwise), mode "synthetic" for the shape check (section 13 check 7): the real
 files' shapes, codes, flags and missingness with every outcome column redrawn. `run_all(inp, c)`
-returns a nested dict of results (findings.yaml via p4_run). `shape_check()` runs the whole
+returns a nested dict of results (findings.yaml via run). `shape_check()` runs the whole
 pipeline once on synthetic outcomes with small resampling counts and prints only timings, cell
 counts and code-path errors, never an estimate.
 
-Estimators are those of p4_estimators (validated in tests/estimators/test_p4_*); the dry run
-(p4_dryrun, p4_fix) fixed every choice that this module repeats on the real cells.
+Estimators are those of estimators (validated in tests/estimators/test_*); the dry run
+(dryrun, fix) fixed every choice that this module repeats on the real cells.
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ import traceback
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_load as L
+from juniors.analysis import estimators as est
+from juniors.analysis import load as L
 
 H1_FE = ["fe_siaq", "fe_sat", "fe_sit"]
 H2_FE = ["fe_oa", "fe_ay", "fe_oy"]
@@ -173,9 +173,9 @@ def _strip(r: dict) -> dict:
 
 def wild_record(c: dict, d: pd.DataFrame, y: str, fe: list[str], unit: str, main: dict,
                 B: int, key: str) -> dict:
-    """H1/H2 test of record (author decision P4-a, 2026-11-05): the restricted wild score
+    """H1/H2 test of record (author decision D-A, 2026-11-05): the restricted wild score
     bootstrap p of beta = 0 (Kline-Santos, Webb, B draws, clusters = units) and the 90/95%
-    intervals inverting it (p4_estimators.ppml_wild_record); the CR1 result stays in `main`,
+    intervals inverting it (estimators.ppml_wild_record); the CR1 result stays in `main`,
     reported beside it."""
     r = est.ppml_wild_record(d, y, "x", fe, unit, main["beta"], main["se"], B,
                              _rng(c, key, "wild"))
@@ -184,7 +184,7 @@ def wild_record(c: dict, d: pd.DataFrame, y: str, fe: list[str], unit: str, main
 
 def of_record(h: dict) -> dict:
     """The estimate of record of H1 or H2: the PPML beta with the wild bootstrap p and inverted
-    intervals (P4-a). Raises if the record failed (never falls back to CR1)."""
+    intervals (D-A). Raises if the record failed (never falls back to CR1)."""
     r = h["record"]
     if "error" in r:
         raise RuntimeError(f"test of record failed: {r['error']}")
@@ -1023,7 +1023,7 @@ def m1_projection(c: dict, inp: dict, h2: dict) -> dict:
 def families(c: dict, res: dict) -> dict:
     """Section 7: Holm over H2, H3 (confirmatory); BH at 10% over H1, S1 (ACS employment) and S2
     (secondary hypotheses family); labels (section 2). H1 and H2 use their test of record, the
-    wild score bootstrap p and inverted intervals (P4-a); S1 (QWI) is descriptive (P4-b: its
+    wild score bootstrap p and inverted intervals (D-A); S1 (QWI) is descriptive (D-B: its
     matched test failed the real-layout size check at phi = 1), reported with its estimate, p and
     interval, outside the family and without a label."""
     D = c["inference"]["delta"]
@@ -1043,7 +1043,7 @@ def families(c: dict, res: dict) -> dict:
         out[k] = {"p_raw": m["p"], "q_bh": float(qq), "label": est.decide(
             m["lo90"], m["hi90"], float(qq), d, c["inference"]["bh_level"])}
     q1 = res["h1"]["s1_qwi"]
-    out["S1_qwi"] = {"p_raw": q1.get("p"), "label": "descriptive (P4-b; no label, not in the "
+    out["S1_qwi"] = {"p_raw": q1.get("p"), "label": "descriptive (D-B; no label, not in the "
                      "secondary family)"}
     return out
 

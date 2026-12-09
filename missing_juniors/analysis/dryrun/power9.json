@@ -2713,5 +2713,5 @@
    "note": "independent simulations paired by replication index"
   }
  },
- "note": "Paper 4: the power report of rule 9 (docs/econometrics_standards.md; author decision\n2026-10-29) from the STORED replications of the full dry run (data/interim/p4/dryrun/mc_*.parquet),\nwithout new simulations. Reporting only: no scenario, seed, criterion or label rule changes.\nWrites power9.json beside summary.json."
+ "note": "the paper: the power report of rule 9 (docs/econometrics_standards.md; author decision\n2026-10-29) from the STORED replications of the full dry run (data/interim/dryrun/mc_*.parquet),\nwithout new simulations. Reporting only: no scenario, seed, criterion or label rule changes.\nWrites power9.json beside summary.json."
 }

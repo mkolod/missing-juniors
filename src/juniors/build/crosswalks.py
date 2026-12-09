@@ -8,7 +8,7 @@ Rules (docs/econometrics_standards.md, classification breaks):
   the IPUMS 2018->2010 crosswalk. Both are checked against the OCC -> OCC2010 pairs IPUMS itself
   assigns in the extract (cps_occ_to_occ2010), which are also used directly for the lost job's DWOCC.
 
-Outputs in data/interim/p3/. Run: python -m ailabor.build.crosswalks
+Outputs in data/interim/derived/. Run: python -m juniors.build.crosswalks
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import re
 
 import pandas as pd
 
-from ailabor.utils import io
+from juniors.utils import io
 
 # --- pure functions (unit-tested) ----------------------------------------------------------------
 
@@ -97,9 +97,9 @@ def cps_occ_to_occ2010(dws: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    from ailabor.build.panels import read_dws  # local import: panels imports this module
+    from juniors.build.panels import read_dws  # local import: panels imports this module
 
-    out = io.paths()["interim"] / "p3"
+    out = io.paths()["interim"] / "derived"
     xw = io.latest_pull("occ_crosswalks")
     census_xlsx = xw / "census_2018_occ_codes_and_crosswalk.xlsx"
     dws, dws_inputs = read_dws(["YEAR", "OCC", "OCC2010"])

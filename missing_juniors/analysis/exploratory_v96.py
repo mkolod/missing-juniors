@@ -1,8 +1,8 @@
-"""Paper 4 v9.6 check V96-1 (docs/decisions.md 2026-11-26, logged before computing).
+"""v9.6 check V96-1 (docs/decisions.md 2026-11-26, logged before computing).
 Exploratory: no label, no test of record changes; frozen code is called unchanged.
 
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src taskset -c 0 \\
-      /home/marek/ai-labor-program/.venv/bin/python ~/ai-labor-wt-p4v8/papers/p4_missing_juniors/analysis/exploratory_v96.py
+  cd <worktree> && PYTHONPATH=src taskset -c 0 \\
+      python <worktree>/missing_juniors/analysis/exploratory_v96.py
 The frozen employment PPML without the five audited cells of Table S24 read "split/merged" or "unclear".
 Output: exploratory_v96/v1_drop_audited.json next to this file.
 """
@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exploratory_v6 as X6  # noqa: E402
 import exploratory_v9 as X9  # noqa: E402
 
-from ailabor.analysis import p4_analysis as A  # noqa: E402
+from juniors.analysis import analysis as A  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exploratory_v96"

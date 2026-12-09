@@ -1,4 +1,4 @@
-# Critique: p4_missing_juniors_v6.pdf
+# Critique: missing_juniors_v6.pdf
 
 **Document:** *Fewer juniors, or more mid-career workers? Entry-level employment, pay and hiring in AI-exposed US occupations, 2015–2025*, Marek Kolodziej, draft v6, 12 November 2026.  
 **Review date:** 12 November 2026.  

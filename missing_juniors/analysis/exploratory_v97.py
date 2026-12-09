@@ -1,14 +1,14 @@
-"""Paper 4 v9.7: the units arithmetic of the execution-vs-judgment discussion (docs/decisions.md 2026-12-02,
+"""v9.7 the units arithmetic of the execution-vs-judgment discussion (docs/decisions.md 2026-12-02,
 logged before computing). Post-results, not preregistered; no frozen number changes; frozen code called unchanged.
 
-  python -m ailabor.utils.pin_raw_view --run-meta papers/p4_missing_juniors/analysis/findings_meta.json \\
+  python -m juniors.utils.pin_raw_view --run-meta missing_juniors/analysis/findings_meta.json \\
       --allow stlfed_rps_genai/2026-12-01 --dest <worktree>/data/raw
-  cd <worktree> && PYTHONPATH=src taskset -c 0 python papers/p4_missing_juniors/analysis/exploratory_v97.py
+  cd <worktree> && PYTHONPATH=src taskset -c 0 python missing_juniors/analysis/exploratory_v97.py
 
 (data/raw is the frozen run's pinned view, as for the other post-results scripts, with the RPS pull, made after the
 cut-off, let through by name; the RPS file is read through the repo's data paths, io.paths()["raw"], and checked
-against its sha256 in data/provenance.jsonl. The 2 December run used ~/ai-labor-wt-p4v2, whose view holds the same
-folders without the RPS one, and read the RPS file from ~/ai-labor-program/data/raw by absolute path.)
+against its sha256 in data/provenance.jsonl. The 2 December run used <worktree>, whose view holds the same
+folders without the RPS one, and read the RPS file from <repo>/data/raw by absolute path.)
 
 a = s x j / h: s = SOC 15 junior shortfall (M1 counterfactual of the frozen code at the frozen H2 beta) as a share of SOC 15
 employment at ages 22-25; j = ages 22-25 as a share of SOC 15 employment at 22-64; h = RPS hours saved over all
@@ -32,8 +32,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exploratory_v6 as X6  # noqa: E402
 
-from ailabor.analysis import p4_estimators as est  # noqa: E402
-from ailabor.utils import io  # noqa: E402
+from juniors.analysis import estimators as est  # noqa: E402
+from juniors.utils import io  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exploratory_v97"

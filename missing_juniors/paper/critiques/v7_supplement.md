@@ -1,7 +1,7 @@
-# Critique of the supplement — p4 v7
+# Critique of the supplement — v7
 
 Reviewed: 12 November 2026  
-Source: `p4_missing_juniors_v7_supplement.pdf` (18 pages), checked against the academic paper and pop-sci version. Page references are PDF pages.
+Source: `missing_juniors_v7_supplement.pdf` (18 pages), checked against the academic paper and pop-sci version. Page references are PDF pages.
 
 ## Overall assessment
 

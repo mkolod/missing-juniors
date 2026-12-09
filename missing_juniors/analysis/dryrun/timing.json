@@ -59,15 +59,15 @@
  "wall_rule": "+10% for imbalance; the H1 Rambachan-Roth batch (22.6 core-hours) must be split into at least 6 chunks (about 3.8 h each)",
  "memory_rule": "at most 2 of {h3, h3es, looks, prepare} at once: worst case 2 x 16.8 + 4 x 3.4 = 47 GB, typical about 32 GB",
  "logs": [
-  "logs/p4_dryrun_timing.log",
-  "logs/p4_dryrun_timing_h1_phi3.json",
-  "logs/p4_dryrun_timing_h3.json",
-  "logs/p4_dryrun_timing_h3_cached.json",
-  "logs/p4_dryrun_timing_h3es_v2.json",
-  "logs/p4_dryrun_timing_rate.json",
-  "logs/p4_dryrun_rm_timing.json",
-  "logs/p4_dryrun_timing_looks.log",
-  "logs/p4_dryrun_rm_timing_gap.json"
+  "logs/dryrun_timing.log",
+  "logs/dryrun_timing_h1_phi3.json",
+  "logs/dryrun_timing_h3.json",
+  "logs/dryrun_timing_h3_cached.json",
+  "logs/dryrun_timing_h3es_v2.json",
+  "logs/dryrun_timing_rate.json",
+  "logs/dryrun_rm_timing.json",
+  "logs/dryrun_timing_looks.log",
+  "logs/dryrun_rm_timing_gap.json"
  ],
  "note_2026_10_29": "re-timed after author decision 2: the excluded years enter HonestDiD as unobserved periods (H1 12, ACS 3), raising the Rambachan-Roth time per replication from 83 s to 203 s (H1) and from 8 s to 14.4 s (H2; H3 assumed equal)"
 }

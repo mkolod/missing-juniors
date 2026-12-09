@@ -1,15 +1,15 @@
-"""Paper 4 test of record for H1 and H2 (author decision P4-a, docs/decisions.md 2026-11-05): the
+"""Test of record for H1 and H2 (author decision D-A, docs/decisions.md 2026-11-05): the
 restricted wild score bootstrap (Kline-Santos 2012, Webb weights, clusters = units; section 7) and
-the 90/95% intervals that invert it (`p4_estimators.ppml_wild_record`), on simulated data with
+the 90/95% intervals that invert it (`estimators.ppml_wild_record`), on simulated data with
 known parameters: agreement with the S2 bootstrap and with an analytic score interval, size under
 the null, power against a planted effect, coverage of the inverted interval, and the agreement of
 the interval with the test."""
 import numpy as np
 import pytest
 
-from ailabor.analysis import p4_dryrun as dr
-from ailabor.analysis import p4_estimators as est
-from ailabor.analysis import p4_sim as sim
+from juniors.analysis import dryrun as dr
+from juniors.analysis import estimators as est
+from juniors.analysis import sim as sim
 
 
 def test_crit_matches_pvalue_and_s2_bootstrap():

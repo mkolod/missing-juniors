@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "Fewer Juniors, or More Mid-Career Workers? Young Workers in AI-Exposed Occupations"
+type: software
+authors:
+  - family-names: Kolodziej
+    given-names: Marek
+date-released: 2026-12-08
+license: [MIT, CC-BY-4.0]
+repository-code: "https://github.com/mkolod/missing-juniors"
+# doi: 10.5281/zenodo.XXXXXXX   (placeholder, added after the Zenodo release)
+preferred-citation:
+  type: article
+  title: "Fewer Juniors, or More Mid-Career Workers? Young Workers in AI-Exposed Occupations"
+  authors:
+    - family-names: Kolodziej
+      given-names: Marek
+  year: 2026
+  notes: "Working paper; link forthcoming"

@@ -1,6 +1,6 @@
-"""Paper 4 dry run: simulated layouts and outcomes (preregistration/p4_missing_juniors.md, s. 13).
+"""Dry run: simulated layouts and outcomes (preregistration/missing_juniors.md, s. 13).
 
-No Paper 4 data file is read and no real Paper 4 outcome is used. The layout check (section 0.1
+No data file is read and no real the paper's outcome is used. The layout check (section 0.1
 step 2) has not been done, so every layout here is SIMULATED where the preregistration asks for the
 real one: the QWI state x NAICS 4-digit cells and their suppression pattern, the ACS OCC2010 x year
 sample counts, the J2J state x sector cells, the occupation exposure scores, the OEWS staffing
@@ -106,7 +106,7 @@ def simulate_exposure(seed: int, n_occ: int = N_OCC, n_ind: int = N_IND) -> Expo
     The real inputs (Eloundou scores at 0471612, OEWS May 2019/2021) replace these after the
     layout check; this keeps their structure (scores clustered by major group; industries staffed
     from a few major groups)."""
-    from ailabor.analysis.p4_estimators import industry_exposure
+    from juniors.analysis.estimators import industry_exposure
     rng = np.random.default_rng([seed, 401])
     major = rng.integers(0, N_MAJOR, n_occ)
     raw = rng.normal(0, MAJOR_SD, N_MAJOR)[major] + rng.normal(0, 1, n_occ)

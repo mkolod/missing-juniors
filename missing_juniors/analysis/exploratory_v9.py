@@ -1,9 +1,9 @@
-"""Paper 4 v9 post-freeze exploratory checks V9-C1, C3-C8, specified in docs/decisions.md on
+"""v9 post-freeze exploratory checks V9-C1, C3-C8, specified in docs/decisions.md on
 2026-11-16 before this script was run (V9-C2, the simulations, is sims_v9.py). No label, no test of
 record changes; frozen code is called unchanged.
 
-Run from the pinned raw view (the p4-v2 worktree, whose data/raw is the view of the frozen run):
-  cd ~/ai-labor-wt-p4v2 && PYTHONPATH=src taskset -c 7 python <this file> STAGE
+Run from the pinned raw view (the v2 worktree, whose data/raw is the view of the frozen run):
+  cd <worktree> && PYTHONPATH=src taskset -c 7 python <this file> STAGE
 STAGE in {c1, c3, c4a, c4c, c5, c6, c7, c8}. Outputs in exploratory_v9/ next to this file.
 """
 from __future__ import annotations
@@ -23,10 +23,10 @@ import pyarrow.parquet as pq
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exploratory_v6 as X6  # noqa: E402
 
-from ailabor.analysis import p4_analysis as A  # noqa: E402
-from ailabor.analysis import p4_dryrun as dr  # noqa: E402
-from ailabor.analysis import p4_estimators as est  # noqa: E402
-from ailabor.analysis import p4_load as L  # noqa: E402
+from juniors.analysis import analysis as A  # noqa: E402
+from juniors.analysis import dryrun as dr  # noqa: E402
+from juniors.analysis import estimators as est  # noqa: E402
+from juniors.analysis import load as L  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "exploratory_v9"
@@ -161,8 +161,8 @@ def _minor_of_occ2010() -> pd.Series:
 
 
 def _feeders() -> pd.DataFrame:
-    x10 = pd.read_parquet(L.P3 / "census2010_to_occ2010.parquet")
-    x18 = pd.read_parquet(L.P3 / "census2018_to_occ2010.parquet")
+    x10 = pd.read_parquet(L.DERIVED / "census2010_to_occ2010.parquet")
+    x18 = pd.read_parquet(L.DERIVED / "census2018_to_occ2010.parquet")
     n10 = x10.groupby("occ2010").census2010.nunique()
     # 2012 vintage: the 2012 code where the row has one, else the unchanged 2010 code (as _occ_maps)
     n12 = x10.assign(c12=x10.census2012.where(x10.census2012.notna(), x10.census2010)).groupby("occ2010").c12.nunique()

@@ -1,6 +1,6 @@
-# Critique of the popular-science version — p4 v8
+# Critique of the popular-science version — v8
 
-Reviewed: `p4_missing_juniors_v8_popsci.pdf`, version 8, 16 November 2026, checked against the academic paper and supplement.
+Reviewed: `missing_juniors_v8_popsci.pdf`, version 8, 16 November 2026, checked against the academic paper and supplement.
 
 ## Overall assessment
 

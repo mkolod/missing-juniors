@@ -1,5 +1,5 @@
-# Paper 4: Rambachan-Roth relative-magnitudes intervals for the event studies of H1-H3
-# (preregistration/p4_missing_juniors.md section 8; M-bar = 1 primary, 0.5 and 2 reported).
+# Rambachan-Roth relative-magnitudes intervals for the event studies of H1-H3
+# (preregistration/missing_juniors.md section 8; M-bar = 1 primary, 0.5 and 2 reported).
 #
 # Input: parquet with columns rep, n_pre, b0..b{k-1}, V0..V{k*k-1} (row-major), the event-study
 # coefficients (pre periods first, then post periods) and their cluster-robust covariance.
@@ -23,10 +23,10 @@
 #            step keeps Mbar. HonestDiD has one Mbar for every step, so the constraint matrix is
 #            built here (rm_A_vec, HonestDiD:::.create_A_RM with a per-step Mbar) and passed to
 #            HonestDiD's own C-LF routines exactly as computeConditionalCS_DeltaRM does. With
-#            equal bounds it reproduces HonestDiD (tests/crosscheck/test_p4_fixest.py).
+#            equal bounds it reproduces HonestDiD (tests/crosscheck/test_fixest.py).
 # The grid is HonestDiD's default made explicit (+-20 sd of the target); `edge` marks intervals
 # that reach it (their true width is then larger than reported).
-# Usage: Rscript R/p4_honestdid.R in.parquet out.csv n_pre [Mbar values] [n_gap] [mode] [grid]
+# Usage: Rscript R/honestdid.R in.parquet out.csv n_pre [Mbar values] [n_gap] [mode] [grid]
 #        (mode "step0": step with the first bound NOT scaled, i.e. HonestDiD's own RM through
 #        rm_A_vec; used only by the cross-check)
 suppressPackageStartupMessages({library(arrow); library(HonestDiD)})
