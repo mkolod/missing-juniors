@@ -1,0 +1,41 @@
+{
+  "figure": "popsci_timeline",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 1,
+    "layer2": 1,
+    "layer3": 1,
+    "layer4": 8,
+    "layer5": 8,
+    "layer6": 1,
+    "layer7": 1
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 22370,
+  "vector_render_s": 0.082,
+  "final_pdf_bytes": 22370,
+  "final_render_s": 0.082,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 3.2,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "popsci_timeline.pdf",
+    "png_light": "popsci_timeline-light.png",
+    "png_dark": "popsci_timeline-dark.png"
+  },
+  "versions": {
+    "R": "4.6.2",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

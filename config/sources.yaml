@@ -1,0 +1,253 @@
+# Source registry. One entry per source: where it lives, how it is pinned, licence and terms.
+# docs/data_sources.md is the human-readable version; data/provenance.jsonl logs each pull.
+# redistribute: may derived data be published with the paper? (yes / attribution / ask / no)
+sources:
+
+  # --- shared inputs: displaced workers, exposure measures fixed before 2022, occupation crosswalks
+  ipums_cps_dws:
+    scope: shared
+    component: dws
+    description: IPUMS CPS January basic monthly + Displaced Worker Supplement, 2018-2026 (one API extract)
+    spec: config/samples.yaml (dws_extract)
+    version: extract number in data/raw/ipums_cps_dws/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: no
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+
+  felten_aioe:
+    scope: shared
+    component: exposure
+    description: Felten, Raj & Seamans (2021, SMJ) AI Occupational Exposure, 774 SOC 2010 occupations
+    urls:
+      AIOE_DataAppendix.xlsx: https://raw.githubusercontent.com/AIOE-Data/AIOE/adca5fc2cd0e9a659ff05278b7fa7a53f4f324c1/AIOE_DataAppendix.xlsx
+    version: repo commit adca5fc (2024-06-03); scores from 2020-vintage O*NET abilities and EFF 2010-2015 AI progress metrics
+    licence: none stated; README asks to cite SMJ 42(12):2195-2217
+    redistribute: ask
+    caveat: pre-2022 by construction; the repo's 2023 "Generative AI" / language-modeling files are post-treatment and not ingested
+
+  bmr_sml:
+    scope: shared
+    component: exposure
+    description: Brynjolfsson, Mitchell & Rock (2018, AEA P&P 108:43-47) Suitability for Machine Learning; crowd ratings (CrowdFlower, 7-10 raters) of 2,069 O*NET DWAs on a 23-question rubric, plus the authors' processing script
+    manual: downloaded by the user from openICPSR (login required), https://doi.org/10.3886/E114436V1, file 114436-V1.zip
+    version: openICPSR E114436 V1; ratings on O*NET 22.0 content (task IDs, text and DWA links match 22.0 exactly; 21.x misses 9 of 2,069)
+    licence: data CC BY 4.0 (c) 2018 American Economic Association, code BSD-3 (LICENSE.txt in the package)
+    redistribute: attribution; say the scores are rebuilt and modified
+    caveat: pre-2022 by construction (rated 2016-17); the package has DWA ratings only, occupation scores are rebuilt by juniors.build.exposure following cfProcessor_AEAPnP.py
+
+  webb_patents:
+    scope: shared
+    component: exposure
+    description: Webb (2019 working paper) AI, software and robot exposure from patent text matched to O*NET task verb-noun pairs; v0.2 percentiles by occ1990dd (ACS 2010 labour-supply weights), v0.1 raw scores by O*NET-SOC 2010, and the author's O*NET -> occ1990dd crosswalk
+    page: https://app.notion.com/p/michaelwebb/Data-for-The-Impact-of-Artificial-Intelligence-on-the-Labor-Market-3b52b281505a48b8be107d11d8d0c363 (link sent by the author 2026-10-24; public, no login)
+    urls:
+      exposure_by_occ1990dd_lswt2010.csv: https://www.notion.so/signed/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F0481d09b-4d62-48c9-a952-30b3301238e2%2Fexposure_by_occ1990dd_lswt2010.csv?table=block&id=22191b5c-e37a-4476-9557-21283b70acde
+      exposure_by_occ1990dd_lswt2010.dta: https://www.notion.so/signed/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F6771c73c-6805-4819-a21a-807a0b2b78d8%2Fexposure_by_occ1990dd_lswt2010.dta?table=block&id=37c1a2ab-c9c9-4a96-927b-253c4108a110
+      final_df_out.dta: https://www.notion.so/signed/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F970d6f83-c888-48ea-a562-719f39f9f097%2Ffinal_df_out.dta?table=block&id=cd38dbee-591a-4697-9295-6c735685b212
+      onet_to_occ1990dd.dta: https://www.notion.so/signed/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2F34a83796-e75a-4dd9-b74b-a61db985d027%2Fonet_to_occ1990dd.dta?table=block&id=2353377f-ed67-43ef-b92e-45ceee1c6bab
+      webb_2019_impact_of_ai.pdf: https://www.notion.so/signed/https%3A%2F%2Fs3-us-west-2.amazonaws.com%2Fsecure.notion-static.com%2Fd417c190-c535-4d4e-9969-68f99425501d%2FWebb__Impact_of_AI_on_the_Labor_Market__May_2019.pdf?table=block&id=d8374c6c-0f80-4ee5-b366-ed954cd9dcb4
+    version: data page versions 0.2 and 0.1 (patents to 2019); the author calls the numbers work in progress, so files are pinned by hash in data/provenance.jsonl
+    licence: none stated; page asks to cite Webb (2019) "The Impact of Artificial Intelligence on the Labor Market", working paper
+    redistribute: ask
+    caveat: pre-2022 by construction; URLs go through Notion's signed-file proxy and may stop working, the raw copies are kept
+
+  eloundou_gpts:
+    scope: shared
+    component: exposure
+    description: Eloundou, Manning, Mishkin & Rock (2024, Science) GPTs are GPTs; occupation and task exposure (alpha, beta, gamma), human and GPT-4 ratings
+    urls:
+      occ_level.csv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/occ_level.csv
+      full_labelset.tsv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/full_labelset.tsv
+    version: repo commit 0471612 (2025-10-04); O*NET 27.2 tasks (O*NET-SOC 2019)
+    licence: MIT
+    redistribute: attribution
+    caveat: ratings made in 2023 by humans and an early GPT-4, after ChatGPT; whether it satisfies "fixed before 2022" is an open decision (see docs/data_sources.md)
+
+  oews_2021_national:
+    scope: shared
+    component: weights
+    description: BLS OEWS May 2021 national employment by SOC 2018 occupation (pre-ChatGPT employment weights for crosswalk aggregation)
+    urls:
+      national_May2021_dl.csv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/national_May2021_dl.csv
+    version: May 2021 estimates; copy in the GPTs-are-GPTs repo at commit 0471612
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: third-party copy because bls.gov refuses scripted downloads (HTTP 403); verify once against https://www.bls.gov/oes/special-requests/oesm21nat.zip by browser
+
+  autor_dorn_tasks:
+    scope: shared
+    component: exposure (non-AI benchmark)
+    description: Autor & Dorn (2013, AER) occupation task content (abstract, routine, manual) by occ1990dd, and Census 2010 occ -> occ1990dd crosswalk
+    urls:
+      occ1990dd_task_alm.zip: https://www.ddorn.net/data/occ1990dd_task_alm.zip
+      occ2010_occ1990dd.zip: https://www.ddorn.net/data/occ2010_occ1990dd.zip
+    version: files B1 and A8 on ddorn.net (Stata, dated 2012)
+    licence: none stated; cite Autor & Dorn (2013) for B1 and Autor (2015, JEP) for the A8 crosswalk
+    redistribute: ask
+    caveat: DOT 1977 task content; routine-task intensity is a pre-AI benchmark, not an AI exposure measure
+
+  occ_crosswalks:
+    scope: shared
+    component: crosswalk
+    description: Census occupation code lists and crosswalks (SOC 2010/2018 <-> Census 2010/2018 codes) and IPUMS OCC2010 crosswalks
+    urls:
+      census_2018_occ_codes_and_crosswalk.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2018-occupation-code-list-and-crosswalk.xlsx
+      ipums_cps_2020-on-occ2010-xwalk.xlsx: https://cps.ipums.org/cps/resources/occupation_and_industry/occ2010/cps_2020-on-occ2010-xwalk.xlsx
+      ipums_2010-collapsed-in-2012.xlsx: https://cps.ipums.org/cps/resources/occupation_and_industry/occ2010/2010-collapsed-in-2012.xlsx
+    version: Census list of 2019-09-26; IPUMS files dated by pull
+    licence: Census, US government work; IPUMS documentation (cite IPUMS)
+    redistribute: attribution
+
+  fred_cpi:
+    scope: shared
+    component: deflator
+    description: CPI-U, all items, US city average, not seasonally adjusted (FRED CPIAUCNS), monthly; deflates lost-job and current weekly earnings in the DWS (pre-registration section 4.2)
+    urls:
+      CPIAUCNS.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS
+    version: FRED download on the pull date (values can be revised; pinned by hash)
+    licence: BLS data, public domain; FRED terms ask to cite the source
+    redistribute: yes
+  census_cps_jan2024_supp:
+    scope: shared
+    component: dws
+    description: Census Bureau CPS January 2024 public-use file with the Displaced Worker Supplement (fixed width) and its technical documentation; source of lost-job weekly earnings (PRSLWKLY), which the IPUMS Jan 2024 file lacks
+    urls:
+      jan24pub.dat.gz: https://www2.census.gov/programs-surveys/cps/datasets/2024/supp/jan24pub.dat.gz
+      cpsjan24.pdf: https://www2.census.gov/programs-surveys/cps/techdocs/cpsjan24.pdf
+    version: January 2024 public-use release; 126,802 records of 1,222 characters
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: linked to IPUMS records on HRHHID, HRHHID2 and line number; record positions from cpsjan24.pdf
+
+  onet_db:
+    scope: shared
+    component: exposure check
+    description: O*NET database text releases 22.0 (Oct 2017, the release whose tasks, DWAs and importance ratings match the BMR SML ratings exactly), 26.1 (Nov 2021, last before 2022) and 27.2 (Feb 2023, the release Eloundou et al. rated); 26.1/27.2 check how much of the rated task text predates 2022
+    urls:
+      db_22_0_text.zip: https://www.onetcenter.org/dl_files/database/db_22_0_text.zip
+      db_26_1_text.zip: https://www.onetcenter.org/dl_files/database/db_26_1_text.zip
+      db_27_2_text.zip: https://www.onetcenter.org/dl_files/database/db_27_2_text.zip
+    version: releases 22.0, 26.1 and 27.2
+    licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
+    redistribute: attribution
+  ipums_cps_monthly:
+    scope: shared
+    component: H1/H2 denominators; S1-S3 flows; L1-L3 outcomes
+    description: IPUMS CPS basic monthly 2015-01 to 2026-09 (140 months; October 2025 not collected), one API extract
+    spec: config/samples.yaml (cps_monthly_extract)
+    version: extract number in data/raw/ipums_cps_monthly/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+
+  dingel_neiman:
+    scope: shared
+    component: teleworkability row beside each primary estimate (Q16)
+    description: Dingel and Neiman (2020) teleworkable share by O*NET-SOC occupation
+    urls:
+      occupations_workathome.csv: https://raw.githubusercontent.com/jdingel/DingelNeiman-workathome/3ebab4f646ed45b01162ecd7794f00a518932c53/occ_onet_scores/output/occupations_workathome.csv
+      LICENSE: https://raw.githubusercontent.com/jdingel/DingelNeiman-workathome/3ebab4f646ed45b01162ecd7794f00a518932c53/LICENSE
+    version: commit 3ebab4f646ed45b01162ecd7794f00a518932c53 (2025-10-15)
+    licence: GPL-3.0 (repository)
+    redistribute: attribution
+
+  fred_dgs2:
+    scope: shared
+    component: robustness 6 (sector rate sensitivity, 2015-2019 only)
+    description: 2-year Treasury constant-maturity yield, daily (FRED DGS2)
+    urls:
+      DGS2.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2
+    version: FRED download on the pull date (pinned by hash)
+    licence: Board of Governors H.15, public domain; FRED terms ask to cite the source
+    redistribute: "yes"
+
+  qwi:
+    scope: paper
+    component: H1, S1 (industries), robustness 1-3, 9, 16-18 (QWI state x NAICS 4-digit x quarter)
+    description: LEHD Quarterly Workforce Indicators, release R2026Q3, state files sa_f_gs_n4_op_u (sex x age, all firms, state geography, NAICS 4-digit, all ownership) for the 50 states and DC, each state's version_qwi.txt and md5sum, and the national file qwi_us_sa_f_gn_ns_op_u (sector consistency check)
+    base: https://lehd.ces.census.gov/data/qwi/R2026Q3
+    version: R2026Q3 (schema V4.14.0); R2026Q4 had 20 of 51 states at the pull (2026-11-05)
+    licence: US government work; cite the Census Bureau, the LEHD program and the release ID; do not alter the precision of published values
+    redistribute: "yes (unaltered)"
+
+  qwi_firm:
+    scope: paper
+    component: S4 heterogeneity by firm age and firm size
+    description: LEHD QWI R2026Q3 state files sa_fa_gs_n4_op_u (firm age) and sa_fs_gs_n4_op_u (firm size), 50 states and DC
+    base: https://lehd.ces.census.gov/data/qwi/R2026Q3
+    version: R2026Q3 (schema V4.14.0)
+    licence: as qwi
+    redistribute: "yes (unaltered)"
+
+  j2j:
+    scope: paper
+    component: S2 job-to-job ladder
+    description: LEHD Job-to-Job Flows R2026Q3, state files j2j_<st>_sa_f_gs_ns_oslp_u (sex x age, all firms, state, NAICS sector, private ownership; the only ownership J2J publishes by sector) and version_j2j.txt
+    base: https://lehd.ces.census.gov/data/j2j/R2026Q3
+    version: R2026Q3 (data to 2025Q3)
+    licence: as qwi
+    redistribute: "yes (unaltered)"
+
+  lehd_schema:
+    scope: paper
+    component: layout check (age-group, flag, industry, firm age and size, ownership labels)
+    description: LEHD public-use schema V4.14.0 label and variable files
+    base: https://lehd.ces.census.gov/data/schema/V4.14.0
+    version: V4.14.0
+    licence: US government work
+    redistribute: "yes"
+
+  acs_pums:
+    scope: paper
+    component: H2, H3, S1, S5, M1, section 11, placebo date, robustness 11
+    description: Census ACS 1-year PUMS US person files (csv_pus.zip) 2010-2019, 2021-2024 (2021 and 2022 for robustness 7 only) and each year's data dictionary (PDF for 2010-2012, text 2013-2016, CSV from 2017); 2025 1-year PUMS not released at the pull (2026-11-05, HTTP 404)
+    base: https://www2.census.gov/programs-surveys/acs/data/pums/<year>/1-Year/csv_pus.zip
+    version: as published on the pull date (pinned by hash)
+    licence: public domain; cite the Census Bureau
+    redistribute: "yes"
+
+  oews_2019_ind:
+    scope: paper
+    component: industry exposure (staffing shares, section 3.2, Q6)
+    description: BLS OEWS May 2019 national industry-specific estimates, NAICS 4-digit (oesm19in4.zip)
+    urls:
+      oesm19in4.zip: https://web.archive.org/web/2021id_/https://www.bls.gov/oes/special-requests/oesm19in4.zip
+    version: May 2019 (NAICS 2017, hybrid SOC); Internet Archive copy
+    licence: US government work (public domain)
+    redistribute: "yes"
+    caveat: third-party (Internet Archive) copy because bls.gov refuses scripted downloads (HTTP 403); verify once against https://www.bls.gov/oes/special-requests/oesm19in4.zip by browser (sha256 in data/provenance.jsonl)
+
+  fred:
+    scope: paper
+    component: section 6.5 rate sensitivity (the effective federal funds rate beside DGS2)
+    description: FRED FEDFUNDS, effective federal funds rate, monthly
+    urls:
+      FEDFUNDS.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS
+    version: FRED download on the pull date (pinned by hash)
+    licence: Board of Governors H.15, public domain; FRED terms ask to cite the source
+    redistribute: "yes"
+
+  naics:
+    scope: paper
+    component: NAICS 2017-2022 bridge (section 3.2) between OEWS May 2019 staffing (NAICS 2017) and the QWI industry codes
+    description: Census NAICS concordances 2017 to 2022 and 2022 to 2017 (6-digit)
+    urls:
+      2017_to_2022_NAICS.xlsx: https://www.census.gov/naics/concordances/2017_to_2022_NAICS.xlsx
+      2022_to_2017_NAICS.xlsx: https://www.census.gov/naics/concordances/2022_to_2017_NAICS.xlsx
+    version: as published on the pull date (pinned by hash)
+    licence: US government work (public domain)
+    redistribute: "yes"
+  stlfed_rps_genai:
+    scope: shared
+    component: AI use by occupation/industry check for a companion model's cognitive vs non-cognitive diagnosis (author approved 2026-12-01); the paper's v9.7 execution-vs-judgment absorption ratio (hours saved, GenAI_TimeSavings_Occ, and use, GenAI_Occ, for computer and mathematical occupations; missing_juniors/analysis/exploratory_v97.py)
+    description: 'Real-Time Population Survey (Bick, Blandin, Deming; St. Louis Fed / Harvard Project on Workforce), worker-reported generative-AI use. All_Results.xlsx = GenAI Adoption Tracker tables, 9 waves 08/24 to 08/26, use for work by 22 SOC major groups (GenAI_Occ) and 20 NAICS sectors (GenAI_Ind) with SEs, plus hours share and time savings by group; occupation index = pooled Aug 2025 to May 2026 adoption rate by 2018 SOC major/minor/broad group and 2018 Census occupation code (cells with n < 20 blank); task index = adoption by O*NET DWA/IWA/GWA'
+    landing: https://sites.google.com/view/covid-rps/data
+    urls:
+      genai_tracker_All_Results.xlsx: https://www.genaiadoptiontracker.com/All_Results.xlsx
+      rps_occupation_adoption_index.xlsx: https://docs.google.com/spreadsheets/d/1_JfNtZVoBi5W_jHEJ1UOs2rhHYRtLXGM/export?format=xlsx
+      rps_task_adoption_index.xlsx: https://docs.google.com/spreadsheets/d/17OI5xRALkN4lDZ1fHw2R9xPJUdDgWyFU/export?format=xlsx
+    files: data/raw/stlfed_rps_genai/2026-12-01/ (three files above)
+    version: 'tracker file Last-Modified 2026-11-22, latest wave 08/26; occupation and task indices generated 19 Oct 2026; pinned by sha256 in data/provenance.jsonl'
+    licence: 'no licence stated; public tables; cite Bick, Blandin and Deming, "The Rapid Adoption of Generative AI", Management Science (doi 10.1287/mnsc.2025.02523) and the RPS'
+    redistribute: no (no licence stated; publish derived aggregates with citation only)
+    manual: 'Management Science replication package with 2024 microdata (https://pubsonline.informs.org/doi/10.1287/mnsc.2025.02523) returns 403 to scripted access; not pulled'

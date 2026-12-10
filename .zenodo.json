@@ -1,0 +1,13 @@
+{
+  "title": "Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data. Code, plans and paper sources",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Kolodziej, Marek",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "license": "MIT",
+  "description": "Replication package for Kolodziej (2026), 'Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data', working paper. Code under MIT; paper text, figures and documentation under CC BY 4.0 (see LICENSE).",
+  "version": "9.7"
+}

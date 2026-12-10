@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data"
+type: software
+authors:
+  - family-names: Kolodziej
+    given-names: Marek
+date-released: 2026-12-08
+license: [MIT, CC-BY-4.0]
+repository-code: "https://github.com/mkolod/missing-juniors"
+# doi: 10.5281/zenodo.XXXXXXX   (placeholder, added after the Zenodo release)
+preferred-citation:
+  type: article
+  title: "Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data"
+  authors:
+    - family-names: Kolodziej
+      given-names: Marek
+  year: 2026
+  notes: "Working paper; link forthcoming"

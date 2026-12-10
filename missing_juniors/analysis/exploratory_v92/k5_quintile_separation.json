@@ -1,0 +1,12 @@
+{
+ "quintile_means": {
+  "1": -1.3449675969761823,
+  "2": -0.7186361717505227,
+  "3": 0.018408536280886307,
+  "4": 0.593835766096629,
+  "5": 1.4276056671259763
+ },
+ "top_minus_bottom_sd": 2.7725732641021583,
+ "canaries_13pct_per_sd_exact": -0.05022845352243734,
+ "note": "employment-weighted (OEWS May 2021) means of the standardized primary score by the frozen quintile bins; arithmetic, no outcome"
+}

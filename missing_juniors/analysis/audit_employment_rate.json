@@ -1,0 +1,114 @@
+{
+ "2010": {
+  "frozen_reproduced": 0.7528701802587024,
+  "corrected_all_nongq": 0.6889231631402325,
+  "civilian_nongq": 0.6859579163088175,
+  "incl_group_quarters": 0.6732961790239097,
+  "share_nongq_with_occ_code": 0.9150623589627412,
+  "n_persons_nongq": 133360
+ },
+ "2011": {
+  "frozen_reproduced": 0.7560710924634682,
+  "corrected_all_nongq": 0.6884395846312203,
+  "civilian_nongq": 0.6859834885048852,
+  "incl_group_quarters": 0.6735006524424492,
+  "share_nongq_with_occ_code": 0.9105487453410135,
+  "n_persons_nongq": 131030
+ },
+ "2012": {
+  "frozen_reproduced": 0.7679332890245674,
+  "corrected_all_nongq": 0.6988973884796024,
+  "civilian_nongq": 0.6963450044849915,
+  "incl_group_quarters": 0.6835448837589267,
+  "share_nongq_with_occ_code": 0.9101016956399237,
+  "n_persons_nongq": 132434
+ },
+ "2013": {
+  "frozen_reproduced": 0.7802383933174124,
+  "corrected_all_nongq": 0.7048690980845724,
+  "civilian_nongq": 0.7027402556300253,
+  "incl_group_quarters": 0.6900472836544851,
+  "share_nongq_with_occ_code": 0.903402221835835,
+  "n_persons_nongq": 136648
+ },
+ "2014": {
+  "frozen_reproduced": 0.7963120022436353,
+  "corrected_all_nongq": 0.7169659975616971,
+  "civilian_nongq": 0.714748054125968,
+  "incl_group_quarters": 0.7023190037467838,
+  "share_nongq_with_occ_code": 0.9003581454776793,
+  "n_persons_nongq": 137718
+ },
+ "2015": {
+  "frozen_reproduced": 0.8087620943327931,
+  "corrected_all_nongq": 0.7306347880269843,
+  "civilian_nongq": 0.7285530753282574,
+  "incl_group_quarters": 0.715521226229223,
+  "share_nongq_with_occ_code": 0.9033989020340256,
+  "n_persons_nongq": 137281
+ },
+ "2016": {
+  "frozen_reproduced": 0.8205982358556155,
+  "corrected_all_nongq": 0.7430172239120174,
+  "civilian_nongq": 0.7409260637855474,
+  "incl_group_quarters": 0.727657406592023,
+  "share_nongq_with_occ_code": 0.9054579835128373,
+  "n_persons_nongq": 134970
+ },
+ "2017": {
+  "frozen_reproduced": 0.8253752541055887,
+  "corrected_all_nongq": 0.7478283238763521,
+  "civilian_nongq": 0.7459711417841921,
+  "incl_group_quarters": 0.7338177154355554,
+  "share_nongq_with_occ_code": 0.9060464560289373,
+  "n_persons_nongq": 135455
+ },
+ "2018": {
+  "frozen_reproduced": 0.8328146234179022,
+  "corrected_all_nongq": 0.757692457905843,
+  "civilian_nongq": 0.7557909125635496,
+  "incl_group_quarters": 0.7437647886487102,
+  "share_nongq_with_occ_code": 0.9097972545153505,
+  "n_persons_nongq": 134716
+ },
+ "2019": {
+  "frozen_reproduced": 0.8397392709948818,
+  "corrected_all_nongq": 0.7676493341330152,
+  "civilian_nongq": 0.7653083739251293,
+  "incl_group_quarters": 0.7547125305145057,
+  "share_nongq_with_occ_code": 0.9141520000887203,
+  "n_persons_nongq": 132611
+ },
+ "2021": {
+  "frozen_reproduced": 0.802138999422998,
+  "corrected_all_nongq": 0.7372133570411094,
+  "civilian_nongq": 0.7343581275589178,
+  "incl_group_quarters": 0.7264322279945006,
+  "share_nongq_with_occ_code": 0.9190593619951261,
+  "n_persons_nongq": 130179
+ },
+ "2022": {
+  "frozen_reproduced": 0.8335276420464492,
+  "corrected_all_nongq": 0.7687313902212527,
+  "civilian_nongq": 0.7659206742998992,
+  "incl_group_quarters": 0.7584069010529452,
+  "share_nongq_with_occ_code": 0.9222626238691846,
+  "n_persons_nongq": 134811
+ },
+ "2023": {
+  "frozen_reproduced": 0.8396176390547248,
+  "corrected_all_nongq": 0.7749749317337127,
+  "civilian_nongq": 0.7722745158082188,
+  "incl_group_quarters": 0.764426124881004,
+  "share_nongq_with_occ_code": 0.9230093505493888,
+  "n_persons_nongq": 136934
+ },
+ "2024": {
+  "frozen_reproduced": 0.8355335509135198,
+  "corrected_all_nongq": 0.7696502846213802,
+  "civilian_nongq": 0.7671106439844995,
+  "incl_group_quarters": 0.7595917364736813,
+  "share_nongq_with_occ_code": 0.9211482696055628,
+  "n_persons_nongq": 138811
+ }
+}

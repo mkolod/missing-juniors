@@ -1,0 +1,9 @@
+{
+ "tag": "prereg-p4-v1",
+ "tag_commit": "2a0f0277b7b9e2d0833a7361b9a896a83fe8c96d",
+ "head": "09bd8615c0dff291f9ff0c6b69513b19319607c1",
+ "dirty": false,
+ "config_sha256": "bcc27c0998254206bd607b70d79b7113e4df44e6ede1ee4ad89dab9c619be45c",
+ "prereg_sha256": "1b5a70ae1eac97d6adfd67de2031a4e5c55d016ac7c72573f70626a02adc07f1",
+ "run_utc": "2026-11-09T16:17:56Z"
+}

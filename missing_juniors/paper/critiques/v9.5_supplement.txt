@@ -1,0 +1,94 @@
+MISSING JUNIORS     /   DRAFT v9.5   /   26 NOVEMBER 2026
+
+
+
+Technical supplement critique
+Where the audit trail needs repair
+
+
+Assessment
+The supplement makes it possible to distinguish a limitation of the data from a choice made by
+the analyst. In particular, S2 separates unavailable hiring cells from observed cells dropped by
+the estimator, and S17 traces the incorrect youth employment rate back to its denominator.
+Those details deserve to survive a reorganization. The most consequential edits are three places
+where the document itself supports a narrower or different statement.
+
+
+Resolve the 2010–11 sample description · S1, p. 2; main Table 3
+S1 says the 2010-list vintage is used only for the annex’s 2010 cohort base. Main Table 3
+describes a placebo comparison of 2015–17 against 2010–13. The early window appears to
+require the 2010–11 mapping too. Check the actual years and mapping used by that fit. If the
+table label is accurate, correct the parenthesis in S1; if a shorter window entered, correct the
+placebo label and explain why. The PDFs establish the inconsistency but do not settle which
+description matches the run.
+
+
+Bound the concordance claim by the audit’s coverage · S16, pp. 20–21
+Table S24 inspects titles for 20 cells carrying 45% of the stated exposure variation. Its final
+inference confines possible coding artifacts to a few unclear cells or changes invisible in titles.
+The other 55% was outside this audit. Also, the ranking uses base-employment-weighted
+exposure dispersion, a proxy for influence in the fitted PPML. State both limits. If a further
+check is worthwhile, report the gradient after excluding the three split/merged and two unclear
+audited cells, alongside the existing single-code sensitivity. Those checks address different
+risks.
+
+
+Unify the vintage notes · S1, p. 2; S17, pp. 22–24
+S1 says a title audit was not done and then directs readers to the completed top-20 audit. Say
+“A full audit has not been done; S16 covers the 20 highest-ranked cells.” Add a short index of
+which results were frozen, corrected, or added later, linked to the existing dated record. Leave
+the corrected 76.8% (2019) and 77.0% (2024) rates beside the discarded estimates, with their
+population explicitly defined.
+
+
+
+
+Review of the supplied manuscripts • Marek Kolodziej, draft of 23 November 2026                1/2
+MISSING JUNIORS     /   DRAFT v9.5   /   26 NOVEMBER 2026
+
+
+
+Technical supplement critique
+How to use the uncertainty checks
+
+
+Show what the concentration simulation can resolve · Tables S19–S22
+The unconditional shared-shock experiment gives 94.8% coverage with major groups. Among
+draws at least as concentrated as observed, the major-group null test rejected in 0/52 with
+shared shocks and 4/33 without them. Zero rejections in 52 draws still has an exact two-sided
+95% binomial upper limit of about 6.8%. Add conditional Monte Carlo intervals or show the
+counts prominently. The finite-draw exercise supports treating dependence seriously; it cannot
+select the real-world shock process. The wide-grid inversion check in S16 addresses a separate
+numerical question and is already adequate for the emphasized interval.
+
+
+Separate three scales in the tables · S4, S14.2, S16
+Table S4 helpfully gives both log coefficients and percent changes. Table S17 describes its
+intervals as “on the log scale” while displaying transformed endpoints such as −6.3 and −1.4.
+Say explicitly that intervals were calculated in log units and endpoints converted to percent for
+display. In S25, retain “index points” for the difference of the two growth indices and add that
+displayed contrasts use unrounded inputs. That explains why +3.3 and +6.7 appear alongside
+−3.5 in the last row.
+
+
+Limit the claims about absent workers · S1–S3, S14.3
+The inverse-link-rate check leaves CPS entries near −2.1%, with a wide interval. It weighs
+linked entries by the observed destination group’s linkage probability. It cannot tell whether
+unlinked entrants differ within the same group. S2 handles the analogous QWI problem well:
+high coverage of published hires leaves the number in suppressed cells unknown. Use the same
+precise conditional language in the CPS summary.
+
+
+Make replication paths easy to find · S12–S18
+Start with a one-page lookup from headline, timing, level counts and pay selection to the
+relevant table, program and data requirement. Distinguish rebuilding exhibits from stored
+results from reproducing them from microdata. Preserve S17’s commit, manifest, omitted
+outputs and separate acquisition requirements. The archive-only pipeline scenarios belong at
+the end as currently labeled. This assessment checks the PDFs’ specifications and numerical
+consistency; commands, hashes and microdata results were not independently verified.
+
+
+
+
+Review of the supplied manuscripts • Marek Kolodziej, draft of 23 November 2026               2/2
+

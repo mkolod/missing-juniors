@@ -1,0 +1,46 @@
+{
+  "figure": "s5_groups",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 4,
+    "layer2": 4,
+    "layer3": 12,
+    "layer4": 12,
+    "layer5": 12,
+    "layer6": 12,
+    "layer7": 4,
+    "layer8": 4,
+    "layer9": 12,
+    "layer10": 12,
+    "layer11": 12,
+    "layer12": 12
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 27891,
+  "vector_render_s": 0.396,
+  "final_pdf_bytes": 27891,
+  "final_render_s": 0.396,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 8,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "s5_groups.pdf",
+    "png_light": "s5_groups-light.png",
+    "png_dark": "s5_groups-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

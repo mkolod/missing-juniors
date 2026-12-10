@@ -1,0 +1,50 @@
+{
+  "figure": "timing_hire",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 1,
+    "layer2": 1,
+    "layer3": 1,
+    "layer4": 1,
+    "layer5": 40,
+    "layer6": 40,
+    "layer7": 40,
+    "layer8": 4,
+    "layer9": 1,
+    "layer10": 1,
+    "layer11": 1,
+    "layer12": 1,
+    "layer13": 28,
+    "layer14": 28,
+    "layer15": 28,
+    "layer16": 4
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 29345,
+  "vector_render_s": 0.127,
+  "final_pdf_bytes": 29345,
+  "final_render_s": 0.127,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 3.9,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "timing_hire.pdf",
+    "png_light": "timing_hire-light.png",
+    "png_dark": "timing_hire-dark.png"
+  },
+  "versions": {
+    "R": "4.6.2",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

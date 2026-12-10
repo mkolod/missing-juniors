@@ -1,0 +1,951 @@
+% Written by make_tables.py from ../analysis/findings.yaml; do not edit.
+\newcommand{\AZeroRet}{8}
+\newcommand{\AbA}{0.10}
+\newcommand{\AbAcanNineteen}{0.43}
+\newcommand{\AbAcanThirteen}{0.29}
+\newcommand{\AbAearly}{0.14}
+\newcommand{\AbAfour}{0.10}
+\newcommand{\AbAhours}{0.10}
+\newcommand{\AbAllN}{5.0}
+\newcommand{\AbAmgHi}{0.17}
+\newcommand{\AbAmgLo}{0.001}
+\newcommand{\AbArecHi}{0.16}
+\newcommand{\AbArecLo}{0.03}
+\newcommand{\AbAseHi}{0.12}
+\newcommand{\AbAseLo}{0.09}
+\newcommand{\AbH}{3.6}
+\newcommand{\AbHearly}{2.6}
+\newcommand{\AbHse}{0.3}
+\newcommand{\AbJ}{8.2}
+\newcommand{\AbJN}{411,500}
+\newcommand{\AbJNtwentythree}{485,700}
+\newcommand{\AbJhours}{7.9}
+\newcommand{\AbNocc}{14}
+\newcommand{\AbPerUser}{5.3}
+\newcommand{\AbS}{4.5}
+\newcommand{\AbSN}{21,700}
+\newcommand{\AbSfour}{4.4}
+\newcommand{\AbUse}{68.8}
+\newcommand{\AcsCwB}{$-$0.038}
+\newcommand{\AcsCwMgNinetyFive}{[$-$0.066, $-$0.009]}
+\newcommand{\AcsCwOccNinetyFive}{[$-$0.063, $-$0.013]}
+\newcommand{\BackHi}{92.9}
+\newcommand{\BackLo}{83.3}
+\newcommand{\BalB}{$+$0.0079}
+\newcommand{\BalBPc}{$+$0.8}
+\newcommand{\BalN}{597,549}
+\newcommand{\BalNinety}{[$-$0.050, 0.065]}
+\newcommand{\BalNinetyFive}{[$-$0.061, 0.076]}
+\newcommand{\BalNinetyFivePc}{[$-$5.9, 7.9]}
+\newcommand{\BalPairs}{12,089}
+\newcommand{\BalPairsTot}{12,642}
+\newcommand{\BaseAcs}{$-$0.043}
+\newcommand{\BaseAcsNinety}{[$-$0.057, $-$0.029]}
+\newcommand{\BaseQwi}{$-$0.028}
+\newcommand{\BaseQwiNinety}{[$-$0.068, 0.011]}
+\newcommand{\BaseQwiNinetyFive}{[$-$0.075, 0.019]}
+\newcommand{\BaseQwiNinetyFivePc}{[$-$7.2, 1.9]}
+\newcommand{\BaseQwiPc}{$-$2.8}
+\newcommand{\Bill}{6.11}
+\newcommand{\BillNinety}{2.32 to 9.23}
+\newcommand{\BillNinetyFive}{1.77 to 9.87}
+\newcommand{\CcCumEmp}{21}
+\newcommand{\CcCumV}{45}
+\newcommand{\CcMerged}{4}
+\newcommand{\CcMergedWord}{four}
+\newcommand{\CcMergedWordCap}{Four}
+\newcommand{\CcReading}{Read this way, 15 of the 20 cells keep the same concept, none are renamed, three are split or merged (secretaries, grounds maintenance, nursing and home health aides; 8.1\% of the identifying variation) and two are unclear, the residual ``other'' groups (other production workers, other computer occupations; 2.7\%). Within the audited cells, the occupations mostly mean the same thing before and after the 2018 recoding, and the splits are of codes whose new parts together match the old title, which the crosswalk reassembles. Two limits bound this. The audit covers 45\% of the identifying variation, so the other 55\% was not audited; and the ranking uses base-employment-weighted exposure dispersion as a proxy for influence in the fitted PPML, not the PPML influence itself. Within the audited cells, a coding artifact would have to sit in the few cells read as unclear or in content changes that titles cannot show.}
+\newcommand{\CcReadingRev}{Fifteen cells retain the same concept and none are simple renamings. Three split or merged (secretaries, grounds maintenance, and nursing and home health aides, 8.1\% of identifying variation). In those cells the new titles together match the old one. Two residual categories remain unclear (other production workers and other computer occupations, 2.7\%).}
+\newcommand{\CcRestV}{55}
+\newcommand{\CmMgCorr}{0.93}
+\newcommand{\CmMgNear}{6.1}
+\newcommand{\CmMgNonneg}{1.0}
+\newcommand{\CmMgRepro}{yes}
+\newcommand{\CmMgS}{[$-$0.005, 0.117]}
+\newcommand{\CmMgSPc}{[$-$0.5, 12.4]}
+\newcommand{\CmOccCorr}{0.83}
+\newcommand{\CompAfive}{$-$0.009}
+\newcommand{\CompAfiveInc}{$-$0.006}
+\newcommand{\CompAfiveIncNinetyFive}{[$-$0.031, 0.019]}
+\newcommand{\CompAfiveIncPc}{$-$0.6}
+\newcommand{\CompAfiveNinetyFive}{[$-$0.035, 0.017]}
+\newcommand{\CompAfivePc}{$-$0.9}
+\newcommand{\CompAfour}{$-$0.029}
+\newcommand{\CompAfourInc}{$-$0.039}
+\newcommand{\CompAfourIncNinetyFive}{[$-$0.063, $-$0.015]}
+\newcommand{\CompAfourIncPc}{$-$3.9}
+\newcommand{\CompAfourNinetyFive}{[$-$0.057, $-$0.001]}
+\newcommand{\CompAll}{$-$0.038}
+\newcommand{\CompAllInc}{$-$0.023}
+\newcommand{\CompAllIncNinetyFive}{[$-$0.039, $-$0.008]}
+\newcommand{\CompAllIncPc}{$-$2.3}
+\newcommand{\CompAllNinetyFive}{[$-$0.063, $-$0.013]}
+\newcommand{\CompAthree}{$-$0.047}
+\newcommand{\CompAthreeInc}{$-$0.028}
+\newcommand{\CompAthreeIncNinetyFive}{[$-$0.054, $-$0.001]}
+\newcommand{\CompAthreeIncPc}{$-$2.7}
+\newcommand{\CompAthreeNinetyFive}{[$-$0.080, $-$0.015]}
+\newcommand{\CompAtwo}{$-$0.068}
+\newcommand{\CompAtwoInc}{$-$0.022}
+\newcommand{\CompAtwoIncNinetyFive}{[$-$0.050, 0.006]}
+\newcommand{\CompAtwoIncPc}{$-$2.2}
+\newcommand{\CompAtwoNinetyFive}{[$-$0.102, $-$0.033]}
+\newcommand{\CompAtwoPc}{$-$6.5}
+\newcommand{\CompBa}{$-$0.009}
+\newcommand{\CompBaInc}{$-$0.010}
+\newcommand{\CompBaIncNinetyFive}{[$-$0.041, 0.021]}
+\newcommand{\CompBaIncPc}{$-$1.0}
+\newcommand{\CompBaNinetyFive}{[$-$0.049, 0.032]}
+\newcommand{\CompBaNinetyFivePc}{[$-$4.8, 3.3]}
+\newcommand{\CompBaPc}{$-$0.9}
+\newcommand{\CompFor}{$-$0.102}
+\newcommand{\CompForInc}{$-$0.046}
+\newcommand{\CompForIncNinetyFive}{[$-$0.080, $-$0.011]}
+\newcommand{\CompForIncPc}{$-$4.5}
+\newcommand{\CompForNinetyFive}{[$-$0.137, $-$0.067]}
+\newcommand{\CompForNinetyFivePc}{[$-$12.8, $-$6.5]}
+\newcommand{\CompForPc}{$-$9.7}
+\newcommand{\CompNat}{$-$0.035}
+\newcommand{\CompNatInc}{$-$0.021}
+\newcommand{\CompNatIncNinetyFive}{[$-$0.037, $-$0.004]}
+\newcommand{\CompNatIncNinetyFivePc}{[$-$3.7, $-$0.4]}
+\newcommand{\CompNatIncPc}{$-$2.1}
+\newcommand{\CompNatNinetyFive}{[$-$0.063, $-$0.008]}
+\newcommand{\CompNatNinetyFivePc}{[$-$6.1, $-$0.8]}
+\newcommand{\CompNatPc}{$-$3.5}
+\newcommand{\CompNoBa}{$-$0.045}
+\newcommand{\CompNoBaInc}{$-$0.019}
+\newcommand{\CompNoBaIncNinetyFive}{[$-$0.036, $-$0.003]}
+\newcommand{\CompNoBaIncPc}{$-$1.9}
+\newcommand{\CompNoBaNinetyFive}{[$-$0.072, $-$0.017]}
+\newcommand{\CompNoBaNinetyFivePc}{[$-$7.0, $-$1.7]}
+\newcommand{\CompNoBaPc}{$-$4.4}
+\newcommand{\CompStd}{$-$0.037}
+\newcommand{\CompStdInc}{$-$0.017}
+\newcommand{\CompStdIncNinetyFive}{[$-$0.032, $-$0.003]}
+\newcommand{\CompStdIncNinetyFivePc}{[$-$3.1, $-$0.3]}
+\newcommand{\CompStdIncPc}{$-$1.7}
+\newcommand{\CompStdNinetyFive}{[$-$0.062, $-$0.012]}
+\newcommand{\CompStdNinetyFivePc}{[$-$6.0, $-$1.1]}
+\newcommand{\CompStdPc}{$-$3.6}
+\newcommand{\CpsCwB}{$-$0.051}
+\newcommand{\CpsCwMgNinetyFive}{[$-$0.084, $-$0.018]}
+\newcommand{\CpsCwOccNinetyFive}{[$-$0.085, $-$0.017]}
+\newcommand{\CpsCwPc}{$-$5.0}
+\newcommand{\CpsCwPcMgNinetyFive}{[$-$8.0, $-$1.8]}
+\newcommand{\CpsCwSentence}{On the common window the CPS gradient is $-$5.0\% per sd, against $-$6.1\% on its full post window and $-$3.7\% in the ACS: about half of the distance between the two surveys comes from the CPS quarters after 2024. Both surveys show juniors losing ground in exposed occupations, so the direction does not depend on the survey; the remaining difference in size is not tested and is left unresolved.}
+\newcommand{\CpsExcl}{$-$0.0623}
+\newcommand{\CpsFrozen}{$-$0.0631}
+\newcommand{\CpsObs}{$-$0.0635}
+\newcommand{\DecCorr}{0.83}
+\newcommand{\DecEwJ}{$+$0.033}
+\newcommand{\DecEwJPc}{$+$3.4}
+\newcommand{\DecEwM}{$-$0.070}
+\newcommand{\DecEwR}{$-$0.037}
+\newcommand{\DecEwRPc}{$-$3.6}
+\newcommand{\DecEwS}{$+$0.070}
+\newcommand{\DecEwSPc}{$+$7.2}
+\newcommand{\DecEwShare}{1.91}
+\newcommand{\DecExcl}{20}
+\newcommand{\DecJ}{$+$0.009}
+\newcommand{\DecJNinety}{[$-$0.021, 0.044]}
+\newcommand{\DecJNinetyFive}{[$-$0.026, 0.053]}
+\newcommand{\DecJNinetyFivePc}{[$-$2.6, 5.4]}
+\newcommand{\DecJNinetyPc}{[$-$2.1, 4.5]}
+\newcommand{\DecJPc}{$+$1.0}
+\newcommand{\DecJwJ}{$-$0.007}
+\newcommand{\DecJwM}{$-$0.032}
+\newcommand{\DecJwR}{$-$0.039}
+\newcommand{\DecJwS}{$+$0.032}
+\newcommand{\DecJwShare}{0.83}
+\newcommand{\DecM}{$-$0.045}
+\newcommand{\DecMNinety}{[$-$0.073, $-$0.020]}
+\newcommand{\DecMNinetyFive}{[$-$0.080, $-$0.015]}
+\newcommand{\DecMNinetyFivePc}{[$-$7.7, $-$1.5]}
+\newcommand{\DecMNinetyPc}{[$-$7.1, $-$2.0]}
+\newcommand{\DecMPc}{$-$4.4}
+\newcommand{\DecMwJ}{$+$0.012}
+\newcommand{\DecMwJPc}{$+$1.2}
+\newcommand{\DecMwM}{$-$0.047}
+\newcommand{\DecMwR}{$-$0.036}
+\newcommand{\DecMwRPc}{$-$3.5}
+\newcommand{\DecMwS}{$+$0.047}
+\newcommand{\DecMwSPc}{$+$4.8}
+\newcommand{\DecMwShare}{1.32}
+\newcommand{\DecN}{455}
+\newcommand{\DecR}{$-$0.036}
+\newcommand{\DecRNinety}{[$-$0.053, $-$0.018]}
+\newcommand{\DecRNinetyFive}{[$-$0.057, $-$0.015]}
+\newcommand{\DecRNinetyFivePc}{[$-$5.6, $-$1.5]}
+\newcommand{\DecRNinetyPc}{[$-$5.2, $-$1.8]}
+\newcommand{\DecRPc}{$-$3.5}
+\newcommand{\DecS}{$+$0.045}
+\newcommand{\DecSNinetyFive}{[0.015, 0.080]}
+\newcommand{\DecSNinetyFivePc}{[1.6, 8.3]}
+\newcommand{\DecSPc}{$+$4.6}
+\newcommand{\DecShare}{1.27}
+\newcommand{\DecShareMed}{1.28}
+\newcommand{\DecShareNinety}{0.53 to 3.07}
+\newcommand{\DecShareNinetyFive}{0.40 to 3.81}
+\newcommand{\DeltaEmpPct}{4.6}
+\newcommand{\DeltaPayPct}{3.0}
+\newcommand{\DeltaSwPct}{10.5}
+\newcommand{\DomD}{$-$0.055}
+\newcommand{\DomDNinety}{[$-$0.115, $-$0.003]}
+\newcommand{\DomDNinetyFive}{[$-$0.129, 0.007]}
+\newcommand{\DomFrac}{95.4}
+\newcommand{\Earn}{30,223}
+\newcommand{\EmpBase}{$-$0.035}
+\newcommand{\EmpBaseNinety}{[$-$0.112, 0.042]}
+\newcommand{\ErCivNineteen}{76.5}
+\newcommand{\ErCivTwentyFour}{76.7}
+\newcommand{\ErCorrNineteen}{76.8}
+\newcommand{\ErCorrTen}{68.9}
+\newcommand{\ErCorrTwentyFour}{77.0}
+\newcommand{\ErCorrTwentyThree}{77.5}
+\newcommand{\ErOccShareNineteen}{91.4}
+\newcommand{\ErOccShareTen}{91.5}
+\newcommand{\ErOccShareTwentyFour}{92.1}
+\newcommand{\ErOccShareTwentyThree}{92.3}
+\newcommand{\ErTwentyNineteen}{84.0}
+\newcommand{\ErTwentyTen}{75.3}
+\newcommand{\ErTwentyTwentyFour}{83.6}
+\newcommand{\ErTwentyTwentyThree}{84.0}
+\newcommand{\ExclMed}{$-$0.94}
+\newcommand{\ExclShare}{0.18}
+\newcommand{\FracCross}{0.0}
+\newcommand{\FracNear}{0.6}
+\newcommand{\FtJhi}{57}
+\newcommand{\FtJlo}{41}
+\newcommand{\FtMhi}{79}
+\newcommand{\FtMlo}{62}
+\newcommand{\GptOne}{$+$0.031}
+\newcommand{\GptOneNinety}{[$-$0.021, 0.084]}
+\newcommand{\GptTwo}{$-$0.023}
+\newcommand{\HalfDownPct}{39.3}
+\newcommand{\HalfUpPct}{64.9}
+\newcommand{\HirA}{$+$0.013}
+\newcommand{\HireRate}{$+$0.027}
+\newcommand{\HireRateNinety}{[0.008, 0.045]}
+\newcommand{\Hires}{$-$10,465}
+\newcommand{\HiresNinety}{$-$80,291 to $+$71,356}
+\newcommand{\Hirns}{$-$0.010}
+\newcommand{\HirnsNinety}{[$-$0.075, 0.054]}
+\newcommand{\HoneB}{$+$0.008}
+\newcommand{\HoneBPc}{$+$0.8}
+\newcommand{\HoneCRse}{0.035}
+\newcommand{\HoneCells}{842,112}
+\newcommand{\HoneDropped}{94,225}
+\newcommand{\HoneEffSE}{0.0336}
+\newcommand{\HoneMDE}{0.094}
+\newcommand{\HoneMDEdelta}{2.1}
+\newcommand{\HoneMissing}{140,158}
+\newcommand{\HoneNinety}{[$-$0.055, 0.059]}
+\newcommand{\HoneNinetyFive}{[$-$0.064, 0.068]}
+\newcommand{\HoneNinetyFivePc}{[$-$6.2, 7.0]}
+\newcommand{\HoneNonMissing}{701,954}
+\newcommand{\HoneP}{0.870}
+\newcommand{\HonePct}{0.8}
+\newcommand{\HonePctNinety}{$-$5.4 to 6.1}
+\newcommand{\HonePctNinetyFive}{$-$6.2 to 7.0}
+\newcommand{\HonePreAsy}{\ensuremath{1.7\times10^{-5}}}
+\newcommand{\HonePreBoot}{0.202}
+\newcommand{\HoneQ}{0.949}
+\newcommand{\HoneRI}{0.877}
+\newcommand{\HoneRMHalf}{[$-$0.118, 0.101]}
+\newcommand{\HoneRMOne}{[$-$0.201, 0.196]}
+\newcommand{\HoneRMTwo}{[$-$0.389, 0.386]}
+\newcommand{\HoneUsed}{607,729}
+\newcommand{\HthreeB}{$+$0.009}
+\newcommand{\HthreeBPc}{$+$0.9}
+\newcommand{\HthreeESa}{$+$0.010}
+\newcommand{\HthreeESb}{$+$0.006}
+\newcommand{\HthreeEffSE}{0.0033}
+\newcommand{\HthreeG}{474}
+\newcommand{\HthreeHolm}{0.010}
+\newcommand{\HthreeMDE}{0.009}
+\newcommand{\HthreeMDEdelta}{0.31}
+\newcommand{\HthreeMed}{$+$0.007}
+\newcommand{\HthreeMedNinety}{[$-$0.0001, 0.013]}
+\newcommand{\HthreeMedP}{0.104}
+\newcommand{\HthreeN}{3,354,234}
+\newcommand{\HthreeNinety}{[0.004, 0.015]}
+\newcommand{\HthreeNinetyFive}{[0.003, 0.016]}
+\newcommand{\HthreeNinetyFivePc}{[0.3, 1.6]}
+\newcommand{\HthreeP}{0.005}
+\newcommand{\HthreePct}{0.9}
+\newcommand{\HthreePctNinety}{0.4 to 1.5}
+\newcommand{\HthreePctNinetyFive}{0.3 to 1.6}
+\newcommand{\HthreePreAsy}{0.613}
+\newcommand{\HthreePreBoot}{0.111}
+\newcommand{\HthreeRI}{0.044}
+\newcommand{\HthreeRMHalf}{[$-$0.020, 0.035]}
+\newcommand{\HthreeRMOne}{[$-$0.044, 0.060]}
+\newcommand{\HthreeRMTwo}{[$-$0.095, 0.110]}
+\newcommand{\HthreeSDR}{0.0030}
+\newcommand{\HthreeSE}{0.0033}
+\newcommand{\HthreeUnw}{$+$0.006}
+\newcommand{\HthreeUnwNinety}{[0.001, 0.011]}
+\newcommand{\HtwoB}{$-$0.038}
+\newcommand{\HtwoCRninetyfive}{[$-$0.063, $-$0.013]}
+\newcommand{\HtwoCRp}{0.003}
+\newcommand{\HtwoCRse}{0.0128}
+\newcommand{\HtwoCells}{6,650}
+\newcommand{\HtwoDropped}{165}
+\newcommand{\HtwoESa}{$-$0.032}
+\newcommand{\HtwoESb}{$-$0.055}
+\newcommand{\HtwoEffSE}{0.0130}
+\newcommand{\HtwoG}{475}
+\newcommand{\HtwoHolm}{0.010}
+\newcommand{\HtwoMDE}{0.036}
+\newcommand{\HtwoMDEdelta}{0.81}
+\newcommand{\HtwoNinety}{[$-$0.058, $-$0.014]}
+\newcommand{\HtwoNinetyFive}{[$-$0.062, $-$0.011]}
+\newcommand{\HtwoP}{0.005}
+\newcommand{\HtwoPct}{$-$3.7}
+\newcommand{\HtwoPctNinety}{$-$5.6 to $-$1.4}
+\newcommand{\HtwoPctNinetyFive}{$-$6.0 to $-$1.1}
+\newcommand{\HtwoPctNinetyFivePos}{1.1 to 6.0}
+\newcommand{\HtwoPctPos}{3.7}
+\newcommand{\HtwoPreAsy}{0.773}
+\newcommand{\HtwoPreBoot}{0.782}
+\newcommand{\HtwoRI}{0.010}
+\newcommand{\HtwoRMHalf}{[$-$0.104, 0.015]}
+\newcommand{\HtwoRMOne}{[$-$0.161, 0.070]}
+\newcommand{\HtwoRMOneText}{$-$0.161 to 0.070}
+\newcommand{\HtwoRMTwo}{[$-$0.274, 0.182]}
+\newcommand{\HtwoSDR}{0.0035}
+\newcommand{\HtwoUsed}{6,485}
+\newcommand{\HtwoZero}{173}
+\newcommand{\IncAcs}{$-$0.019}
+\newcommand{\IncAcsA}{$-$0.007}
+\newcommand{\IncAcsANinetyFive}{[$-$0.022, 0.008]}
+\newcommand{\IncAcsAP}{0.343}
+\newcommand{\IncAcsB}{$-$0.031}
+\newcommand{\IncAcsBNinetyFive}{[$-$0.048, $-$0.013]}
+\newcommand{\IncAcsBP}{\ensuremath{6.4\times10^{-4}}}
+\newcommand{\IncAcsNinetyFive}{[$-$0.033, $-$0.004]}
+\newcommand{\IncAcsP}{0.010}
+\newcommand{\IncQwi}{$-$0.016}
+\newcommand{\IncQwiC}{$-$0.024}
+\newcommand{\IncQwiCNinetyFive}{[$-$0.055, 0.008]}
+\newcommand{\IncQwiCP}{0.139}
+\newcommand{\IncQwiNinetyFive}{[$-$0.036, 0.005]}
+\newcommand{\IncQwiNinetyFivePc}{[$-$3.5, 0.5]}
+\newcommand{\IncQwiP}{0.136}
+\newcommand{\IncQwiPc}{$-$1.5}
+\newcommand{\IncTT}{$-$0.023}
+\newcommand{\IncTTMgNinetyFive}{[$-$0.046, $-$0.001]}
+\newcommand{\IncTTMgP}{0.040}
+\newcommand{\IncTTNinetyFive}{[$-$0.039, $-$0.008]}
+\newcommand{\IncTTP}{0.003}
+\newcommand{\IncTTPct}{$-$2.3}
+\newcommand{\IncTTPctMgNinetyFive}{[$-$4.5, $-$0.1]}
+\newcommand{\IncTTPctNinetyFive}{[$-$3.8, $-$0.8]}
+\newcommand{\InclMed}{$-$0.23}
+\newcommand{\InfGOne}{office and administrative support}
+\newcommand{\InfGOneTitle}{office and administrative support}
+\newcommand{\InfGOneTitleCap}{Office and administrative support}
+\newcommand{\InfGThree}{construction and extraction}
+\newcommand{\InfGTwo}{installation and repair}
+\newcommand{\InfKish}{2.1}
+\newcommand{\InfKishOcc}{3}
+\newcommand{\InfTopOne}{68.2}
+\newcommand{\InfTopThree}{87}
+\newcommand{\Jobs}{172,363}
+\newcommand{\JobsK}{172,000}
+\newcommand{\JobsNinety}{65,485 to 260,246}
+\newcommand{\JobsNinetyFive}{49,846 to 278,185}
+\newcommand{\JwJ}{$-$0.007}
+\newcommand{\JwJPc}{$-$0.7}
+\newcommand{\JwMaj}{$+$0.026}
+\newcommand{\JwMajPc}{$+$2.6}
+\newcommand{\JwMgFrac}{67.9}
+\newcommand{\JwMgJ}{[$-$0.060, 0.087]}
+\newcommand{\JwMgJPc}{[$-$5.8, 9.1]}
+\newcommand{\JwMgMaj}{[$-$0.063, 0.188]}
+\newcommand{\JwMgMajPc}{[$-$6.1, 20.7]}
+\newcommand{\JwMgNonneg}{0.9}
+\newcommand{\JwMgR}{[$-$0.061, $-$0.006]}
+\newcommand{\JwMgRPc}{[$-$5.9, $-$0.6]}
+\newcommand{\JwMgS}{[$-$0.008, 0.104]}
+\newcommand{\JwMgSPc}{[$-$0.8, 11.0]}
+\newcommand{\JwOccFrac}{81.1}
+\newcommand{\JwOccJ}{[$-$0.044, 0.038]}
+\newcommand{\JwOccJPc}{[$-$4.3, 3.9]}
+\newcommand{\JwOccMaj}{[$-$0.034, 0.092]}
+\newcommand{\JwOccMajPc}{[$-$3.4, 9.6]}
+\newcommand{\JwOccNonneg}{0.3}
+\newcommand{\JwOccR}{[$-$0.063, $-$0.010]}
+\newcommand{\JwOccRPc}{[$-$6.1, $-$1.0]}
+\newcommand{\JwOccS}{[0.003, 0.060]}
+\newcommand{\JwOccSPc}{[0.3, 6.2]}
+\newcommand{\JwR}{$-$0.039}
+\newcommand{\JwRPc}{$-$3.8}
+\newcommand{\JwS}{$+$0.032}
+\newcommand{\JwSPc}{$+$3.3}
+\newcommand{\LifeFive}{6,998}
+\newcommand{\LifeNine}{12,596}
+\newcommand{\LogoHi}{$-$0.025}
+\newcommand{\LogoHiPc}{$-$2.4}
+\newcommand{\LogoLo}{$-$0.043}
+\newcommand{\LogoLoPc}{$-$4.2}
+\newcommand{\LogoMaxG}{43}
+\newcommand{\LogoMaxTitle}{office and administrative support}
+\newcommand{\LogoMinG}{35}
+\newcommand{\LogoMinTitle}{food preparation}
+\newcommand{\LogoSecondPc}{$-$3.1}
+\newcommand{\LooJunHi}{$+$0.051}
+\newcommand{\LooJunHiPc}{$+$5.2}
+\newcommand{\LooJunLo}{$+$0.0001}
+\newcommand{\LooJunLoPc}{$+$0.006}
+\newcommand{\LooMidHi}{$-$0.032}
+\newcommand{\LooMidLo}{$-$0.078}
+\newcommand{\LooRelHi}{$-$0.027}
+\newcommand{\LooRelHiPc}{$-$2.6}
+\newcommand{\LooRelLo}{$-$0.041}
+\newcommand{\LooRelLoPc}{$-$4.0}
+\newcommand{\LvJfivePlain}{3.3}
+\newcommand{\LvJhi}{6.2}
+\newcommand{\LvJlo}{3.3}
+\newcommand{\LvJonePos}{1.8}
+\newcommand{\LvJtwo}{6.2}
+\newcommand{\LvSfive}{$+$6.7}
+\newcommand{\LvSfivePlain}{6.7}
+\newcommand{\LvSfour}{$+$17.5}
+\newcommand{\LvSfourPlain}{17.5}
+\newcommand{\LvSthree}{$+$8.0}
+\newcommand{\LvSthreePlain}{8.0}
+\newcommand{\LvStwo}{$+$0.0}
+\newcommand{\MajC}{$+$0.055}
+\newcommand{\MajCNinety}{[0.003, 0.115]}
+\newcommand{\MajCNinetyFive}{[$-$0.007, 0.129]}
+\newcommand{\MajCNinetyFivePc}{[$-$0.7, 13.8]}
+\newcommand{\MajCPc}{$+$5.6}
+\newcommand{\MajFrac}{95.4}
+\newcommand{\MgBB}{99,999}
+\newcommand{\MgBFits}{17}
+\newcommand{\MgBFitsWord}{seventeen}
+\newcommand{\MgBFitsWordCap}{Seventeen}
+\newcommand{\MgBHiNF}{$-$0.0005}
+\newcommand{\MgBNinety}{[$-$0.060, $-$0.007]}
+\newcommand{\MgBNinetyFive}{[$-$0.0644, $-$0.0005]}
+\newcommand{\MgBNinetyFiveText}{$-$0.0644 to $-$0.0005}
+\newcommand{\MgBNinetyText}{$-$0.060 to $-$0.007}
+\newcommand{\MgBP}{0.047}
+\newcommand{\MgBPctHiPc}{$-$0.05}
+\newcommand{\MgBPctNinetyFive}{$-$6.2 to $-$0.05}
+\newcommand{\MgBPctNinetyFivePos}{0.05 to 6.2}
+\newcommand{\MgBPmc}{0.0007}
+\newcommand{\MgBPmcHi}{0.049}
+\newcommand{\MgBPmcLo}{0.046}
+\newcommand{\MgCrNinetyFive}{[$-$0.066, $-$0.009]}
+\newcommand{\MgCrSe}{0.0146}
+\newcommand{\MgNNBias}{$-$0.0003}
+\newcommand{\MgNNCovN}{0.892}
+\newcommand{\MgNNCovNF}{0.932}
+\newcommand{\MgNNCovNFMc}{[0.894, 0.957]}
+\newcommand{\MgNNCovPctOne}{93.2}
+\newcommand{\MgNNCrCovN}{0.824}
+\newcommand{\MgNNCrCovNF}{0.884}
+\newcommand{\MgNNCrSize}{0.116}
+\newcommand{\MgNNDecFail}{0}
+\newcommand{\MgNNDecJ}{0.936}
+\newcommand{\MgNNDecMaj}{0.956}
+\newcommand{\MgNNDecRel}{0.912}
+\newcommand{\MgNNDecS}{0.964}
+\newcommand{\MgNNFail}{0}
+\newcommand{\MgNNOpen}{0}
+\newcommand{\MgNNR}{250}
+\newcommand{\MgNNSize}{0.068}
+\newcommand{\MgNNSizeMc}{[0.043, 0.106]}
+\newcommand{\MgNNSizePctOne}{6.8}
+\newcommand{\MgOldPmc}{0.0068}
+\newcommand{\MgPctNinetyFive}{$-$6.2 to $-$0.002}
+\newcommand{\MgRecNinetyFive}{[$-$0.0641, $-$0.00002]}
+\newcommand{\MgRecP}{0.049}
+\newcommand{\MgSMBias}{0.0004}
+\newcommand{\MgSMCovN}{0.892}
+\newcommand{\MgSMCovNF}{0.948}
+\newcommand{\MgSMCovNFMc}{[0.925, 0.964]}
+\newcommand{\MgSMCovPctOne}{94.8}
+\newcommand{\MgSMCrCovN}{0.822}
+\newcommand{\MgSMCrCovNF}{0.894}
+\newcommand{\MgSMCrSize}{0.864}
+\newcommand{\MgSMDecFail}{0}
+\newcommand{\MgSMDecJ}{0.932}
+\newcommand{\MgSMDecMaj}{0.950}
+\newcommand{\MgSMDecRel}{0.928}
+\newcommand{\MgSMDecS}{0.938}
+\newcommand{\MgSMFail}{0}
+\newcommand{\MgSMOpen}{0}
+\newcommand{\MgSMR}{500}
+\newcommand{\MgSMSize}{0.824}
+\newcommand{\MgSMSizeMc}{[0.788, 0.855]}
+\newcommand{\MgSMSizePctOne}{82.4}
+\newcommand{\MgSNBias}{0.0012}
+\newcommand{\MgSNCovN}{0.886}
+\newcommand{\MgSNCovNF}{0.948}
+\newcommand{\MgSNCovNFMc}{[0.925, 0.964]}
+\newcommand{\MgSNCovPctOne}{94.8}
+\newcommand{\MgSNCrCovN}{0.828}
+\newcommand{\MgSNCrCovNF}{0.882}
+\newcommand{\MgSNCrSize}{0.118}
+\newcommand{\MgSNDecFail}{0}
+\newcommand{\MgSNDecJ}{0.930}
+\newcommand{\MgSNDecMaj}{0.962}
+\newcommand{\MgSNDecRel}{0.922}
+\newcommand{\MgSNDecS}{0.958}
+\newcommand{\MgSNFail}{0}
+\newcommand{\MgSNOpen}{0}
+\newcommand{\MgSNR}{500}
+\newcommand{\MgSNSize}{0.052}
+\newcommand{\MgSNSizeMc}{[0.036, 0.075]}
+\newcommand{\MgSNSizePctOne}{5.2}
+\newcommand{\MoneThirtyThree}{378,000}
+\newcommand{\MoneThirtyTwo}{383,000}
+\newcommand{\NoExpHi}{0.00}
+\newcommand{\NoExpLo}{0.00}
+\newcommand{\NoTwentyFourTwo}{$-$0.026}
+\newcommand{\NonjTwo}{$-$0.039}
+\newcommand{\OcFMBias}{$-$0.0017}
+\newcommand{\OcFMCovN}{0.888}
+\newcommand{\OcFMCovNF}{0.928}
+\newcommand{\OcFMCovNFMc}{[0.889, 0.954]}
+\newcommand{\OcFMCovPctOne}{92.8}
+\newcommand{\OcFMCrCovN}{0.864}
+\newcommand{\OcFMCrCovNF}{0.912}
+\newcommand{\OcFMCrSize}{0.996}
+\newcommand{\OcFMFail}{0}
+\newcommand{\OcFMOpen}{0}
+\newcommand{\OcFMR}{250}
+\newcommand{\OcFMSize}{0.996}
+\newcommand{\OcFMSizeMc}{[0.978, 0.999]}
+\newcommand{\OcFMSizePctOne}{99.6}
+\newcommand{\PAone}{$-$0.042}
+\newcommand{\PAoneNinety}{[$-$0.058, $-$0.026]}
+\newcommand{\PAonePct}{$-$4.1}
+\newcommand{\PAonePctNinety}{$-$5.6 to $-$2.6}
+\newcommand{\PAonePctNinetyFive}{$-$5.9 to $-$2.3}
+\newcommand{\PAthree}{$+$0.007}
+\newcommand{\PAthreeNinety}{[0.004, 0.010]}
+\newcommand{\PAtwo}{$-$0.035}
+\newcommand{\PAtwoNinety}{[$-$0.048, $-$0.021]}
+\newcommand{\PAtwoNinetyText}{$-$0.048 to $-$0.021}
+\newcommand{\PAtwoP}{\ensuremath{3.0\times10^{-5}}}
+\newcommand{\PAtwoPct}{$-$3.4}
+\newcommand{\PAtwoPctNinety}{$-$4.7 to $-$2.1}
+\newcommand{\PAtwoPctNinetyFive}{$-$5.0 to $-$1.8}
+\newcommand{\PDone}{$+$0.030}
+\newcommand{\PDthree}{$-$0.007}
+\newcommand{\PDtwo}{$+$0.008}
+\newcommand{\QAkUsed}{861}
+\newcommand{\QAllZero}{63,769}
+\newcommand{\QMiUsed}{9,065}
+\newcommand{\QSep}{30,456}
+\newcommand{\QSepHiresPct}{0.9}
+\newcommand{\QsepSd}{2.77}
+\newcommand{\RateOneHat}{$-$0.003}
+\newcommand{\RateOneTilde}{$-$0.006}
+\newcommand{\RateOneWithout}{$+$0.006}
+\newcommand{\RateTwoHat}{$-$0.048}
+\newcommand{\RateTwoTilde}{$-$0.050}
+\newcommand{\RecAll}{$-$0.0378}
+\newcommand{\RecAllSE}{0.0128}
+\newcommand{\RecSub}{$-$0.0378}
+\newcommand{\RecSubN}{6,370}
+\newcommand{\RungTwo}{$-$0.002}
+\newcommand{\RungTwoNinety}{[$-$0.015, 0.011]}
+\newcommand{\SSakm}{0.030}
+\newcommand{\SSeff}{90.6}
+\newcommand{\SSlin}{$-$0.027}
+\newcommand{\SSmaj}{13.9}
+\newcommand{\SdrHi}{0.8}
+\newcommand{\SdrLo}{0.3}
+\newcommand{\SdrSentence}{survey-sampling 95\% intervals at most $\pm$1.7 points, \supp{sec:v94}}
+\newcommand{\SenTwo}{$-$0.044}
+\newcommand{\SimEArBias}{0.0006}
+\newcommand{\SimEArCovN}{0.912}
+\newcommand{\SimEArCovNF}{0.966}
+\newcommand{\SimEArCovNFMc}{[0.946, 0.979]}
+\newcommand{\SimEArCovNMc}{[0.884, 0.934]}
+\newcommand{\SimEArCovPctOne}{96.6}
+\newcommand{\SimEArCrCovN}{0.872}
+\newcommand{\SimEArCrSize}{0.066}
+\newcommand{\SimEArMean}{0.0006}
+\newcommand{\SimEArR}{500}
+\newcommand{\SimEArSize}{0.034}
+\newcommand{\SimEArSizeMc}{[0.021, 0.054]}
+\newcommand{\SimEArSizePct}{3}
+\newcommand{\SimEArSizePctOne}{3.4}
+\newcommand{\SimEMgBias}{0.0006}
+\newcommand{\SimEMgCovN}{0.790}
+\newcommand{\SimEMgCovNF}{0.840}
+\newcommand{\SimEMgCovNFMc}{[0.805, 0.870]}
+\newcommand{\SimEMgCovNMc}{[0.752, 0.823]}
+\newcommand{\SimEMgCovPctOne}{84.0}
+\newcommand{\SimEMgCrCovN}{0.756}
+\newcommand{\SimEMgCrSize}{0.182}
+\newcommand{\SimEMgMean}{0.0006}
+\newcommand{\SimEMgR}{500}
+\newcommand{\SimEMgSize}{0.160}
+\newcommand{\SimEMgSizeMc}{[0.130, 0.195]}
+\newcommand{\SimEMgSizePct}{16}
+\newcommand{\SimEMgSizePctOne}{16.0}
+\newcommand{\SimENBias}{0.0005}
+\newcommand{\SimENCovN}{0.895}
+\newcommand{\SimENCovNF}{0.956}
+\newcommand{\SimENCovNFMc}{[0.941, 0.967]}
+\newcommand{\SimENCovNMc}{[0.874, 0.913]}
+\newcommand{\SimENCovPctOne}{95.6}
+\newcommand{\SimENCrCovN}{0.866}
+\newcommand{\SimENCrSize}{0.076}
+\newcommand{\SimENMean}{0.0005}
+\newcommand{\SimENR}{1000}
+\newcommand{\SimENSize}{0.044}
+\newcommand{\SimENSizeMc}{[0.033, 0.059]}
+\newcommand{\SimENSizePct}{4}
+\newcommand{\SimENSizePctOne}{4.4}
+\newcommand{\SimEPBias}{0.0005}
+\newcommand{\SimEPCovN}{0.886}
+\newcommand{\SimEPCovNF}{0.934}
+\newcommand{\SimEPCovNFMc}{[0.917, 0.948]}
+\newcommand{\SimEPCovNMc}{[0.865, 0.904]}
+\newcommand{\SimEPCovPctOne}{93.4}
+\newcommand{\SimEPCrCovN}{0.847}
+\newcommand{\SimEPCrSize}{0.980}
+\newcommand{\SimEPMean}{0.0455}
+\newcommand{\SimEPR}{1000}
+\newcommand{\SimEPSize}{0.991}
+\newcommand{\SimEPSizeMc}{[0.983, 0.995]}
+\newcommand{\SimEPSizePct}{99}
+\newcommand{\SimEPSizePctOne}{99.1}
+\newcommand{\SimESpBias}{0.0000}
+\newcommand{\SimESpCovN}{0.868}
+\newcommand{\SimESpCovNF}{0.922}
+\newcommand{\SimESpCovNFMc}{[0.895, 0.942]}
+\newcommand{\SimESpCovNMc}{[0.836, 0.895]}
+\newcommand{\SimESpCovPctOne}{92.2}
+\newcommand{\SimESpCrCovN}{0.840}
+\newcommand{\SimESpCrSize}{0.098}
+\newcommand{\SimESpMean}{0.0000}
+\newcommand{\SimESpR}{500}
+\newcommand{\SimESpSize}{0.078}
+\newcommand{\SimESpSizeMc}{[0.058, 0.105]}
+\newcommand{\SimESpSizePct}{8}
+\newcommand{\SimESpSizePctOne}{7.8}
+\newcommand{\SimETaBias}{0.0285}
+\newcommand{\SimETaCovN}{0.146}
+\newcommand{\SimETaCovNF}{0.198}
+\newcommand{\SimETaCovNFMc}{[0.165, 0.235]}
+\newcommand{\SimETaCovNMc}{[0.118, 0.180]}
+\newcommand{\SimETaCovPctOne}{19.8}
+\newcommand{\SimETaCovShift}{0.952}
+\newcommand{\SimETaCrCovN}{0.158}
+\newcommand{\SimETaCrSize}{0.778}
+\newcommand{\SimETaMean}{0.0285}
+\newcommand{\SimETaPre}{0.140}
+\newcommand{\SimETaPrePct}{14}
+\newcommand{\SimETaR}{500}
+\newcommand{\SimETaSize}{0.802}
+\newcommand{\SimETaSizeMc}{[0.765, 0.835]}
+\newcommand{\SimETaSizePct}{80}
+\newcommand{\SimETaSizePctOne}{80.2}
+\newcommand{\SimETbBias}{0.0590}
+\newcommand{\SimETbCovN}{0.000}
+\newcommand{\SimETbCovNF}{0.000}
+\newcommand{\SimETbCovNFMc}{[0.000, 0.008]}
+\newcommand{\SimETbCovNMc}{[0.000, 0.008]}
+\newcommand{\SimETbCovPctOne}{0.0}
+\newcommand{\SimETbCovShift}{0.958}
+\newcommand{\SimETbCrCovN}{0.000}
+\newcommand{\SimETbCrSize}{0.998}
+\newcommand{\SimETbMean}{0.0590}
+\newcommand{\SimETbPre}{0.434}
+\newcommand{\SimETbPrePct}{43}
+\newcommand{\SimETbR}{500}
+\newcommand{\SimETbSize}{1.000}
+\newcommand{\SimETbSizeMc}{[0.992, 1.000]}
+\newcommand{\SimETbSizePct}{100}
+\newcommand{\SimETbSizePctOne}{100.0}
+\newcommand{\SimHNBias}{$-$0.0021}
+\newcommand{\SimHNCovN}{0.910}
+\newcommand{\SimHNCovNF}{0.945}
+\newcommand{\SimHNCovNFMc}{[0.904, 0.969]}
+\newcommand{\SimHNCovNMc}{[0.862, 0.942]}
+\newcommand{\SimHNCovPctOne}{94.5}
+\newcommand{\SimHNCrCovN}{0.880}
+\newcommand{\SimHNCrSize}{0.070}
+\newcommand{\SimHNMean}{$-$0.0021}
+\newcommand{\SimHNR}{200}
+\newcommand{\SimHNSize}{0.055}
+\newcommand{\SimHNSizeMc}{[0.031, 0.096]}
+\newcommand{\SimHNSizePct}{6}
+\newcommand{\SimHNSizePctOne}{5.5}
+\newcommand{\SimPArBias}{0.0000}
+\newcommand{\SimPArCovN}{0.878}
+\newcommand{\SimPArCovNF}{0.942}
+\newcommand{\SimPArCovNFMc}{[0.918, 0.959]}
+\newcommand{\SimPArCovNMc}{[0.846, 0.904]}
+\newcommand{\SimPArCovPctOne}{94.2}
+\newcommand{\SimPArMean}{0.0000}
+\newcommand{\SimPArR}{500}
+\newcommand{\SimPArSize}{0.058}
+\newcommand{\SimPArSizeMc}{[0.041, 0.082]}
+\newcommand{\SimPArSizePct}{6}
+\newcommand{\SimPArSizePctOne}{5.8}
+\newcommand{\SimPNBias}{0.0000}
+\newcommand{\SimPNCovN}{0.882}
+\newcommand{\SimPNCovNF}{0.940}
+\newcommand{\SimPNCovNFMc}{[0.924, 0.953]}
+\newcommand{\SimPNCovNMc}{[0.861, 0.901]}
+\newcommand{\SimPNCovPctOne}{94.0}
+\newcommand{\SimPNMean}{0.0000}
+\newcommand{\SimPNR}{1000}
+\newcommand{\SimPNSize}{0.060}
+\newcommand{\SimPNSizeMc}{[0.047, 0.076]}
+\newcommand{\SimPNSizePct}{6}
+\newcommand{\SimPNSizePctOne}{6.0}
+\newcommand{\SimPPBias}{$-$0.0002}
+\newcommand{\SimPPCovN}{0.889}
+\newcommand{\SimPPCovNF}{0.940}
+\newcommand{\SimPPCovNFMc}{[0.924, 0.953]}
+\newcommand{\SimPPCovNMc}{[0.868, 0.907]}
+\newcommand{\SimPPCovPctOne}{94.0}
+\newcommand{\SimPPMean}{0.0298}
+\newcommand{\SimPPR}{1000}
+\newcommand{\SimPPSize}{1.000}
+\newcommand{\SimPPSizeMc}{[0.996, 1.000]}
+\newcommand{\SimPPSizePct}{100}
+\newcommand{\SimPPSizePctOne}{100.0}
+\newcommand{\SoneE}{$+$0.066}
+\newcommand{\SoneENinety}{[$-$0.234, 0.367]}
+\newcommand{\SoneENinetyText}{$-$0.234 to 0.367}
+\newcommand{\SoneEP}{0.568}
+\newcommand{\SoneEQ}{0.949}
+\newcommand{\SoneP}{$+$0.018}
+\newcommand{\SonePNinety}{[$-$0.044, 0.079]}
+\newcommand{\SonePP}{0.554}
+\newcommand{\SoneQ}{$-$0.113}
+\newcommand{\SoneQNinety}{[$-$0.367, 0.141]}
+\newcommand{\SoneQP}{0.501}
+\newcommand{\SsixJunPctHi}{8.1}
+\newcommand{\SsixJunPctLo}{5.1}
+\newcommand{\SsixJunQfive}{$+$0.05}
+\newcommand{\SsixJunQtwo}{$+$0.08}
+\newcommand{\SsixSenPctQfive}{12.3}
+\newcommand{\SsixSenPctQfour}{23.6}
+\newcommand{\SsixSenPctQthree}{13.6}
+\newcommand{\SsixSenQfive}{0.12}
+\newcommand{\SsixSenQfour}{0.21}
+\newcommand{\SsixSenQthree}{0.13}
+\newcommand{\SthreeE}{$-$0.063}
+\newcommand{\SthreeENinety}{[$-$0.090, $-$0.036]}
+\newcommand{\SthreeENinetyText}{$-$0.090 to $-$0.036}
+\newcommand{\SthreeEQ}{\ensuremath{2.3\times10^{-4}}}
+\newcommand{\SthreeN}{$-$0.021}
+\newcommand{\SthreeNNinety}{[$-$0.077, 0.034]}
+\newcommand{\SthreeNNinetyText}{$-$0.077 to 0.034}
+\newcommand{\SthreeNQ}{0.523}
+\newcommand{\Stwo}{$+$0.004}
+\newcommand{\StwoNinety}{[$-$0.079, 0.087]}
+\newcommand{\StwoNinetyText}{$-$0.079 to 0.087}
+\newcommand{\StwoP}{0.949}
+\newcommand{\StwoQ}{0.949}
+\newcommand{\SupMg}{2.60}
+\newcommand{\SupOcc}{2.63}
+\newcommand{\TacsYa}{$-$0.023}
+\newcommand{\TacsYb}{$-$0.024}
+\newcommand{\TacsYc}{$-$0.031}
+\newcommand{\TacsYd}{$-$0.055}
+\newcommand{\TeleOne}{$-$0.064}
+\newcommand{\TeleThree}{$+$0.003}
+\newcommand{\TeleThreeNinety}{[$-$0.005, 0.012]}
+\newcommand{\TeleThreeNinetyPc}{[$-$0.5, 1.2]}
+\newcommand{\TeleThreeNinetyPcText}{$-$0.5 to 1.2}
+\newcommand{\TeleThreePc}{$+$0.3}
+\newcommand{\TeleTwo}{$-$0.054}
+\newcommand{\TmA}{$-$0.025}
+\newcommand{\TmAMgNinetyFive}{[$-$0.054, $-$0.005]}
+\newcommand{\TmAMgP}{0.014}
+\newcommand{\TmAMgPosHi}{5.3}
+\newcommand{\TmAMgPosLo}{0.5}
+\newcommand{\TmAOccNinetyFive}{[$-$0.041, $-$0.008]}
+\newcommand{\TmAOccP}{0.005}
+\newcommand{\TmAPos}{2.4}
+\newcommand{\TmAbstract}{Measured directly, the ratio fell by a further 3.1\% per standard deviation from 2022 to 2024 (95\% 0.8\% to 6.4\% with shocks shared within major groups), and even this later step may carry an older drift.}
+\newcommand{\TmB}{$-$0.020}
+\newcommand{\TmBMgNinetyFive}{[$-$0.042, $-$0.002]}
+\newcommand{\TmBMgP}{0.029}
+\newcommand{\TmBMgPosHi}{4.1}
+\newcommand{\TmBMgPosLo}{0.2}
+\newcommand{\TmBPos}{2.0}
+\newcommand{\TmC}{$-$0.032}
+\newcommand{\TmCMgNinetyFive}{[$-$0.066, $-$0.008]}
+\newcommand{\TmCMgP}{0.009}
+\newcommand{\TmCMgPosHi}{6.4}
+\newcommand{\TmCMgPosLo}{0.8}
+\newcommand{\TmCPos}{3.1}
+\newcommand{\TmTiming}{Under the major-group test of record the three contrasts are $-$2.4\% per sd for 2024 minus 2023 (95\% [$-$5.3\%, $-$0.5\%]), $-$2.0\% for the 2023--24 mean minus 2022 ([$-$4.1\%, $-$0.2\%]) and $-$3.1\% for 2024 minus 2022 ([$-$6.4\%, $-$0.8\%]), so the post-2022 decline does not rest on treating occupations as independent. A simultaneous 95\% band for the yearly path (critical value \SupMg{} by major group, \SupOcc{} by occupation) covers zero in every year 2015--2018 but not in 2021 or 2022: the gap was already open before 2023, so the 2024 level overstates what the later years added, and these contrasts cannot say how much of the later step continues an earlier drift.}
+\newcommand{\TopJ}{$+$0.007}
+\newcommand{\TopM}{$-$0.042}
+\newcommand{\TopR}{$-$0.035}
+\newcommand{\TqwiYa}{$-$0.065}
+\newcommand{\TqwiYb}{$-$0.019}
+\newcommand{\TqwiYc}{$-$0.007}
+\newcommand{\TqwiYd}{$-$0.008}
+\newcommand{\TqwiYe}{$-$0.015}
+\newcommand{\TqwiYf}{$-$0.031}
+\newcommand{\TrIncAcs}{$-$0.020}
+\newcommand{\TrIncAcsB}{$-$0.032}
+\newcommand{\TrIncAcsBCrNinetyFive}{[$-$0.050, $-$0.014]}
+\newcommand{\TrIncAcsBNinety}{[$-$0.047, $-$0.016]}
+\newcommand{\TrIncAcsBNinetyFive}{[$-$0.050, $-$0.013]}
+\newcommand{\TrIncAcsBP}{0.001}
+\newcommand{\TrIncAcsCrNinetyFive}{[$-$0.035, $-$0.005]}
+\newcommand{\TrIncAcsNinety}{[$-$0.032, $-$0.006]}
+\newcommand{\TrIncAcsNinetyFive}{[$-$0.034, $-$0.004]}
+\newcommand{\TrIncAcsP}{0.005}
+\newcommand{\UnmHi}{0.00}
+\newcommand{\UnmLo}{0.00}
+\newcommand{\UnwTwo}{$-$0.056}
+\newcommand{\VcDlMerged}{5.3}
+\newcommand{\VcDlMergedIqr}{$-$0.014 to +0.072}
+\newcommand{\VcDlStable}{1.6}
+\newcommand{\VcDlStableIqr}{$-$0.050 to +0.064}
+\newcommand{\VcMerged}{90}
+\newcommand{\VcMergedPostJ}{20.5}
+\newcommand{\VcMergedPostS}{26.1}
+\newcommand{\VcMergedPreJ}{19.4}
+\newcommand{\VcMergedPreS}{24.4}
+\newcommand{\VcMgFrac}{82.1}
+\newcommand{\VcMgJ}{0.0377}
+\newcommand{\VcMgJNinetyFive}{[$-$0.049, 0.090]}
+\newcommand{\VcMgJNinetyFivePc}{[$-$4.8, 9.4]}
+\newcommand{\VcMgM}{0.0319}
+\newcommand{\VcMgMNinetyFive}{[$-$0.117, 0.005]}
+\newcommand{\VcMgMaj}{0.0683}
+\newcommand{\VcMgMajNinety}{[$-$0.040, 0.186]}
+\newcommand{\VcMgMajNinetyFive}{[$-$0.051, 0.202]}
+\newcommand{\VcMgMajNinetyFivePc}{[$-$4.9, 22.4]}
+\newcommand{\VcMgR}{0.0141}
+\newcommand{\VcMgRNinetyFive}{[$-$0.058, $-$0.004]}
+\newcommand{\VcMgRNinetyFivePc}{[$-$5.7, $-$0.4]}
+\newcommand{\VcMgShareNinetyFive}{$-$0.20 to 12.76}
+\newcommand{\VcMinor}{$-$0.035}
+\newcommand{\VcMinorCr}{[$-$0.068, $-$0.003]}
+\newcommand{\VcMinorN}{94}
+\newcommand{\VcMinorP}{0.071}
+\newcommand{\VcMinorRec}{[$-$0.067, 0.003]}
+\newcommand{\VcOccJ}{0.0199}
+\newcommand{\VcOccM}{0.0163}
+\newcommand{\VcOccMaj}{0.0347}
+\newcommand{\VcOccR}{0.0110}
+\newcommand{\VcSdrJ}{0.0039}
+\newcommand{\VcSdrM}{0.0015}
+\newcommand{\VcSdrMaj}{0.0042}
+\newcommand{\VcSdrR}{0.0042}
+\newcommand{\VcSdrShare}{0.14}
+\newcommand{\VcStab}{$-$0.045}
+\newcommand{\VcStabCr}{[$-$0.074, $-$0.015]}
+\newcommand{\VcStabP}{0.003}
+\newcommand{\VcStabRec}{[$-$0.071, $-$0.013]}
+\newcommand{\VcStable}{385}
+\newcommand{\VcovAll}{$+$0.0079}
+\newcommand{\VcovBelowEight}{5}
+\newcommand{\VcovBelowEightWord}{five}
+\newcommand{\VcovBelowEightWordCap}{Five}
+\newcommand{\VcovBelowNine}{18}
+\newcommand{\VcovEight}{$+$0.0085}
+\newcommand{\VcovEightN}{253}
+\newcommand{\VcovEightNinetyFive}{[$-$0.059, 0.076]}
+\newcommand{\VcovEightNinetyFiveText}{$-$0.059 to 0.076}
+\newcommand{\VcovFallback}{5.5}
+\newcommand{\VcovHire}{1.2}
+\newcommand{\VcovHireJ}{0.8}
+\newcommand{\VcovMed}{99.1}
+\newcommand{\VcovNine}{$+$0.0079}
+\newcommand{\VcovNineN}{240}
+\newcommand{\VcovNineNinetyFive}{[$-$0.060, 0.076]}
+\newcommand{\VcovNineNinetyFiveText}{$-$0.060 to 0.076}
+\newcommand{\VcovPFive}{94.5}
+\newcommand{\VcovPTen}{95.8}
+\newcommand{\VlinkEnt}{$-$0.0212}
+\newcommand{\VlinkJ}{89.0}
+\newcommand{\VlinkJPost}{86.3}
+\newcommand{\VlinkJPre}{90.4}
+\newcommand{\VlinkS}{92.5}
+\newcommand{\VlinkSPost}{89.9}
+\newcommand{\VlinkSPre}{93.9}
+\newcommand{\VoneMain}{A wide-grid check of this inversion (exploratory; 244 null values from $-$0.330 to 0.254, about $\pm20$ standard errors, with the same draws) found one accepted interval at each level, with the same endpoints, and no other accepted region, so the interval's reach to near zero is not an artifact of the local search.}
+\newcommand{\VoneSupp}{\emph{Wide-grid check of the inversion (V95-1).} For the 22-group result, the acceptance indicator was evaluated with the stored common Webb draws ($p$ at zero reproduced exactly) at 244 null values from $-$0.330 to 0.254 ($\hat\beta\pm20$ CR1 standard errors, against the routine's $\pm6$), every sign change refined by Brent's method. The 95\% and 90\% acceptance sets are each one interval, [$-$0.06439, $-$0.00046] and [$-$0.05996, $-$0.00673], matching the reported endpoints; 0 of 253 restricted fits failed. \emph{So what:} the interval's closeness to zero is a property of the data and the 22 clusters, not of the search.}
+\newcommand{\VoneSuppRev}{\emph{Wide-grid check of the inversion (V95-1).} For the 22-group result, the acceptance indicator was evaluated at 244 null values from $-$0.330 to 0.254, using the stored common Webb draws. This reproduced $p$ at zero exactly and extended the search from $\pm6$ to $\pm20$ CR1 standard errors around the estimate. Brent's method refined every sign change. All 253 restricted fits succeeded. The 95\% and 90\% acceptance sets were single intervals, [$-$0.06439, $-$0.00046] and [$-$0.05996, $-$0.00673]. The wider search reproduced the reported endpoints.}
+\newcommand{\VpSel}{$-$0.0038}
+\newcommand{\VpSelCow}{$-$0.0039}
+\newcommand{\VpSelEnr}{0.0068}
+\newcommand{\VpSelHours}{$-$0.0002}
+\newcommand{\VpSelNinetyFive}{[$-$0.0087, 0.0011]}
+\newcommand{\VpSelNinetyFiveText}{$-$0.0087 to 0.0011}
+\newcommand{\VpSelYear}{$-$0.0005}
+\newcommand{\VqA}{$-$0.005}
+\newcommand{\VqB}{$-$0.004}
+\newcommand{\VqC}{$-$0.005}
+\newcommand{\VqD}{$-$0.018}
+\newcommand{\VsEqP}{\ensuremath{9.0\times10^{-7}}}
+\newcommand{\VsJ}{$-$0.040}
+\newcommand{\VsJO}{$-$0.006}
+\newcommand{\VsJONinetyFive}{[$-$0.040, 0.028]}
+\newcommand{\VsJONinetyFivePc}{[$-$3.9, 2.8]}
+\newcommand{\VsJONinetyFivePcText}{from a 3.9\% loss to a 2.8\% gain}
+\newcommand{\VsJONinetyFiveText}{$-$0.040 to 0.028}
+\newcommand{\VsJOPc}{$-$0.6}
+\newcommand{\VsJOPcPos}{0.6}
+\newcommand{\VsJPc}{$-$3.9}
+\newcommand{\VsJR}{$-$0.037}
+\newcommand{\VsJRNinetyFive}{[$-$0.056, $-$0.019]}
+\newcommand{\VsJRNinetyFivePc}{[$-$5.4, $-$1.9]}
+\newcommand{\VsJRNinetyFivePcPos}{1.9\% to 5.4}
+\newcommand{\VsJRPc}{$-$3.7}
+\newcommand{\VsJRPcPos}{3.7}
+\newcommand{\VsO}{$-$0.034}
+\newcommand{\VsOPc}{$-$3.3}
+\newcommand{\VsR}{$-$0.002}
+\newcommand{\VsRO}{0.031}
+\newcommand{\VsRONinetyFive}{[0.007, 0.056]}
+\newcommand{\VsRPc}{$-$0.2}
+\newcommand{\VsSubHi}{$-$0.020}
+\newcommand{\VsSubHiPc}{$-$1.9}
+\newcommand{\VsSubLo}{$-$0.049}
+\newcommand{\VsSubLoPc}{$-$4.8}
+\newcommand{\VsSubP}{\ensuremath{1.5\times10^{-4}}}
+\newcommand{\VsZeroP}{\ensuremath{1.8\times10^{-8}}}
+\newcommand{\VsixMain}{Dropping the five audited cells whose recoding is doubtful gives $-$4.1\% (exploratory; \supp{sec:v94}).}
+\newcommand{\VsixPc}{$-$4.1}
+\newcommand{\VsixSupp}{\emph{Without the five doubtful audited cells (V96-1, 26 November 2026).} Dropping the three split or merged and the two unclear cells (470 occupations left) gives $-$0.0421, or $-$4.1\% per sd (test of record 95\% [$-$6.5, $-$1.4]\%, $p=0.001$; major-group CR1 [$-$7.0, $-$1.1]\%), against the frozen $-$3.7\% and $-$4.4\% on the 385 single-code cells (test of record [$-$6.9, $-$1.3]\%). The two checks address different risks: the single-code fit drops every cell with more than one feeding code, whether or not its concept changed; this one drops only the audited cells whose titles raise doubt. \emph{So what:} removing them makes the gradient slightly steeper, not flatter, so the recoding of these five cells does not produce the result. It says nothing about the unaudited 55\% of the identifying variation.}
+\newcommand{\VsixSuppRev}{\emph{Omitting the five doubtful cells (V96-1, 26 November 2026).} With the three split or merged cells and two unclear cells removed, 470 occupations remain. The coefficient is $-$0.0421, or $-$4.1\% per sd (test of record 95\% interval, $-$6.5\% to $-$1.4\%, $p=0.001$, major-group CR1 interval, $-$7.0\% to $-$1.1\%). The frozen estimate was $-$3.7\%. Restricting the fit to the 385 single-code cells gives $-$4.4\% (test of record interval, $-$6.9\% to $-$1.3\%). The first check targets doubtful titles. The second removes every multiple-code cell, including those whose meaning appears stable. Omitting the five flagged cells slightly steepens the gradient; the check cannot speak to the unaudited 55\% of the identifying variation.}
+\newcommand{\VthreeSentence}{The weights (cell ratios $\pi_{a,k,\text{pre}}/\pi_{a,k,y}$; exploratory check V95-3, which reproduces the standardized estimate exactly) range from 0.74 to 1.21 for juniors and from 0.73 to 1.35 for mid-career workers over all years; no person weight in any band or year has a ratio below 0.5 or above 2. By year and band: \path{analysis/exploratory_v95/v3_std_weights.csv}. \emph{So what:} each person's weight is multiplied by a factor from 0.73 to 1.35, at most 27\% below and 35\% above its original survey weight, so the adjustment reweights within a modest range and needs little extrapolation; the near-unchanged pooled estimate is not an artifact of extreme weights.}
+\newcommand{\VthreeSentenceRev}{V95-3 reproduces the standardized estimate exactly. Across years, the ratios range from 0.74 to 1.21 for juniors and 0.73 to 1.35 for mid-career workers, well inside 0.5--2. Annual weights are in \path{analysis/exploratory_v95/v3_std_weights.csv}.}
+\newcommand{\VtwoMain}{In the simulated shared-shock design behind that calibration, a single group supplies at least 68.2\% of the squared null score in 10.4\% of replications, and the effective number of groups is at or below 2.1 in 10.6\% (median top-group share 40\%, median effective count 4.0; \supp{sec:v94}). The observed concentration is uncommon but inside the simulated range (about one replication in ten is as concentrated), so the calibration evidence speaks to configurations like the observed one. Among those concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock (exact 95\% upper limit 6.8\%) and 4 of 33 (12\%; exact 95\% 3.4\% to 28.2\%) without one, while occupation-clustered inference rejected in 20 of 60 (33\%); these counts are small, and the finite draws cannot select the real-world shock process. \emph{So what:} concentration like the data's is exactly where occupation clustering over-rejects, which is why the 22-group test is the one to read, and even that test may be somewhat liberal when one group dominates without a shared shock.}
+\newcommand{\VtwoMainShort}{Influence this concentrated also arises in the simulated designs (Section~\ref{sec:methods}).}
+\newcommand{\VtwoSupp}{\emph{Observed influence against the simulations (V95-2).} The observed largest-group share of the squared null score (68.2\%, office and administrative support) and Kish count (2.06) were placed in the distributions of the same statistics in the stored simulation designs, each replication regenerated from its logged stream (unrestricted estimates reproduced to $10^{-8}$ for the first ten of each design), with the 22 major-group scores at $b_0=0$ (Table~\ref{tab:v95infl}). In the simulated shared-shock design behind that calibration, a single group supplies at least 68.2\% of the squared null score in 10.4\% of replications, and the effective number of groups is at or below 2.1 in 10.6\%; median top-group share 40\%, median effective count 4.0. The observed concentration is uncommon but inside the simulated range (about one replication in ten is as concentrated), so the calibration evidence speaks to configurations like the observed one. Among those concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock (exact 95\% upper limit 6.8\%) and 4 of 33 (12\%; exact 95\% 3.4\% to 28.2\%) without one, while occupation-clustered inference rejected in 20 of 60 (33\%); these counts are small, and the finite draws cannot select the real-world shock process. \emph{So what:} concentration like the data's is exactly where occupation clustering over-rejects, which is why the 22-group test is the one to read, and even that test may be somewhat liberal when one group dominates without a shared shock. No design with a planted concentration was simulated.}
+\newcommand{\VtwoSuppRev}{We regenerated each simulated replication from its recorded stream. The first ten unrestricted estimates in each design matched within $10^{-8}$. At the zero null, we placed the observed largest share of the squared score (68.2\%, office and administrative support) and Kish count (2.06) in the simulated distributions of the same statistics, computed from the 22 major-group scores. In the shared-shock design, the largest group reached at least a 68.2\% share in 10.4\% of replications. The effective group count fell to 2.1 or lower in 10.6\%. The medians were 40\% and 4.0 (Table~\ref{tab:v95infl}). Among concentrated replications, the 22-group test rejected a true zero in 0 of 52 with a shared shock (exact 95\% upper limit, 6.8\%) and 4 of 33 without one (12\%, exact 95\% interval, 3.4\% to 28.2\%). Occupation clustering rejected in 20 of 60 (33\%). These small counts favor the major-group test under shared shocks, but also allow excess rejection when one group dominates without a shared shock. The simulations cannot identify which process generated the observations. None imposed the observed concentration by design.}
+\newcommand{\WebbTwo}{$+$0.030}
+\newcommand{\WideTwo}{$-$0.018}
+\newcommand{\WnB}{$-$0.038}
+\newcommand{\WnCorr}{0.999}
+\newcommand{\WnImpNineteen}{27}
+\newcommand{\WnImpTwentyOne}{8}
+\newcommand{\WnImpTwentyOneWord}{eight}
+\newcommand{\WnImpTwentyOneWordCap}{Eight}
+\newcommand{\WnMaxDiff}{0.45}
+\newcommand{\WnMgNinetyFive}{[$-$0.067, $-$0.009]}
+\newcommand{\WnMgNinetyFiveText}{$-$0.067 to $-$0.009}
+\newcommand{\WnOccNinetyFive}{[$-$0.063, $-$0.013]}
+\newcommand{\WnOccNinetyFiveText}{$-$0.063 to $-$0.013}
+\newcommand{\WnPct}{$-$3.7}
+\newcommand{\WnRecNinetyFive}{[$-$0.062, $-$0.010]}
+\newcommand{\WnRecNinetyFiveText}{$-$0.062 to $-$0.010}
+\newcommand{\WnRecP}{0.002}
+\newcommand{\WnSupp}{4}
+\newcommand{\WnSuppWord}{four}
+\newcommand{\WnSuppWordCap}{Four}

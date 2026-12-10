@@ -1,0 +1,73 @@
+{
+ "measured_on": "core 17 only (fast Cortex-X925), taskset, single-threaded BLAS/numba, 2026-10-29; idle-core (>= 3) and MemAvailable (>= 40 GB) checks in code",
+ "layout": "simulated (design.md section 1)",
+ "sec_per_rep": {
+  "h1": 7.0,
+  "h1es": 19.2,
+  "h2": 2.64,
+  "h2es": 0.18,
+  "h3": 1.96,
+  "h3es": 0.9,
+  "s1": 0.17,
+  "s2": 0.42,
+  "rate_B199": 16.0,
+  "looks": 20.0,
+  "rm_h1": 83.0,
+  "rm_h2": 8.0,
+  "rm_h3": 8.0,
+  "rm_h1_gap": 203.0,
+  "rm_h2_gap": 14.4,
+  "rm_h3_gap": 14.4
+ },
+ "setup_sec": {
+  "h3_per_job": 56,
+  "h3es_per_job": 62,
+  "h3_sdr_prepare_once": 2262,
+  "looks": 75
+ },
+ "peak_rss_gb_per_worker": {
+  "h1": 1.71,
+  "h1es": 3.35,
+  "h2": 1.2,
+  "h2es": 1.2,
+  "s1": 1.2,
+  "s2": 1.2,
+  "rate": 0.96,
+  "h3": 11.23,
+  "h3es": 12.21,
+  "looks": 16.8,
+  "h3_sdr_prepare_once": 14.2
+ },
+ "core_hours": {
+  "h1": 3.89,
+  "h1es": 2.13,
+  "h2": 1.83,
+  "h2es": 0.05,
+  "h3": 1.44,
+  "h3es": 0.28,
+  "s1": 0.12,
+  "s2": 0.29,
+  "rate_B199": 1.78,
+  "looks": 0.24,
+  "h3_sdr_prepare_once": 0.63,
+  "rm_h1": 22.56,
+  "rm_h2": 4.0,
+  "rm_h3": 4.0
+ },
+ "core_hours_total": 43.2,
+ "wall_hours_6_cores": 7.9,
+ "wall_rule": "+10% for imbalance; the H1 Rambachan-Roth batch (22.6 core-hours) must be split into at least 6 chunks (about 3.8 h each)",
+ "memory_rule": "at most 2 of {h3, h3es, looks, prepare} at once: worst case 2 x 16.8 + 4 x 3.4 = 47 GB, typical about 32 GB",
+ "logs": [
+  "logs/dryrun_timing.log",
+  "logs/dryrun_timing_h1_phi3.json",
+  "logs/dryrun_timing_h3.json",
+  "logs/dryrun_timing_h3_cached.json",
+  "logs/dryrun_timing_h3es_v2.json",
+  "logs/dryrun_timing_rate.json",
+  "logs/dryrun_rm_timing.json",
+  "logs/dryrun_timing_looks.log",
+  "logs/dryrun_rm_timing_gap.json"
+ ],
+ "note_2026_10_29": "re-timed after author decision 2: the excluded years enter HonestDiD as unobserved periods (H1 12, ACS 3), raising the Rambachan-Roth time per replication from 83 s to 203 s (H1) and from 8 s to 14.4 s (H2; H3 assumed equal)"
+}

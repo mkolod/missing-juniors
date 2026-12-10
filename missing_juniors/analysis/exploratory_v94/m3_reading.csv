@@ -1,0 +1,21 @@
+occ2010,short,reading,reason
+5240,Customer service reps,same concept,One code in every vintage; 2012 and 2018 titles identical apart from case
+5700,Secretaries,split/merged,2018 splits code 5700 into four (executive; legal; medical; other) that together match the 2012 title
+4220,Janitors,same concept,One code in every vintage; titles identical apart from case
+4850,Wholesale sales reps,same concept,One code in every vintage; titles identical apart from case
+6260,Construction laborers,same concept,One code in every vintage; titles identical apart from case
+9620,Hand laborers and movers,same concept,One code in every vintage; titles identical apart from case
+4020,Cooks,same concept,One code in every vintage; titles identical
+4230,Maids and housekeepers,same concept,One code in every vintage; titles identical
+4250,Grounds maintenance,split/merged,2018 splits code 4250 into three (landscaping; tree trimmers; other) that together match the 2012 title
+3600,Nursing and home health aides,split/merged,2018 splits code 3600 into three (home health; nursing assistants; orderlies and psychiatric aides) that together match the 2012 title
+8965,Other production workers,unclear,"Residual category: four 2010 codes merged into 8965 in 2012, recoded 8990 in 2018; what a residual holds depends on the named codes beside it"
+800,Accountants and auditors,same concept,One code in every vintage; titles identical apart from case
+5400,Receptionists,same concept,One code in every vintage; titles identical apart from case
+1050,Computer support,same concept,One code in every vintage; titles identical apart from case
+6230,Carpenters,same concept,One code in every vintage; titles identical
+5000,Office supervisors,same concept,One code in every vintage; titles identical apart from case
+1107,Other computer occupations,unclear,"Residual category renumbered 1107 to 1108 in 2018 with the same title, while 2018 adds named computer codes; membership may shift (+0.12 log change 2017-18, largest of the 20)"
+4510,Hairdressers,same concept,One code in every vintage; titles identical apart from case
+630,HR workers,same concept,One code in every vintage; titles identical apart from case
+1010,Computer programmers,same concept,One code in every vintage; titles identical apart from case

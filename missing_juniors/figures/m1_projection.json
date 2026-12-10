@@ -1,0 +1,42 @@
+{
+  "figure": "m1_projection",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 1,
+    "layer2": 22,
+    "layer3": 22,
+    "layer4": 22,
+    "layer5": 1,
+    "layer6": 22,
+    "layer7": 22,
+    "layer8": 22
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 28333,
+  "vector_render_s": 0.324,
+  "final_pdf_bytes": 28333,
+  "final_render_s": 0.324,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 5,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "m1_projection.pdf",
+    "png_light": "m1_projection-light.png",
+    "png_dark": "m1_projection-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

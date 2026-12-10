@@ -1,0 +1,24 @@
+{
+ "note": "No file is dropped from history: raw inputs were never committed (data/ is gitignored). The inputs below are used but not redistributed; obtain them from the source and check each against data/provenance.jsonl.",
+ "files_dropped": [],
+ "inputs_not_redistributed": [
+  {
+   "source": "webb_patents",
+   "what": "Webb (2020) raw occupation exposure scores",
+   "terms": "used with permission (2026-11-16); not redistributed; cite Webb (2020)",
+   "obtain": "from the author (see config/sources.yaml)"
+  },
+  {
+   "source": "ipums_cps_monthly / ipums_cps_dws / acs_pums",
+   "what": "IPUMS and Census microdata extracts",
+   "terms": "IPUMS terms of use; cite IPUMS",
+   "obtain": "src/juniors/ingest/missing_juniors.py or the IPUMS extract system"
+  },
+  {
+   "source": "stlfed_rps_genai",
+   "what": "St. Louis Fed Real-Time Population Survey GenAI tracker (v9.7 discussion arithmetic only)",
+   "terms": "redistribution permission not granted; four quoted values kept in missing_juniors/analysis/exploratory_v97/absorption.json",
+   "obtain": "the tracker's public release (config/sources.yaml)"
+  }
+ ]
+}
