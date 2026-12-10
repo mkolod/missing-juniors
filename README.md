@@ -5,6 +5,7 @@ Data, code and paper sources for Marek Kolodziej, *Young Workers Lost Relative G
 **Summary.** Across 475 US occupations, employment shifted toward mid-career workers in jobs whose tasks are more exposed to language models. Comparing 2015–2019 with 2023–2024 in the American Community Survey under an internally frozen analysis plan (git tag `prereg-v1`, 8 November 2026), the ratio of employed 22–25-year-olds to employed 35–54-year-olds fell by about 3.7% per standard deviation of exposure. Part of the gap was visible in 2021–2022, and the earnings and hiring data leave open whether employers offered fewer first jobs or whether AI contributed. Version 9.7; results after the frozen run are labeled exploratory.
 
 - Paper (SSRN): `https://ssrn.com/abstract=XXXXXXX` *(placeholder)*
+- Working-paper PDF: [`working-paper/young_workers_ai_exposed_occupations.pdf`](working-paper/young_workers_ai_exposed_occupations.pdf) (version 9.7).
 - Archive (Zenodo): `https://doi.org/10.5281/zenodo.XXXXXXX` *(placeholder)*
 
 ## How to cite
