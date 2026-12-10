@@ -239,7 +239,7 @@ sources:
     redistribute: "yes"
   stlfed_rps_genai:
     scope: shared
-    component: AI use by occupation/industry check for the P7 cognitive vs non-cognitive diagnosis (author approved 2026-12-01); P4 v9.7 execution-vs-judgment absorption ratio (hours saved, GenAI_TimeSavings_Occ, and use, GenAI_Occ, for computer and mathematical occupations; missing_juniors/analysis/exploratory_v97.py)
+    component: AI use by occupation/industry check for a companion model's cognitive vs non-cognitive diagnosis (author approved 2026-12-01); the paper's v9.7 execution-vs-judgment absorption ratio (hours saved, GenAI_TimeSavings_Occ, and use, GenAI_Occ, for computer and mathematical occupations; missing_juniors/analysis/exploratory_v97.py)
     description: 'Real-Time Population Survey (Bick, Blandin, Deming; St. Louis Fed / Harvard Project on Workforce), worker-reported generative-AI use. All_Results.xlsx = GenAI Adoption Tracker tables, 9 waves 08/24 to 08/26, use for work by 22 SOC major groups (GenAI_Occ) and 20 NAICS sectors (GenAI_Ind) with SEs, plus hours share and time savings by group; occupation index = pooled Aug 2025 to May 2026 adoption rate by 2018 SOC major/minor/broad group and 2018 Census occupation code (cells with n < 20 blank); task index = adoption by O*NET DWA/IWA/GWA'
     landing: https://sites.google.com/view/covid-rps/data
     urls:

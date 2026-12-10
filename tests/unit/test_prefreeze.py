@@ -33,8 +33,8 @@ def _need_p3_crosswalks() -> None:
     names = ("census2010_to_occ2010.parquet", "census2018_to_occ2010.parquet")
     missing = [n for n in names if not (L.DERIVED / n).exists()]
     if missing:
-        pytest.skip(f"Paper 3 occupation crosswalks not present in data/interim/derived: {', '.join(missing)} "
-                    "(built by Paper 3's pipeline; gitignored)")
+        pytest.skip(f"Displaced-worker study occupation crosswalks not present in data/interim/derived: {', '.join(missing)} "
+                    "(built by the displaced-worker study's pipeline; gitignored)")
 
 
 def _clone_without_tags(tmp_path, monkeypatch) -> Path:

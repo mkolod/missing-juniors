@@ -34,5 +34,5 @@ The R cross-checks (`tests/crosscheck/test_fixest.py`: `fixest`, `ShiftShareSE` 
 `arrow`) need R and the restored renv library. Without them they are skipped, and pytest's `-rs` report gives the
 reason (missing Rscript, renv library or named package; marker `needs_r` in `tests/conftest.py`). Four structure
 tests in `tests/unit/test_prefreeze.py` read the raw QWI, J2J or NAICS concordance pulls (`qwi`, `j2j`,
-`naics`) or Paper 3's occupation crosswalks in `data/interim/derived/`; all are gitignored, and the tests skip with
+`naics`) or the displaced-worker study's occupation crosswalks in `data/interim/derived/`; all are gitignored, and the tests skip with
 the reason when they are absent.

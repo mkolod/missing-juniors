@@ -10,10 +10,10 @@ Entries from the project decisions log whose heading names this paper, in date o
     sd of industry exposure (QWI, state × NAICS 4-digit, PPML triple difference); H2 employment of
     22–25 relative to 35–54 per sd of occupation exposure (ACS PUMS, OCC2010); H3 the junior–senior
     earnings gap within occupations (ACS). Margins Δ 0.045 log per sd (H1, H2; Canaries' 13% ÷ 2.8)
-    and 0.03 (H3; Paper 2's H4b benchmark). Secondary: S1 software group and S2 job-to-job ladder,
+    and 0.03 (H3; the new-work study's H4b benchmark). Secondary: S1 software group and S2 job-to-job ladder,
     both with the no-power statement; S3–S6. M1, an accounting projection of next-stage supply, is
-    descriptive. The calibrated OLG model is proposed for a later Paper 4b (Q1).
-  - Definitions reused unchanged from Paper 2: exposure (Eloundou human beta, commit 0471612,
+    descriptive. The calibrated OLG model is proposed for a later senior-supply study (Q1).
+  - Definitions reused unchanged from the new-work study: exposure (Eloundou human beta, commit 0471612,
     standardised with OEWS May 2021), software groups, treatment date, deflator, NAICS bridge rule.
 - **Prior art found that the notes lacked:** Tucker (2026), Census CES WP 26-27, uses public QWI,
   ages 22–24 and Eloundou exposure through ACS staffing and finds a persistent fall in early-career
@@ -34,11 +34,11 @@ Entries from the project decisions log whose heading names this paper, in date o
 - **For the author (inconsistencies):** docs/revisit_policy.md §3 says "QWI annual refresh about
   each December"; QWI is released quarterly (R2026Q1–Q3 in March, July and September 2026). The
   draft keeps annual looks by choice and proposes correcting the wording (Q17). Program papers use
-  different junior bands (Paper 2 S7 and Paper 7 M1 22–29; the literature 22–25; QWI 22–24); the
+  different junior bands (the new-work study's S7 and the flagship-model study's M1 22–29; the literature 22–25; QWI 22–24); the
   draft reports 22–29 for every ACS estimate (Q5). The ACS 2025 1-year PUMS release date is "TBD"
   after a disclosure-avoidance order (Census schedule page, updated 2026-10-13).
 - **Seen while drafting** (listed in the draft's section 0.2): published young-worker results read
-  to verify citations; file structure and row counts (no values) of Paper 3's interim crosswalk and
+  to verify citations; file structure and row counts (no values) of the displaced-worker study's interim crosswalk and
   exposure files; QWI, J2J, ACS, IPUMS and OEWS documentation pages. No data were
   downloaded or opened. Computing was single-core reads of structure only, because another job
   held the 12 cores.
@@ -53,7 +53,7 @@ status is now "Approved text, not yet frozen". The freeze follows the layout che
   (2026)**, reported in full outside the confirmatory family. §0.2 discloses that Tucker's results
   were read while drafting, before any data were opened.
 - **Q3, not as proposed:** the confirmatory family is **H2 and H3** (ACS), Holm over two. H1 joins S1
-  and S2 in one secondary family, Benjamini–Hochberg at 10% (as Paper 2's H3/H4 and Paper 8's H2).
+  and S2 in one secondary family, Benjamini–Hochberg at 10% (as the new-work study's H3/H4 and the open-weight study's H2).
   The rule "revisit H1 if its dry-run MDE exceeds 1.5Δ" is dropped: H1's MDE is reported as it
   comes out and changes nothing. Summary, decision rule, multiple testing, precision, figures and
   looks updated.
@@ -105,7 +105,7 @@ preregistration leaves open, each listed in the design note for the author:
 - **S2 inference.** The PPML analogue of the wild cluster restricted bootstrap: the restricted wild
   score bootstrap (Kline-Santos 2012), Webb weights.
 - **H3 CR3 scaling.** pyfixest's CRV3 convention, G/(G - 1)(N - 1)/(N - k - 1) times the
-  leave-one-occupation-out sum (as Paper 3); clubSandwich CR3 is singular with occupation-nested
+  leave-one-occupation-out sum (as the displaced-worker study); clubSandwich CR3 is singular with occupation-nested
   effects, so the R reference is fixest refitted once per occupation.
 - **Rate sensitivity, step 1:** per industry, OLS of the national junior-senior log hires gap on
   the yield and calendar-quarter dummies, 2005Q1-2019Q4, no trend.
@@ -143,7 +143,7 @@ missing_juniors/analysis/dryrun/design.md and preregistration/missing_juniors.md
    tested for coverage and against ShiftShareSE).
 4. **Pass bands** stay as written, with no extra replications; a band counts as missed only if the
    estimate lies more than 2 Monte Carlo SE outside it (MCSE at the nominal rate), fixed before
-   the run as for Paper 6 (`dryrun.in_band`; the strict reading is reported beside it).
+   the run as for the law-and-AI study (`dryrun.in_band`; the strict reading is reported beside it).
 5. **Implementation readings accepted:** φ is the variance-to-mean ratio; one-step score
    statistic for randomisation inference; restricted wild score bootstrap for S2; pyfixest's CRV3
    scaling for H3 with fixest leave-one-occupation-out refits as the R reference; no trend in rate
@@ -166,7 +166,7 @@ H3-type job at a time, guard per job, tmux; 2026-10-31 19:34 to 11-01 04:54 (9.3
 60 core-hours; projected 43 and 7.9 h). Cores 0 and 1 (Cortex-A725) ran 2.5–3× slower. The
 diagnostic re-timing of a slow Rambachan–Roth chunk on fast cores found every replication at
 207–233 s (outputs discarded). The H3 event-study Rambachan–Roth batches were re-split into 6
-chunks on cores 5–9 and 15 once Paper 7 had finished; the scheduler's single-chunk jobs were
+chunks on cores 5–9 and 15 once the flagship-model study had finished; the scheduler's single-chunk jobs were
 stopped before writing output. Python from the main `.venv` with `PYTHONPATH` on the worktree;
 R via `RENV_PATHS_LIBRARY=<repo>/renv/library`. Nothing real was read. Peak 12.2 GB
 (H3 parts).
@@ -196,7 +196,7 @@ section 8, **committed before any re-check is run**:
    set with the gap, so with a pre-trend every treatment reaches its edge; without one, (a) and (b)
    are bounded and the first run's inflated treatment is not. Fixed now for both variants and the
    real run: the default grid widened to span the identified set (design.md 8.1).
-2. **QWI pre-test:** bootstrap-calibrated, as Paper 6's decision B. Paper 6 has no code for it yet
+2. **QWI pre-test:** bootstrap-calibrated, as the law-and-AI study's decision B. The law-and-AI study has no code for it yet
    (its re-run waits for its layout check), so the PPML analogue is the paper's own restricted wild
    score bootstrap (accepted for S2 on 2026-10-29), extended to the joint null of the 16 pre
    coefficients. Criterion: size 4–6% with the 2-MCSE rule on the replayed h1es draws.
@@ -283,8 +283,8 @@ done; **no tag was created and no real outcome was computed.** Compute: cores 9 
   HTTP 404), `oews_2019_ind` (OEWS May 2019 4-digit industry file, **the Internet Archive's
   copy**, because bls.gov answers scripts with 403; to be verified once by browser against
   https://www.bls.gov/oes/special-requests/oesm19in4.zip, sha256 in the provenance log),
-  `naics` (Census 2017↔2022 concordances), `fred` (FEDFUNDS). Reused: Paper 3's exposure and
-  crosswalk files (sha256 pinned in the config), Paper 3b's CPS monthly extract 3, Dingel–Neiman
+  `naics` (Census 2017↔2022 concordances), `fred` (FEDFUNDS). Reused: the displaced-worker study's exposure and
+  crosswalk files (sha256 pinned in the config), the job-loss study's CPS monthly extract 3, Dingel–Neiman
   and DGS2 pulls. data/raw untouched otherwise. Nothing needs a manual download.
 - **Layout check** (`juniors.analysis.layout`; record missing_juniors/analysis/layout/
   layout.json; summary written into preregistration 0.2 "Read at the layout check", 0.3 updated):
@@ -314,16 +314,16 @@ done; **no tag was created and no real outcome was computed.** Compute: cores 9 
   (H1 φ 1 / 3) and 0.054 (H2), power 0.795 and 0.978. Not re-run on the real layout: check 3
   (Rambachan–Roth, pre-tests; about 200 s per H1 replication), check 4 (descriptive), section 15
   looks.
-- **Guarded runner** `juniors.analysis.run` (as p3b_run): refuses unless the tag exists, the
+- **Guarded runner** `juniors.analysis.run` (as the job-loss study's runner): refuses unless the tag exists, the
   frozen paths have no diff against it, the config hash equals the tagged config's, the
   preregistration sha256 is logged here, the config has no `pending` item and no unpinned derived
   input, and every raw file of `raw_sources` matches its provenance sha256. Tests
   tests/unit/test_prefreeze.py (11).
-- **Program token rule (PR #142): not engaged.** the paper uses neither Paper 1's cost levels or
+- **Program token rule (PR #142): not engaged.** the paper uses neither the task-cost study's cost levels or
   rates nor the AEI human-with-AI time; one sentence added to section 18.
 - **Permissions:** docs/permissions.md rows updated (QWI/J2J, ACS, IPUMS, OEWS, Dingel–Neiman,
   FRED; AIOE, Webb, Autor–Dorn now used). Webb-based rows (robustness 15, placebo) stay "not for
-  publication until permission", as for Paper 3.
+  publication until permission", as for the displaced-worker study.
 
 **Decisions for the author before the tag (config `pending`; the runner refuses until both are
 resolved):**
@@ -351,7 +351,7 @@ confirmed at the tag):**
   mean exposure of their SOC broad group; suppressed detailed rows are left out of the shares.
 - D6: the ACS software group is OCC2010 1010 and 1020 (two cells; 15-1252 and 15-1253 share 1020);
   data scientists are OCC2010 1240 (with mathematicians and statisticians; the draft's 1220 is
-  operations research analysts), reported separately as a mixed cell, as Paper 2's decision (a);
+  operations research analysts), reported separately as a mixed cell, as the new-work study's decision (a);
   QWI group NAICS 5415 and 5132 (software publishers on NAICS 2022), related 5182.
 - D7: SCHL → years of schooling for robustness 6 (table in the config) and education groups (less
   than BA = SCHL ≤ 20, BA 21, graduate 22–24).
@@ -454,7 +454,7 @@ logs/shape_check_2026-11-07*.log; MemAvailable stayed at or above 51 GB; no GPU.
   rule (every cell would pass it); (c) ask for more replications (not allowed by the 2026-10-29
   rule).
 - W3: S1 (QWI) outside the BH family (a); or (b) in the family count but without a label.
-- W4: inversion search (±6 CR1 SE bracket, Brent 1e-5; Paper 3b bisected to 1e-4) (a) as
+- W4: inversion search (±6 CR1 SE bracket, Brent 1e-5; the job-loss study bisected to 1e-4) (a) as
   implemented; (b) a fixed grid.
 - W5: section 12's H1/H2 MDE from the inverted interval's effective SE (a); or (b) keep the CR1
   MDE as the number of record.
@@ -538,14 +538,14 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
   tests/crosscheck/test_fixest.py): 113 pass (107 of them the estimators and unit set of
   checklist item 4).
 - `config_complete()` is empty; `run.check_inputs` passes (12 raw sources against
-  data/provenance.jsonl, 6 Paper 3 derived files against the config pins; the same pulls and
+  data/provenance.jsonl, 6 derived files of the displaced-worker study against the config pins; the same pulls and
   derived files are in the main checkout). OEWS May 2019 industry file: 28,703,641 bytes, sha256
   `384b7dff0f56059b0d84e966a4858b595fd0613c35fef7e5feab43cee9b73eaa`, as recorded.
 - Guards: `load.frozen()` False; `build_inputs(c, "real")` raises PermissionError;
   `check_frozen` refuses ("create the prereg-v1 tag first").
 - CI set (`-m "not heavy" tests/unit tests/estimators`): 1,178 pass, 34 skipped, 1 xfail, 1 fail,
   `test_p3b_run.py::test_frozen_paths_cover_every_p3b_module_and_exist`, which fails the same way
-  on main (0a94744: the post-run p3b modules are not in Paper 3b's FROZEN_PATHS); not a the paper
+  on main (0a94744: the post-run p3b modules are not in the job-loss study's FROZEN_PATHS); not a the paper
   issue. `ruff check src tests` reports 27 findings, 14 of them in frozen the paper's files (unused
   names and imports, import order, B023 on lambdas called inside their own loop iteration in
   realdry.time_parts); none changes behaviour and the frozen files were left as approved.
@@ -647,8 +647,8 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
 ## 2026-11-10: The paper manuscript draft v1 (writing only; no analysis)
 
 - **What.** `missing_juniors/paper/` (paper.tex, supplement.tex, references.bib,
-  make_tables.py, tables/) and `missing_juniors/popsci/popsci.tex`, modelled on the Paper 1
-  and Paper 3b manuscripts. PDFs (not committed): ~/ai-labor-missing_juniors_v1.pdf (20 pp),
+  make_tables.py, tables/) and `missing_juniors/popsci/popsci.tex`, modelled on the task-cost and
+  job-loss study manuscripts. PDFs (not committed): ~/ai-labor-missing_juniors_v1.pdf (20 pp),
   _supplement (10 pp), _popsci (5 pp).
 - **Numbers.** Every number comes from `analysis/findings.yaml` (make_tables.py refuses unless its sha256
   is the frozen ec776f52…28b1) or is quoted from RESULTS.md; no estimate was computed or changed. Percent
@@ -1132,10 +1132,10 @@ with the same frozen code paths as E1–E3. Script: `analysis/exploratory_v6.py`
 - **Changes (writing only):** the abstract's so-what, a new introduction paragraph, a pipeline
   paragraph in "What the answer means, and the pipeline question" and two sentences in the
   conclusion frame the existing findings around the junior-to-senior pipeline as a question the
-  evidence raises, not a finding. They point to the planned Paper 4b ("Who will be senior in 2040?",
+  evidence raises, not a finding. They point to the planned senior-supply study ("Who will be senior in 2040?",
   preregistration draft v2, branch `p4b-prereg`, PR 190) as planned work with no results; one
   bibliography entry (`p4b`) added. Supplement S9 (archival next-stage calculation) gets a closing
-  pointer to Paper 4b. Pop-sci: same framing in plain language (opening, sections 1, 3 and 5).
+  pointer to the senior-supply study. Pop-sci: same framing in plain language (opening, sections 1, 3 and 5).
 - **Unchanged:** every estimate, interval and hedge; tables, macros and figures were not regenerated.
   The M1 next-stage numbers stay archival in the supplement (author decision, v7) and are not brought
   back into the main text or pop-sci.
@@ -1145,7 +1145,7 @@ with the same frozen code paths as E1–E3. Script: `analysis/exploratory_v6.py`
 ## 2026-11-12: The paper v8, checks specified (before running; held for the coordinator's go)
 
 The author's v8 brief (2026-11-12) follows the v7 critiques, filed as
-`missing_juniors/paper/critiques/v7_{main,popsci,supplement}.md`. The Paper 5 GPU model is
+`missing_juniors/paper/critiques/v7_{main,popsci,supplement}.md`. The Bessen-test study's GPU model is
 loaded, so only light CPU work may run now. The three checks below are specified now and held until
 the coordinator gives the go; they will run on core 6 from the pinned raw view. All are post-freeze
 and exploratory, with no labels.
@@ -1261,8 +1261,8 @@ are **post-freeze and exploratory**: none gets a label, none enters a frozen fam
 shows. No method, sample or wording rule is chosen from these results. Everything here is fixed now,
 before any of it runs.
 
-- **Run conditions.** Cores 7, 8 and 9 only (taskset), one thread each, and only after the Paper 11
-  audit has ended (`pgrep -f p11_audit` empty). Data from the pinned raw view of `<worktree>`
+- **Run conditions.** Cores 7, 8 and 9 only (taskset), one thread each, and only after the room-to-cut study's
+  audit has ended (no audit process running). Data from the pinned raw view of `<worktree>`
   (the view of the frozen run); outputs in `missing_juniors/analysis/exploratory_v9/`. Every
   job stops if MemAvailable falls below 40 GB (the frozen watchdog). No GPU. Any speedup must leave
   results bit-identical.
@@ -1354,7 +1354,7 @@ before any of it runs.
   rate of the entry's own month-m record: among month-m records whose rotation had them in sample at
   m − 1 (MISH 2–4, 6–8) with m − 1 collected, the weighted share linked to an m − 1 record, by band
   × quintile of the current occupation × period. The forward rates are reported as specified.
-- **Run notes (2026-11-16, while running).** The Paper 11 audit ended at 10:53; the checks started at
+- **Run notes (2026-11-16, while running).** The room-to-cut study's audit ended at 10:53; the checks started at
   10:56 on cores 7–9. (1) **V9-C4 code fixes.** The first `c4a` run computed the minor-group fit and
   then crashed in pyfixest on the stable-cell subset (non-contiguous effect codes); the subset is now
   built with contiguous codes, as the minor groups are. The second run found no stable cell, because
@@ -1476,7 +1476,7 @@ MemAvailable guard 40 GB. Outputs in `analysis/exploratory_v92/`.
   supplement; S16 split into calibration and stress tables with separate coverage targets; a bootstrap algorithm
   box; crosswalk and CPS-linkage documentation; pop-sci revised.
 - **V92-2 run note (2026-11-17 20:04, before any simulation result was read).** At about 22 s per replication on
-  the two contended cores (the P13 run also holds cores 0–1), 2,000 replications would take about 6 h, so the
+  the two contended cores (the CGE-model run also holds cores 0–1), 2,000 replications would take about 6 h, so the
   pre-set rule applied: cells (c) and (d) cut to 250 replications. Cells (a) and (b) keep 500, each split in two
   chunks (even/odd replications) over cores 0 and 1. The first 10 replications of the aborted launch were
   discarded unread.
@@ -1537,8 +1537,8 @@ The author approved the fix list for the three v9.3 critiques (main, supplement,
 label and sits outside every frozen family. The frozen record and every earlier output stay unchanged. Every
 result is reported whichever way it goes, and nothing is re-run to move it. Script:
 `analysis/exploratory_v94.py`, stages m1 to m6. It runs from the pinned raw view (`<worktree>`,
-`PYTHONPATH=src`), single-threaded at nice 10, on one core among 15–19 and only when that core is free (P7,
-P13 and C13.5 are never preempted), with the 40 GB MemAvailable guard. Outputs go to `analysis/exploratory_v94/`.
+`PYTHONPATH=src`), single-threaded at nice 10, on one core among 15–19 and only when that core is free (the flagship-model,
+CGE-model and C13.5 runs are never preempted), with the 40 GB MemAvailable guard. Outputs go to `analysis/exploratory_v94/`.
 
 - **V94-1 (influence and score concentration, major groups).** Frozen H2 cells and PPML. Score contributions
   S_g of the 22 SOC major groups at the restricted fit b0 = 0 (the statistic of the major-group test of record,
@@ -1615,7 +1615,7 @@ whichever way they go.
   `bins[s.occ]` indexed a NumPy array with floats. **Fix:** `_rep_sums` now drops the unmatched rows and casts,
   exactly as `persons` does. Values are unchanged; only the dtype of the index differs. Its other user, check
   V9-C5, groups and reindexes on the same integer values, so its stored output is not rerun.
-- **Run:** V94-4 and V94-5 only, single-threaded, `taskset -c 1` (shared with a P13 job for a few minutes, as
+- **Run:** V94-4 and V94-5 only, single-threaded, `taskset -c 1` (shared with a CGE-model job for a few minutes, as
   allowed), with the 40 GB MemAvailable guard. Shared builder code is not touched, so V94-1 to V94-3 and V94-6
   are not rerun; their stored outputs are checked to be byte-identical before and after.
 
@@ -1869,7 +1869,7 @@ after seeing the data, not preregistered.
    reliability, second-order effects, reading incentives, tailoring a message to one reader, choosing which questions
    are worth asking); hours saved at the occupation level, whoever saves them, would then show up mainly as fewer
    junior hires, because juniors do most of the execution. Prediction: a positive but imperfect cross-occupation relation
-   between hours saved and the junior shortfall. P4's own caveats stay beside it (55-64 lost ground too; the QWI hiring
+   between hours saved and the junior shortfall. The paper's own caveats stay beside it (55-64 lost ground too; the QWI hiring
    replication is inconclusive). Literature, each verified before citing: Deming (2017, QJE); Garicano (2000, JPE);
    Garicano and Rossi-Hansberg (2006, QJE); Ide and Talamas (2025, JPE) as recent work applying knowledge hierarchies to
    AI; Autor and Thompson (2025, JEEA, "Expertise").
@@ -1877,19 +1877,19 @@ after seeing the data, not preregistered.
    ~= a x h / j, so a = s x j / h, where
    - h = RPS hours saved over all workers in computer and mathematical occupations, August 2026: 3.64% (68.8% use x
      5.3% per user; GenAI Adoption Tracker, tab GenAI_TimeSavings_Occ; file data/raw/stlfed_rps_genai/2026-12-01/
-     genai_tracker_All_Results.xlsx, sha256 25d98339..., pinned on branch p7-cog-lit; Bick, Blandin and Deming,
+     genai_tracker_All_Results.xlsx, sha256 25d98339..., pinned on a companion branch; Bick, Blandin and Deming,
      Management Science 2026, doi 10.1287/mnsc.2025.02523);
-   - s = P4's SOC 15 junior shortfall from the frozen record: the M1 counterfactual of the frozen code
+   - s = the paper's SOC 15 junior shortfall from the frozen record: the M1 counterfactual of the frozen code
      (pipeline_m1: Delta J_o = (exp(beta e_o) - 1) N_{o,22-25,y} for occupations with e_o > 0, beta = the frozen H2
      estimate), summed over SOC 15 and divided by SOC 15 employment at ages 22-25 in the same year; computed for 2023
-     (primary, as in the P7 draft) and 2024, from the frozen H2 person sample (exploratory_v6.persons, unchanged);
-   - j = ages 22-25 as a share of SOC 15 employment at ages 22-64 in 2019 (headcount, primary, as in the P7 draft),
+     (primary, as in the flagship-model draft) and 2024, from the frozen H2 person sample (exploratory_v6.persons, unchanged);
+   - j = ages 22-25 as a share of SOC 15 employment at ages 22-64 in 2019 (headcount, primary, as in the flagship-model draft),
      with the usual-weekly-hours share (WKHP) and the 2023 share as sensitivities;
-   - alternatives for s: the Canaries figures P4 already records (13% firm-adjusted, July 2025 data; 19% descriptive
-     shortfall, June 2026 data; August 2026 revision); the P7 draft's "-11%" is used only if traced to a Canaries version;
+   - alternatives for s: the Canaries figures the paper already records (13% firm-adjusted, July 2025 data; 19% descriptive
+     shortfall, June 2026 data; August 2026 revision); the flagship-model draft's "-11%" is used only if traced to a Canaries version;
    - sensitivity for h: the earliest tracker value (November 2024, 2.64%), nearer the 2023-2024 window.
    Reported whatever it shows; no threshold or verdict attached.
-3. **Cross-occupation check.** Only if P4 has group-specific estimates not derived from the pooled slope. Its major-group
+3. **Cross-occupation check.** Only if the paper has group-specific estimates not derived from the pooled slope. Its major-group
    shortfalls (M1) are slope x exposure, the leave-one-group-out fits are pooled slopes, the influence shares describe
    the test statistic, and the only group-specific estimate (software, S1) is a single, inconclusive group. So the check
    is not run; the paper says so and leaves it to future work (junior hiring by occupation from payroll or postings set
@@ -1899,7 +1899,7 @@ after seeing the data, not preregistered.
    2026:M7 against +0.4 pp for the bottom group, driven mainly by job finding, separations edging up only slightly more.
    Wilmers, Catipon, Massenkoff and McCrory, "How employment is changing at Anthropic" (Anthropic, 16 October 2026): one
    firm's context, flagged as from the same institution as Massenkoff and McCrory (2026). Canaries checked: the 12 August
-   2026 revision is the latest and is the one P4 cites.
+   2026 revision is the latest and is the one the paper cites.
 5. **Small fixes:** American English, plain negation, % for changes and pp for shares, no internal labels in headings, the
    abstract answers the question (one sentence on the addition, flagged as a post-results hypothesis).
 6. **Rebuild** as v9.7 (paper, supplement, pop-sci with a short plain-language version of the idea);
@@ -1911,10 +1911,10 @@ Arithmetic of the entry above (analysis/exploratory_v97.py, core 0; output analy
 h = 3.64% (SE 0.29 pp; 68.8% use x 5.3% per user, August 2026); j = 8.2% (411,500 of 4.99 million employed at 22-64 in
 the 14 SOC 15 occupations, 2019; 7.9% by usual weekly hours); s = 4.5% (21,700 of 485,700 juniors in 2023; 4.4% in 2024).
 **a = 0.10** (2024 shortfall 0.10; hours share 0.10; h +/- 2 SE 0.09-0.12; November 2024 hours saved 2.6% -> 0.14; frozen
-95% interval 0.03-0.16; major-group 95% interval 0.001-0.17; Canaries 13% -> 0.29, 19% -> 0.43). The P7 draft's
+95% interval 0.03-0.16; major-group 95% interval 0.001-0.17; Canaries 13% -> 0.29, 19% -> 0.43). The flagship-model draft's
 a ~ 0.18 used 32,000 juniors (7.7%), the SOC 15 M1 next-stage figure (-97,000) divided by the group-level pi (3.02);
-M1 weights each occupation by its own pi, so that division overstates the junior shortfall; P4's direct figure is
-21,700. The P7 draft's "Canaries -11%" was not found in any Canaries version P4 records (13% firm-adjusted, 16%
+M1 weights each occupation by its own pi, so that division overstates the junior shortfall; the paper's direct figure is
+21,700. The flagship-model draft's "Canaries -11%" was not found in any Canaries version the paper records (13% firm-adjusted, 16%
 September 2025 data, 19% descriptive, long-difference -0.179), so it is not used. No frozen number changed (macros.tex
 diff: additions only). Cross-occupation check not run (reason in the entry above). Built v9.7: main, supplement and
 pop-sci (new page "Doing versus deciding"); ~/ai-labor-missing_juniors_v9.7.pdf, _v9.7_supplement.pdf,
@@ -1928,25 +1928,25 @@ The preprint dry run found an absolute path, `data/raw/stlfed_rps_genai/...`, in
 existing sha256 check unchanged. The docstring gives the rerun recipe: the frozen run's pinned view
 (`pin_raw_view --run-meta findings_meta.json`) with the post-cut-off RPS folder let through by name
 (`--allow stlfed_rps_genai/2026-12-01`; the allowance is recorded in the view's marker). The RPS source was pinned only
-on branch p7-cog-lit; P4 now pins it too: the `stlfed_rps_genai` entry in config/sources.yaml (same text as on
-p7-cog-lit, with `paper: [p7, p4]` and the P4 use named in `component`; no ingest registry filters on a list, so no
-frozen ingest picks it up) and its three provenance lines (same lines as on p7-cog-lit; all three sha256s rechecked
+on a companion branch; the paper now pins it too: the `stlfed_rps_genai` entry in config/sources.yaml (same text as on
+the companion branch, with both studies listed and this paper's use named in `component`; no ingest registry filters on a list, so no
+frozen ingest picks it up) and its three provenance lines (same lines as on the companion branch; all three sha256s rechecked
 against the files). Identity evidence: rerun on core 0 from a worktree of this branch with that view,
 `exploratory_v97/absorption.json` is byte-identical to the committed one (sha256 5c631e04…). The new view differs from
 the one the 2 December run used (<worktree>) only by the allowed RPS folder and the undated
-`manual/sectoral_drag`, which P4 doesn't read.
+`manual/sectoral_drag`, which the paper doesn't read.
 
 ## 2026-12-02: The paper's tests skip with a reason without R packages or gitignored inputs (maintenance; results unchanged)
 
-The preprint dry run's clean environment failed 16 P4 tests instead of skipping them. 12 are R cross-checks (fixest,
+The preprint dry run's clean environment failed 16 of the paper's tests instead of skipping them. 12 are R cross-checks (fixest,
 ShiftShareSE, HonestDiD absent; the skip condition looked only for `Rscript`): a new `tests/conftest.py` adds a
 `needs_r(*packages)` marker that skips, with the reason, when Rscript, the renv library or a named package is absent
 (it reads `renv/library` on disk and never starts R); `tests/crosscheck/test_fixest.py`,
 `tests/estimators/test_fixes.py` and `test_rm_gap.py` use it. 4 structure tests in
-`tests/unit/test_prefreeze.py` read gitignored inputs (raw `qwi`/`j2j` or `naics` pulls, or Paper 3's
-occupation crosswalks in `data/interim/derived/`) and now skip with the reason when those are absent. The P4 README gives
+`tests/unit/test_prefreeze.py` read gitignored inputs (raw `qwi`/`j2j` or `naics` pulls, or the displaced-worker study's
+occupation crosswalks in `data/interim/derived/`) and now skip with the reason when those are absent. The README gives
 the `renv::restore()` step and names the skips. Test-only change: no analysis code, output or number changed. The same
-`tests/conftest.py` is on branch p12-manifest-fix (identical file). Evidence: with the renv library and the pinned
+`tests/conftest.py` is on the recession-timing study's branch (identical file). Evidence: with the renv library and the pinned
 data view, the four touched test files run in full, 42 passed (core 0, 1 h 43 min, the R HonestDiD cases 4 to 26
 min each on a shared core); in a clean checkout of this commit (no renv library, no data), the 16 tests the dry run
 failed all skip with the reason (12 "renv library is not restored", 4 naming the missing pulls or crosswalks). The public-repository path lists

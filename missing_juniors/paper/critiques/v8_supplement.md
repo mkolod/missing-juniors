@@ -97,7 +97,7 @@ The employment-rate correction is well explained. Add a concise independent chec
 |---|---|---|
 | S14, p. 17 | Refers to the main-text yearly hiring timing plot as Figure 4 | It is Figure 3 in the supplied main paper |
 | S14, “Not in the record” | Does not clearly restate that the planned quarterly 2022 event study remains uncomputed | Distinguish the missing quarterly analysis from the completed exploratory annual plot |
-| Figure S2, p. 13 | “D-B” labels a software-method decision while the main text also uses Paper 4b for the companion project | Spell out “method decision D-B” to avoid confusion |
+| Figure S2, p. 13 | “D-B” labels a software-method decision while the main text also uses the senior-supply study for the companion project | Spell out “method decision D-B” to avoid confusion |
 | Table S6 | “Mid-career” contains signed contributions | Rename the column “Mid-career contribution (−bS)” |
 | S10 | Ambiguous 3% versus 9% parenthesis | Identify discount rate and initial earnings-loss scenario separately |
 | S14, Table S17 | “Records behind every number” sounds exhaustive, but the listed hashes are result records | Clarify where raw-file and build-artifact hashes are located |
