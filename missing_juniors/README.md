@@ -1,6 +1,6 @@
 # missing_juniors
 
-Fewer Juniors, or More Mid-Career Workers? (formerly "The Missing Juniors", then "Fewer Juniors, or More Seniors?"; renamed 2026-11-12, paths unchanged). Design: [preregistration/missing_juniors.md](../preregistration/missing_juniors.md)
+Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data (formerly "The Missing Juniors", then "Fewer Juniors, or More Seniors?", then "Fewer Juniors, or More Mid-Career Workers?"; paths unchanged). Design: [preregistration/missing_juniors.md](../preregistration/missing_juniors.md)
 (Q1–Q17 decided by the author 2026-10-28; confirmatory family H2 and H3, H1 a secondary replication of
 Tucker 2026). The calibrated overlapping-generations model of the plan goes to a later, separate
 preregistration (Q1).

@@ -1,6 +1,6 @@
-# Fewer Juniors, or More Mid-Career Workers? Young Workers in AI-Exposed Occupations
+# Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data
 
-Data, code and paper sources for Marek Kolodziej, *Fewer Juniors, or More Mid-Career Workers? Young Workers in AI-Exposed Occupations* (2026).
+Data, code and paper sources for Marek Kolodziej, *Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data* (2026).
 
 **Summary.** Across 475 US occupations, employment shifted toward mid-career workers in jobs whose tasks are more exposed to language models. Comparing 2015–2019 with 2023–2024 in the American Community Survey under an internally frozen analysis plan (git tag `prereg-v1`, 8 November 2026), the ratio of employed 22–25-year-olds to employed 35–54-year-olds fell by about 3.7% per standard deviation of exposure. Part of the gap was visible in 2021–2022, and the earnings and hiring data leave open whether employers offered fewer first jobs or whether AI contributed. Version 9.7; results after the frozen run are labeled exploratory.
 
@@ -12,7 +12,7 @@ Data, code and paper sources for Marek Kolodziej, *Fewer Juniors, or More Mid-Ca
 ```bibtex
 @unpublished{kolodziej2026juniors,
   author = {Kolodziej, Marek},
-  title  = {Fewer Juniors, or More Mid-Career Workers? Young Workers in {AI}-Exposed Occupations},
+  title  = {Young Workers Lost Relative Ground in {AI}-Exposed Occupations: Timing, Age Composition and Uncertainty in {US} Public Data},
   year   = {2026},
   note   = {Working paper (link forthcoming). Code and data: https://github.com/mkolod/missing-juniors}
 }

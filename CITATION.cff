@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper."
-title: "Fewer Juniors, or More Mid-Career Workers? Young Workers in AI-Exposed Occupations"
+title: "Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data"
 type: software
 authors:
   - family-names: Kolodziej
@@ -11,7 +11,7 @@ repository-code: "https://github.com/mkolod/missing-juniors"
 # doi: 10.5281/zenodo.XXXXXXX   (placeholder, added after the Zenodo release)
 preferred-citation:
   type: article
-  title: "Fewer Juniors, or More Mid-Career Workers? Young Workers in AI-Exposed Occupations"
+  title: "Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data"
   authors:
     - family-names: Kolodziej
       given-names: Marek
