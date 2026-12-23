@@ -1,0 +1,91 @@
+% The working paper, version 9.8 (22 December 2026): the main text followed by the supplement, with one reference list.
+% Build: python make_manifest.py && tectonic -X compile paper_with_supplement.tex
+% Every number comes from ../analysis/findings.yaml (frozen run of 9 November 2026), the deviation-2 audit or the
+% post-freeze outputs in ../analysis/, through tables/macros.tex and tables/*.tex (make_tables.py). Published
+% numbers of other studies are as recorded in ../../preregistration/missing_juniors.md, sections 0.2 and 16.
+\documentclass[11pt]{article}
+\PassOptionsToPackage{obeyspaces,spaces}{url}% keeps the space between a script and its argument in \path
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{xurl}
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+\usepackage{etoolbox}
+\usepackage{etoc}
+
+\makeatletter
+\newcommand{\tabinput}[1]{\@@input #1 }
+\makeatother
+\input{tables/macros.tex}
+\input{tables/build_info.tex}
+\newcommand{\lab}[1]{\emph{#1}}
+\newcommand{\supp}[1]{Supplement~\ref{S-#1}}
+
+\hypersetup{pdftitle={Young workers lost relative ground in AI-exposed occupations: timing, age composition and uncertainty in US public data},
+pdfauthor={Marek Kolodziej}}
+\title{Young workers lost relative ground in AI-exposed occupations\\[2pt]
+\large Timing, age composition and uncertainty in US public data\\(ACS 2015--2024; CPS to 2026)}
+\input{titlenote}
+\author{Marek Kolodziej\thanks{\titlenote}}
+\date{Version 9.8, 22 December 2026}
+
+\begin{document}
+\etocdepthtag.toc{main}
+\maketitle
+
+\input{paper_body}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%==================================================================================================
+% The supplement, with its S numbering. Its labels are stored with the prefix S-, so a label used in both parts stays
+% distinct: the main text cites S-<label>, the supplement cites its own <label> and the main text's as M-<label>.
+\clearpage
+\makeatletter
+\let\ps@origlabel\label
+\let\ps@origref\ref
+\renewcommand{\label}[1]{\ps@origlabel{S-#1}}
+\protected\def\ps@ref#1{\ps@split#1\@nil}
+\def\ps@split#1#2#3\@nil{\ifstrequal{#1#2}{M-}{\ps@origref{#3}}{\ps@origref{S-#1#2#3}}}
+\let\ref\ps@ref
+\patchcmd{\l@section}{1.5em}{2.4em}{}{}
+\makeatother
+\renewcommand{\supp}[1]{Section~\ref{#1}}
+\setcounter{section}{0}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\theHsection}{S\arabic{section}}
+\renewcommand{\theHtable}{S\arabic{table}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
+\renewcommand{\theHequation}{S\arabic{equation}}
+
+\phantomsection\pdfbookmark[1]{Supplement}{supplement}
+\begin{center}
+{\LARGE Supplement\par}
+\end{center}
+\etocdepthtag.toc{supplement}
+\etocsettagdepth{main}{none}
+\etocsettagdepth{supplement}{section}
+\tableofcontents
+\bigskip
+
+\setlength{\emergencystretch}{2em}
+\input{supplement_body}
+
+\end{document}
