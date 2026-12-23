@@ -176,6 +176,14 @@ def main() -> None:
         JobsNinetyFive=f"{mag['jobs_95'][0]:,.0f} to {mag['jobs_95'][1]:,.0f}",
         Bill=f"{mag['wage_bill']/1e9:.2f}", BillNinety=f"{mag['wage_bill_90'][0]/1e9:.2f} to {mag['wage_bill_90'][1]/1e9:.2f}",
         BillNinetyFive=f"{mag['wage_bill_95'][0]/1e9:.2f} to {mag['wage_bill_95'][1]/1e9:.2f}",
+        # the same quantities rounded for the text (v9.9), as RESULTS.md
+        JobsH=f"{round(mag['jobs'], -2):,.0f}",
+        JobsNinetyFiveH=f"{round(mag['jobs_95'][0], -2):,.0f} to {round(mag['jobs_95'][1], -2):,.0f}",
+        BillOne=f"{mag['wage_bill']/1e9:.1f}",
+        BillNinetyFiveOne=f"{mag['wage_bill_95'][0]/1e9:.1f} to {mag['wage_bill_95'][1]/1e9:.1f}",
+        HiresExtraH=f"{round(-mag['hires_per_year'], -2):,.0f}",
+        HiresExtraNinetyFiveHi=f"{round(-mag['hires_per_year_95'][0], -2):,.0f}",
+        HiresFewerNinetyFiveHi=f"{round(mag['hires_per_year_95'][1], -2):,.0f}",
         Hires=f"$-${-mag['hires_per_year']:,.0f}",
         HiresNinety=f"$-${-mag['hires_per_year_90'][0]:,.0f} to $+${mag['hires_per_year_90'][1]:,.0f}",
         Earn=f"{mag['lifetime_illustration']['annual_earnings_2019_2021usd']:,.0f}",
@@ -866,6 +874,9 @@ def v92_tables(M: dict) -> None:
                  MgBPctNinetyFivePos=f"{f(100 * (1 - math.exp(R_['hi95'])), 2)} to {dec(R_['lo95'])}",
                  MgOldPmc=f"{K['record_B999_v91']['p_mcse']:.4f}",
                  LogoLo=f(K["leave_one_major_out"]["range"][0]), LogoHi=f(K["leave_one_major_out"]["range"][1]),
+                 LogoMaxNinetyFivePc=(lambda r: f"{pctx(r['lo95'])} to {pctx(r['hi95'], 2)}")(
+                     K["leave_one_major_out"]["fits"][K["leave_one_major_out"]["argmax"]]),
+                 LogoMaxPcPos=dec(K["leave_one_major_out"]["range"][1]),
                  LogoMinG=K["leave_one_major_out"]["argmin"], LogoMaxG=K["leave_one_major_out"]["argmax"])
         # tidy file for the inference figure
         mgf = HERE.parent / "analysis" / "exploratory_v9" / "c9_major_clusters.json"

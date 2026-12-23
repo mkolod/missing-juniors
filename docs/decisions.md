@@ -1,6 +1,6 @@
 # Decisions log (this paper's entries)
 
-Entries from the project decisions log whose heading names this paper, in date order, unchanged except for the renamed paths. They record each author decision before the analysis it governs.
+Entries from the project decisions log whose heading names this paper, in date order. They record each author decision before the analysis it governs. The wording is unchanged except that paths are renamed and that private folders, machine names, branch names, pull-request numbers and titles of unpublished studies are replaced by neutral descriptions. No decision, result, date or file hash differs.
 
 ## 2026-10-28: The paper's preregistration drafted; open items Q1–Q17 pending (decided the same day, next entry)
 
@@ -31,7 +31,7 @@ Entries from the project decisions log whose heading names this paper, in date o
   "none"). Garicano–Rayo's DP 20634 subtitle appears as both "Career Viability" and "Apprenticeship
   Viability"; the CEPR page was blocked. Afrouzi et al. is also NBER w35157. Autor et al. w35720 was
   revised in October 2026; the "−0.03 SD for juniors" is not in the abstract ("no average gain").
-- **For the author (inconsistencies):** docs/revisit_policy.md §3 says "QWI annual refresh about
+- **For the author (inconsistencies):** the project's revisit policy (§3) says "QWI annual refresh about
   each December"; QWI is released quarterly (R2026Q1–Q3 in March, July and September 2026). The
   draft keeps annual looks by choice and proposes correcting the wording (Q17). Program papers use
   different junior bands (the new-work study's S7 and the flagship-model study's M1 22–29; the literature 22–25; QWI 22–24); the
@@ -42,12 +42,12 @@ Entries from the project decisions log whose heading names this paper, in date o
   exposure files; QWI, J2J, ACS, IPUMS and OEWS documentation pages. No data were
   downloaded or opened. Computing was single-core reads of structure only, because another job
   held the 12 cores.
-- docs/permissions.md: The paper added to the Webb, AIOE, Autor–Dorn, IPUMS and ACS rows; attribution
-  rows for LEHD QWI/J2J and Dingel–Neiman (GPL-3.0). docs/data_sources.md: planned the paper's sources.
+- Permissions record: the paper added to the Webb, AIOE, Autor–Dorn, IPUMS and ACS rows; attribution
+  rows for LEHD QWI/J2J and Dingel–Neiman (GPL-3.0). Data-sources record: planned the paper's sources.
 
 ## 2026-10-28: The paper, author decisions Q1–Q17 (before the freeze); citation fixes
 
-Decided by the author on preregistration/missing_juniors.md (PR #64); applied in the text, whose
+Decided by the author on preregistration/missing_juniors.md (the draft); applied in the text, whose
 status is now "Approved text, not yet frozen". The freeze follows the layout check and the dry run.
 - **Q2, not as proposed:** H1 (QWI junior hires) is a **secondary, disclosed replication of Tucker
   (2026)**, reported in full outside the confirmatory family. §0.2 discloses that Tucker's results
@@ -58,7 +58,7 @@ status is now "Approved text, not yet frozen". The freeze follows the layout che
   comes out and changes nothing. Summary, decision rule, multiple testing, precision, figures and
   looks updated.
 - **Q1, Q4, Q5, Q6 (OEWS May 2019 bridge primary, ACS 2019 bridge as robustness), Q7–Q17:** as
-  proposed. **Q17:** docs/revisit_policy.md §3 corrected: QWI and J2J are released quarterly;
+  proposed. **Q17:** the project's revisit policy (§3) corrected: QWI and J2J are released quarterly;
   the paper looks once a year (L = 2 for QWI, L = 2 for ACS).
 - **Citation fixes in the research notes** (verified against primary pages or PDFs on 2026-10-28):
   Canaries' 13% (July 2025 data) and 16% (September 2025 data) are firm-adjusted regression
@@ -75,8 +75,7 @@ status is now "Approved text, not yet frozen". The freeze follows the layout che
   "Apprenticeship" Viability; CEPR page blocked); Hosseini Maasoum–Lichtinger's October 2025 figures
   (SSRN blocked); the Oreopoulos–von Wachter–Heisz 9% and Kahn magnitudes (article bodies not
   re-read).
-- **Not edited: docs/program_plan.md** (export of the canonical program document; HANDOFF: the
-  document wins). Lines needing the same fixes in the canonical document, then a re-export: 133 and
+- **Not edited: the project's plan** (an export of a canonical document, which takes precedence). Lines needing the same fixes in the canonical document, then a re-export: 133 and
   653 (Canaries 16%/19% presented as one series; 653 also "nearly 20%"); 956 ("−16% to −19%" mixes
   regression and descriptive figures); 140 (Dallas Fed: add ages 20–24); 641 and 955 (juniors
   "−0.03 SD": the abstract says "no average gain"); 627 and 1776 (Afrouzi et al.: add NBER w35157);
@@ -86,7 +85,7 @@ status is now "Approved text, not yet frozen". The freeze follows the layout che
 
 ## 2026-10-29: The paper dry run, build and timing only (simulated data; nothing run in full)
 
-Branch `dryrun-build`. Implements the code and tests that preregistration/missing_juniors.md
+Implements the code and tests that preregistration/missing_juniors.md
 section 13 needs, on simulated data only; no data file was downloaded or opened and no
 real outcome was used. Design note with scenarios, replications, seeds and numeric pass criteria:
 `missing_juniors/analysis/dryrun/design.md` (committed before any dry-run replication).
@@ -124,7 +123,7 @@ full dry run: about 26 core-hours, about 4.8 h wall on 6 fast cores (the H1 Ramb
 split over cores); peak memory 11-17 GB per worker for the H3 parts and section 15 looks, under
 3.5 GB for the rest, so at most two H3-type jobs at once.
 
-## 2026-10-29: The paper dry run, author decisions on PR #98 (before the freeze, before any dry-run replication)
+## 2026-10-29: The paper dry run, author decisions on the dry run (before the freeze, before any dry-run replication)
 
 Author decision 2026-10-29, before the freeze. Applied in the code,
 missing_juniors/analysis/dryrun/design.md and preregistration/missing_juniors.md
@@ -149,8 +148,7 @@ missing_juniors/analysis/dryrun/design.md and preregistration/missing_juniors.md
    scaling for H3 with fixest leave-one-occupation-out refits as the R reference; no trend in rate
    step 1; lifetime loss L(10 − t)/9.
 
-Branch rebased onto origin/main; the decisions.md conflict was resolved by keeping every main entry
-and appending the entries. Tests re-run on core 17 behind the guard (all tests pass).
+The working copy was brought up to date; every earlier log entry was kept and these entries appended. Tests re-run on core 17 behind the guard (all tests pass).
 Re-timed: with the inserted periods the Rambachan–Roth step takes 203 s per H1 replication (was 83)
 and 14.4 s per ACS replication (was 8), so the projection is about 43 core-hours, about 7.9 h wall on
 6 cores with the H1 batch split over at least 6 cores. Observations, no setting changed: AKM with 22
@@ -177,11 +175,11 @@ pass, **RI size FAILED** at φ 3 (0.005); **check 4 FAILED** (coverage 0.78–0.
 passes as written (100%), but the intervals reach the HonestDiD grid edge in 97–100% of
 replications, so the pass is vacuous. Under parallel trends the Wald pre-test rejects in 49% (H1),
 14% (H2), 11% (H3). Rule 9 report added (`power9`, reporting only). For the author before the
-freeze; the PR title carries "DRAFT, do not merge".
+freeze; the change stays marked as a draft.
 
-## 2026-11-01: The paper dry run, author decisions on the five open items (PR #124), re-check design
+## 2026-11-01: The paper dry run, author decisions on the five open items, re-check design
 
-Author decisions 2026-11-01 (PR #124, last comment), before the freeze; simulated data only. Each
+Author decisions 2026-11-01 before the freeze; simulated data only. Each
 is written into preregistration/missing_juniors.md (sections 6.4, 6.5, 7, 8, 13) and its
 re-check design and pass/fail rules into missing_juniors/analysis/dryrun/design.md
 section 8, **committed before any re-check is run**:
@@ -214,7 +212,7 @@ section 8, **committed before any re-check is run**:
 Replays reuse the first run's random streams and check that they reproduce stored numbers; new
 random numbers use streams with the suffix 20261101. Compute: cores 5–9, at most 5 processes.
 
-## 2026-11-02: The paper dry run, results of the re-checks for the author's decisions (PR #124)
+## 2026-11-02: The paper dry run, results of the re-checks for the author's decisions
 
 Run 2026-11-01 21:36 to 2026-11-02 05:52 on cores 5–9 only (at most 5 processes, guard per job,
 tmux), about 41 core-hours, peak 9.2 GB a process; simulated data only, on the first run's draws
@@ -241,13 +239,13 @@ fix_summary.json.
    0.110) had never been tabulated. No fallback.
 5. **H1 RI:** disclosed; no re-check.
 
-Open for the author (PR #124): which step 1 the descriptive rate comparison shows; H1's very wide
+Open for the author: which step 1 the descriptive rate comparison shows; H1's very wide
 bound (quarterly steps); the H2/H3 F pre-tests' size (0.144, 0.114), which now alone decides their
 gate wording; S1's interval for its labels (the group's CR interval covers about 50%).
 
-## 2026-11-02: The paper dry run, author decisions on the round-1 items and their re-checks (PR #124)
+## 2026-11-02: The paper dry run, author decisions on the round-1 items and their re-checks
 
-Author decisions 2026-11-02 (PR #124 comment), all as recommended, before the freeze; simulated
+Author decisions 2026-11-02, all as recommended, before the freeze; simulated
 data only. Criteria and fallbacks committed in design.md section 9 (8b4288e) before any re-check;
 written into preregistration sections 6.4, 6.5, 8 and 13.
 
@@ -269,10 +267,10 @@ core-hours, peak 10.1 GB a process. Details: RESULTS.md (last section), fix_summ
 ## 2026-11-05: The paper's freeze preparation (pulls, layout check, loaders, real-layout dry run, shape check, runner; no tag)
 
 Author go-ahead 2026-11-05 to prepare the freezes one paper at a time (3b done; 2 and 8 in
-progress); the final tag needs the author's yes. Claude, branch `freeze`. Every step of
+progress); the final tag needs the author's yes. Claude. Every step of
 preregistration/missing_juniors.md section 0.1 before the tag that needs no author decision is
 done; **no tag was created and no real outcome was computed.** Compute: cores 9 and 15–19 only
-(taskset), one BLAS thread, tmux, logs in logs/p4_*; MemAvailable stayed at or above 64 GB; no GPU.
+(taskset), one BLAS thread, tmux, logs kept outside the repository; MemAvailable stayed at or above 64 GB; no GPU.
 
 - **Pulls (step 2; sha256 in data/provenance.jsonl; entries in config/sources.yaml;
   `python -m juniors.ingest.missing_juniors`; no key, no account):** `qwi` (QWI R2026Q3, 51
@@ -319,9 +317,9 @@ done; **no tag was created and no real outcome was computed.** Compute: cores 9 
   preregistration sha256 is logged here, the config has no `pending` item and no unpinned derived
   input, and every raw file of `raw_sources` matches its provenance sha256. Tests
   tests/unit/test_prefreeze.py (11).
-- **Program token rule (PR #142): not engaged.** the paper uses neither the task-cost study's cost levels or
+- **Project-wide token-cost rule: not engaged.** The paper uses neither the task-cost study's cost levels or
   rates nor the AEI human-with-AI time; one sentence added to section 18.
-- **Permissions:** docs/permissions.md rows updated (QWI/J2J, ACS, IPUMS, OEWS, Dingel–Neiman,
+- **Permissions:** rows of the permissions record updated (QWI/J2J, ACS, IPUMS, OEWS, Dingel–Neiman,
   FRED; AIOE, Webb, Autor–Dorn now used). Webb-based rows (robustness 15, placebo) stay "not for
   publication until permission", as for the displaced-worker study.
 
@@ -411,7 +409,7 @@ pipeline input).
 
 ## 2026-11-07: The paper's freeze preparation after D-A and D-B (inverted wild intervals, coverage check, shape check; no tag)
 
-Claude, branch `freeze`. Simulated outcomes only; **no real outcome computed, no tag created.**
+Claude. Simulated outcomes only; **no real outcome computed, no tag created.**
 Compute: cores 0, 1, 5–9, 15–19 (taskset), one BLAS thread, tmux, logs logs/wildci_* and
 logs/shape_check_2026-11-07*.log; MemAvailable stayed at or above 51 GB; no GPU.
 
@@ -460,8 +458,8 @@ logs/shape_check_2026-11-07*.log; MemAvailable stayed at or above 51 GB; no GPU.
   MDE as the number of record.
 
 **Freeze checklist (in order; nothing below has been done):**
-1. Author reviews PR #151 and answers W1–W5 (any change to the code, config or preregistration
-   is made on freeze, then the shape check and the affected tests are re-run).
+1. Author reviews the freeze version and answers W1–W5 (any change to the code, config or preregistration
+   is made there, then the shape check and the affected tests are re-run).
 2. Author confirms the preregistration as final (approval, section 0.1 step 1).
 3. Recompute and log here, in a freeze entry, the sha256 of preregistration/missing_juniors.md
    and config/prereg.yaml from the final branch head (after these edits:
@@ -471,7 +469,7 @@ logs/shape_check_2026-11-07*.log; MemAvailable stayed at or above 51 GB; no GPU.
 4. Re-run `pytest tests/estimators/test_* tests/unit/test_*` on the final head (107 pass
    2026-11-07) and confirm `config_complete()` is empty and every raw source matches
    data/provenance.jsonl.
-5. Retitle and merge PR #151 into main (author); main is the frozen state.
+5. Merge the freeze version into main (author); main is the frozen state.
 6. Create the annotated tag `prereg-v1` on the merge commit and push it (author's go-ahead).
 7. Log the tag, its commit and the preregistration sha256 in docs/decisions.md (the freeze entry
    the runner checks); confirm `git diff prereg-v1 -- <FROZEN_PATHS>` is empty.
@@ -495,14 +493,14 @@ checks; merge; tag.
 
 ## 2026-11-07 — the paper's preregistration text approved by the author
 
-The author read the review copy (~/pdf/prereg_v1.pdf, rendered from
+The author read the review copy (a PDF rendered from
 preregistration/missing_juniors.md at f3bb3d2) and approved the text as is. Remaining before
 the tag: recompute and log the preregistration and config sha256, final tests and input checks,
-author merge of PR #151, tag prereg-v1 on the merge commit.
+author merge, tag prereg-v1 on the merge commit.
 
 ## 2026-11-08 — the paper final pre-merge freeze check (no tag, no real outcome)
 
-Claude, branch `freeze` after merging main (d464794; sources, provenance and decisions kept
+Claude, after merging main (d464794; sources, provenance and decisions kept
 both, main first; no frozen path changed). CPU only, cores 0, 1, 5–9, 15–19 (taskset), one BLAS
 thread; MemAvailable at or above 56 GB; no GPU. run was not run and no tag was created.
 
@@ -544,12 +542,12 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
 - Guards: `load.frozen()` False; `build_inputs(c, "real")` raises PermissionError;
   `check_frozen` refuses ("create the prereg-v1 tag first").
 - CI set (`-m "not heavy" tests/unit tests/estimators`): 1,178 pass, 34 skipped, 1 xfail, 1 fail,
-  `test_p3b_run.py::test_frozen_paths_cover_every_p3b_module_and_exist`, which fails the same way
-  on main (0a94744: the post-run p3b modules are not in the job-loss study's FROZEN_PATHS); not a the paper
+  the job-loss study's frozen-paths test, which fails the same way
+  on main (0a94744: some post-run modules are not in the job-loss study's FROZEN_PATHS); not a the paper
   issue. `ruff check src tests` reports 27 findings, 14 of them in frozen the paper's files (unused
   names and imports, import order, B023 on lambdas called inside their own loop iteration in
   realdry.time_parts); none changes behaviour and the frozen files were left as approved.
-- Review copy ~/pdf/prereg_v1.pdf: its header names commit f3bb3d2, whose
+- Review copy (PDF): its header names commit f3bb3d2, whose
   preregistration blob has the sha256 above (byte-identical to the head); a word-count comparison
   of the PDF text with the markdown differs only in math, subscript and hyphenation rendering.
 - No TODO, PENDING or open marker remains in the preregistration. The one "TBD" (section 1.4)
@@ -559,12 +557,12 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
 ## 2026-11-09: The paper's preregistration frozen (tag logged)
 
 - **Tag.** Annotated tag `prereg-v1` (tag object 2e4331f) on 2a0f0277b7b9e2d0833a7361b9a896a83fe8c96d, the
-  author's merge of PR #151 (2026-11-08 16:04 PT), pushed to origin. Frozen hashes, checked again on
+  author's merge (2026-11-08 16:04 PT), pushed to origin. Frozen hashes, checked again on
   2026-11-09 before the real run: `preregistration/missing_juniors.md` sha256
   1b5a70ae1eac97d6adfd67de2031a4e5c55d016ac7c72573f70626a02adc07f1, `config/prereg.yaml` sha256
   bcc27c0998254206bd607b70d79b7113e4df44e6ede1ee4ad89dab9c619be45c (both equal to the tag message).
-  `load.frozen()` is True and `run.check_frozen` passes. This is the first commit on the results branch
-  `results`; no outcome had been computed on real data before it.
+  `load.frozen()` is True and `run.check_frozen` passes. This is the first commit after the
+  tag; no outcome had been computed on real data before it.
 
 ## 2026-11-09: The paper post-freeze deviation 1, 2014 ACS outcome types (author decision)
 
@@ -589,13 +587,13 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
 - **Frozen-path diff sha256:** b19cb4ac25cf19946b00f5f8d95796b4600bfc9342a2db67cdff4cc8f6035203 (files
   `src/juniors/analysis/load.py`, `src/juniors/analysis/run.py`).
 - **Run protection, not a design change:** the real run is launched under the kernel cap and outside guard
-  above, from the `results` worktree with the main checkout's data linked in. The watchdog failure will be
+  above, from a separate checkout with the main checkout's data linked in. The watchdog failure will be
   stated in the paper's methods.
 
 ## 2026-11-09: The paper frozen real run: results reported (RESULTS.md, figures)
 
 - **Run.** `python -m juniors.analysis.run`, third launch 07:42:17 PT, finished 08:17:56 PT
-  (16:17:56 UTC) from the `results` worktree at 09bd861 (tag `prereg-v1` on 2a0f027 plus
+  (16:17:56 UTC) from a separate checkout at 09bd861 (tag `prereg-v1` on 2a0f027 plus
   deviation 1, frozen-path diff sha256 b19cb4ac25cf19946b00f5f8d95796b4600bfc9342a2db67cdff4cc8f6035203,
   recomputed after the run and equal to the logged value); `findings_meta.json`: head 09bd861,
   `dirty: false`, config and preregistration sha256 equal to the frozen ones. 1,757.8 s inside
@@ -629,7 +627,7 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
   item 7 shows the S5 coefficients (no jobs or pay by group stored). Rendered with the main checkout's
   renv library (`RENV_PATHS_LIBRARY`), the worktree's own theme file.
 
-## 2026-11-09: The paper's results, author decisions on reporting (PR #152)
+## 2026-11-09: The paper's results, author decisions on reporting
 
 - **H3 label:** both preregistered conditions hold (Holm p 0.010; 90% interval inside ±0.03). The frozen code
   records *detected*; the paper reports "detected, and smaller than the practical-size margin", in that
@@ -648,8 +646,8 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
 
 - **What.** `missing_juniors/paper/` (paper.tex, supplement.tex, references.bib,
   make_tables.py, tables/) and `missing_juniors/popsci/popsci.tex`, modelled on the task-cost and
-  job-loss study manuscripts. PDFs (not committed): ~/ai-labor-missing_juniors_v1.pdf (20 pp),
-  _supplement (10 pp), _popsci (5 pp).
+  job-loss study manuscripts. PDFs (not committed): paper 20 pp,
+  supplement 10 pp, popsci 5 pp.
 - **Numbers.** Every number comes from `analysis/findings.yaml` (make_tables.py refuses unless its sha256
   is the frozen ec776f52…28b1) or is quoted from RESULTS.md; no estimate was computed or changed. Percent
   values are 100(e^β − 1) of stored estimates and interval ends; precision achieved is the RESULTS.md
@@ -664,14 +662,14 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
 - **References** added from the drafter's knowledge and not checked against a primary page carry
   "[verify]" in references.bib.
 
-## 2026-11-10: The paper manuscript v1, author decisions on the draft (PR #158)
+## 2026-11-10: The paper manuscript v1, author decisions on the draft
 
 - **Q1 length:** keep the main text as it is (19 pp after the abstract trim), no padding.
 - **Q2 title:** "Fewer juniors, or more seniors? Entry-level employment, pay and hiring in AI-exposed US
   occupations, 2015–2025".
 - **Q3 third-party scores:** Webb, AIOE and routine-task rows stay in, marked. Permission requests for
-  AIOE (Felten, Raj, Seamans) and the Autor–Dorn task measures and crosswalk drafted as items 6 and 7 of
-  ~/pdf/permission_emails.md (not sent); docs/permissions.md status cells updated.
+  AIOE (Felten, Raj, Seamans) and the Autor–Dorn task measures and crosswalk drafted
+  (not sent); permissions record updated.
 - **Q4:** abstract trimmed to about 190 words, same order, punchline first.
 - **Q5 references:** every [verify] entry checked on 2026-11-10 against publisher, RePEc, NBER, IPUMS,
   Federal Reserve or author pages (web search, no user-agent changes). Corrected: Facius (Dennis),
@@ -705,8 +703,8 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
   brief" opening (headline kept as approved 2026-11-10). Title unchanged (it matches the question).
   Version strings to v2. One references.bib note escaped (an underscore that broke the supplement build).
 - **Numbers.** All from the stored outputs (findings.yaml via tables/macros.tex, RESULTS.md); none new.
-- **PDFs.** ~/ai-labor-missing_juniors_v2.pdf (20 pp), _v2_supplement.pdf (10 pp),
-  _v2_popsci.pdf (5 pp); old and new abstracts in ~/pdf/abstract_rewrites/p4.md.
+- **PDFs.** missing_juniors_v2.pdf (20 pp), _v2_supplement.pdf (10 pp),
+  _v2_popsci.pdf (5 pp); old and new abstracts kept outside the repository.
 
 ## 2026-11-11: The paper v3, full narrative pass (author request; no analysis)
 
@@ -715,9 +713,9 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
   decisions), the conclusion, the figure and table captions, the supplement's opening, and the
   plain-language body. "Missing juniors" framing that implied juniors vanished is removed. No number,
   table entry or analysis changed; the abstract is v2's.
-- PDFs: ~/ai-labor-missing_juniors_v3.pdf (20 pp), _v3_supplement.pdf (9 pp; the opening paragraph
-  was added and the float placement changed), _v3_popsci.pdf (5 pp). The list of changes is in
-  ~/pdf/abstract_rewrites/p4.md. The title is unchanged; a project-name proposal is left to the author.
+- PDFs: missing_juniors_v3.pdf (20 pp), _v3_supplement.pdf (9 pp; the opening paragraph
+  was added and the float placement changed), _v3_popsci.pdf (5 pp). The list of changes is kept
+  outside the repository. The title is unchanged; a project-name proposal is left to the author.
 
 ## 2026-11-11: The paper v4 after the v3 reviews; post-run deviation 2 (employment-rate denominator)
 
@@ -738,7 +736,7 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
   text uses the corrected one; the figure is removed from the abstract. No estimate, label or other number
   is affected. findings.yaml is unchanged.
 - **v4 text** (no new analysis beyond the audit). Every wording and factual fix of both reviews is
-  applied; the full list is in ~/pdf/abstract_rewrites/p4.md. The abstract follows the
+  applied; the full list is kept outside the repository. The abstract follows the
   reviewer's model (170 words). The popsci title is now "Young workers lose ground as mid-career employment
   grows in AI-exposed jobs", with the reviewer's subtitle and opening. The 0.045 margin is kept and
   labelled a prespecified approximation (the exact conversion is about 0.050).
@@ -749,7 +747,7 @@ robustness, placebo and subgroup specifications keep CR1 (W1).
   in either change.
 - **Not computed and stated:** a common-weight decomposition of the relative gap; an aggregate band for
   the 2032 scenario.
-- **PDFs.** ~/ai-labor-missing_juniors_v4.pdf (21 pp), _v4_supplement.pdf (9 pp),
+- **PDFs.** missing_juniors_v4.pdf (21 pp), _v4_supplement.pdf (9 pp),
   _v4_popsci.pdf (6 pp).
 
 ## 2026-11-11: The paper v4, author decisions
@@ -837,7 +835,7 @@ with no label and no test. It is a different estimand from the frozen PPML tripl
   Juniors, or More Mid-Career Workers?" in the README and the README; paths unchanged.
 - **Figures:** all frozen-presentation figures regenerated with the new titles and labels (no
   estimation); new `figures/decomposition` from `analysis/figures/make_decomposition_figure.R`.
-- **PDFs:** ~/ai-labor-missing_juniors_v5.pdf (22 pp), _v5_supplement.pdf (12 pp),
+- **PDFs:** missing_juniors_v5.pdf (22 pp), _v5_supplement.pdf (12 pp),
   _v5_popsci.pdf (6 pp). The revision goes back to the author for review; it is not final.
 
 ## 2026-11-12: The paper v6, post-freeze exploratory analyses specified (before running)
@@ -846,9 +844,9 @@ The author approved these on 2026-11-12, from the critiques of v5 (filed as
 `missing_juniors/paper/critiques/v5_{main,supplement,popsci}.md`). All are post-freeze and
 exploratory: no label, no test of record, outside every frozen family, and reported whatever they show.
 
-**Data view.** The runs use this worktree with `data/raw` built by the PR #180 helper
+**Data view.** The runs use this worktree with `data/raw` built by the project's helper
 (`pin_raw_view.py --run-meta missing_juniors/analysis/findings_meta.json`; cut-off = the
-real run, 2026-11-09T16:17:56Z; check ok). `data/interim/derived` and `p4` are linked to the main
+real run, 2026-11-09T16:17:56Z; check ok). `data/interim/derived` and this paper's cache are linked to the main
 checkout's interim caches, built 2026-11-05 before the run. Frozen code is called unchanged.
 Core 6 only.
 
@@ -1013,7 +1011,7 @@ Outputs are in `missing_juniors/analysis/exploratory_v6/`.
   - Age bands corrected (Tucker 22–24, Wu 22–34); "new data alone" and "hiring first" removed; the
     job equivalent dropped; no orphan page. Title kept.
 - **Not run:** fresh-seed validation (author decision).
-- **PDFs:** ~/ai-labor-missing_juniors_v6.pdf (23 pp), _v6_supplement.pdf (15 pp),
+- **PDFs:** missing_juniors_v6.pdf (23 pp), _v6_supplement.pdf (15 pp),
   _v6_popsci.pdf (4 pp).
 
 ## 2026-11-12: The paper, future hiring looks use a Benjamini–Hochberg target of 0.025 (author decision)
@@ -1125,16 +1123,16 @@ with the same frozen code paths as E1–E3. Script: `analysis/exploratory_v6.py`
 
 ## 2026-11-16: The paper v8 built (pipeline framing; author's v8 brief, no new analysis)
 
-- **Base:** v7 was built from branch `v2` at 357d122c (commit 09:28:47, PDF 09:28:02 on
-  2026-11-12). v8 branches from that commit (`v8`), not from the later `v2` commits
+- **Base:** v7 was built from a working version at 357d122c (commit 09:28:47, PDF 09:28:02 on
+  2026-11-12). v8 starts from that commit, not from the later commits
   (e4af638a..59d60e3c: v7 critiques, checks C1–C4 and a text pass that reports their results). Those
-  are new analysis, which this brief excludes; they stay on `v2` (PR 168) for the author.
+  are new analysis, which this brief excludes; they stay in that working version for the author.
 - **Changes (writing only):** the abstract's so-what, a new introduction paragraph, a pipeline
   paragraph in "What the answer means, and the pipeline question" and two sentences in the
   conclusion frame the existing findings around the junior-to-senior pipeline as a question the
-  evidence raises, not a finding. They point to the planned senior-supply study ("Who will be senior in 2040?",
-  preregistration draft v2, branch `p4b-prereg`, PR 190) as planned work with no results; one
-  bibliography entry (`p4b`) added. Supplement S9 (archival next-stage calculation) gets a closing
+  evidence raises, not a finding. They point to the planned senior-supply study
+  (then a preregistration draft) as planned work with no results; one
+  bibliography entry added. Supplement S9 (archival next-stage calculation) gets a closing
   pointer to the senior-supply study. Pop-sci: same framing in plain language (opening, sections 1, 3 and 5).
 - **Unchanged:** every estimate, interval and hedge; tables, macros and figures were not regenerated.
   The M1 next-stage numbers stay archival in the supplement (author decision, v7) and are not brought
@@ -1253,8 +1251,8 @@ unchanged.
 ## 2026-11-16: The paper v9, checks V9-C1 to V9-C8 specified (before running; post-freeze, exploratory)
 
 The author approved the v9 brief on 2026-11-16 after the three v8 critiques (filed as
-`missing_juniors/paper/critiques/v8_{main,popsci,supplement}.md`). The v8 branch was first
-merged with `v2` (v7 critiques, the 2026-11-12 text pass, and the v8 checks C1–C4 of 2026-11-14 with
+`missing_juniors/paper/critiques/v8_{main,popsci,supplement}.md`). The v8 text was first
+merged with that working version (v7 critiques, the 2026-11-12 text pass, and the v8 checks C1–C4 of 2026-11-14 with
 their results above). The checks below are called V9-C1 to V9-C8 to keep them apart from those. All
 are **post-freeze and exploratory**: none gets a label, none enters a frozen family, the frozen record
 (`findings.yaml`, sha256 ec776f52…28b1) is not changed, and every result is reported whatever it
@@ -1426,8 +1424,7 @@ is unchanged. MemAvailable stayed above 60 GB.
 
 ## 2026-11-17: The paper v9.2, post-freeze checks after the v9.1 critiques (logged before running)
 
-Author-approved triage of the three v9.1 critiques (main, supplement, pop-sci; uploads 6def59ee, fdeb7eb5,
-d6f89e96). All checks below are exploratory and post-freeze: no label, outside every frozen family; the frozen
+Author-approved triage of the three v9.1 critiques (main, supplement, pop-sci). All checks below are exploratory and post-freeze: no label, outside every frozen family; the frozen
 occupation-clustered record and the v9.1 outputs stay unchanged. Every result is reported whichever way it goes,
 and none is re-run to move it. Scripts: `analysis/exploratory_v92.py` (real data) and `analysis/sims_v92.py`
 (simulations), run from the pinned raw view (`<worktree>`), cores 0–1 at nice 10, single-threaded,
@@ -1532,13 +1529,12 @@ its stored output:
 
 ## 2026-11-18: The paper v9.4, post-result checks after the v9.3 critiques (logged before computing)
 
-The author approved the fix list for the three v9.3 critiques (main, supplement, pop-sci; uploads 5593ed91,
-058afde4, 4e2e0cfb) on 2026-11-18. Every check below comes after the results. Each is exploratory: it has no
+The author approved the fix list for the three v9.3 critiques (main, supplement, pop-sci) on 2026-11-18. Every check below comes after the results. Each is exploratory: it has no
 label and sits outside every frozen family. The frozen record and every earlier output stay unchanged. Every
 result is reported whichever way it goes, and nothing is re-run to move it. Script:
 `analysis/exploratory_v94.py`, stages m1 to m6. It runs from the pinned raw view (`<worktree>`,
-`PYTHONPATH=src`), single-threaded at nice 10, on one core among 15–19 and only when that core is free (the flagship-model,
-CGE-model and C13.5 runs are never preempted), with the 40 GB MemAvailable guard. Outputs go to `analysis/exploratory_v94/`.
+`PYTHONPATH=src`), single-threaded at nice 10, on one core among 15–19 and only when that core is free (other studies'
+runs are never preempted), with the 40 GB MemAvailable guard. Outputs go to `analysis/exploratory_v94/`.
 
 - **V94-1 (influence and score concentration, major groups).** Frozen H2 cells and PPML. Score contributions
   S_g of the 22 SOC major groups at the restricted fit b0 = 0 (the statistic of the major-group test of record,
@@ -1683,7 +1679,7 @@ Logged before any edit.
   "log point" in the rendered documents, the five figures in the paper and supplement now label their log-scale
   axes in percent at round values (tick positions log(1 + p/100); presentation only, geometry unchanged), and
   the supplement's "0.5 log points" reads as a rise above 64.9% or a fall beyond 39.3% (macros). PDFs:
-  ~/ai-labor-missing_juniors_v9.4{,_supplement,_popsci}.pdf; no [pending] in any of them.
+  missing_juniors_v9.4{,_supplement,_popsci}.pdf; no [pending] in any of them.
 
 ## 2026-11-23: The paper v9.5, response to the three v9.4 critiques (logged before any edit or computation)
 
@@ -1800,7 +1796,7 @@ i.e. 470 cells. Reported: β and percent per sd, CR1 by occupation (95%), the re
 by occupation (Webb, B = 999, the test-of-record procedure, inverted 95% interval and p), and CR1 by the 22
 major groups, printed beside the existing single-code-cell sensitivity (385 cells, −0.0445). Code:
 `analysis/exploratory_v96.py` (reuses `exploratory_v9._cells_from`, frozen code unchanged). Run: one
-process on spark-5856 core 0 via the core-0 flock, `taskset -c 0`, no nice, single-threaded, MemAvailable
+process on one core, `taskset -c 0`, no nice, single-threaded, MemAvailable
 ≥ 40 GB guard, from `<worktree>` with `PYTHONPATH=src`. Estimated ≤ 15 min (ACS load, one fit, about
 20 restricted fits). Reading rule fixed now: the result is described as a sensitivity of the point estimate
 to these five cells; it cannot speak to the 55% of identifying variation outside the audit.
@@ -1903,7 +1899,7 @@ after seeing the data, not preregistered.
 5. **Small fixes:** American English, plain negation, % for changes and pp for shares, no internal labels in headings, the
    abstract answers the question (one sentence on the addition, flagged as a post-results hypothesis).
 6. **Rebuild** as v9.7 (paper, supplement, pop-sci with a short plain-language version of the idea);
-   ~/ai-labor-missing_juniors_v9.7*.pdf. Light computation only: one pinned single-core script (core 0).
+   missing_juniors_v9.7*.pdf. Light computation only: one pinned single-core script (core 0).
 
 ## 2026-12-02: The paper v9.7 results and build (post-results discussion addition)
 
@@ -1917,7 +1913,7 @@ M1 weights each occupation by its own pi, so that division overstates the junior
 21,700. The flagship-model draft's "Canaries -11%" was not found in any Canaries version the paper records (13% firm-adjusted, 16%
 September 2025 data, 19% descriptive, long-difference -0.179), so it is not used. No frozen number changed (macros.tex
 diff: additions only). Cross-occupation check not run (reason in the entry above). Built v9.7: main, supplement and
-pop-sci (new page "Doing versus deciding"); ~/ai-labor-missing_juniors_v9.7.pdf, _v9.7_supplement.pdf,
+pop-sci (new page "Doing versus deciding"); missing_juniors_v9.7.pdf, _v9.7_supplement.pdf,
 _v9.7_popsci.pdf. Not sent to the user.
 
 ## 2026-12-02: The paper v9.7, RPS path and source pin (maintenance; results unchanged)
@@ -1946,11 +1942,11 @@ ShiftShareSE, HonestDiD absent; the skip condition looked only for `Rscript`): a
 `tests/unit/test_prefreeze.py` read gitignored inputs (raw `qwi`/`j2j` or `naics` pulls, or the displaced-worker study's
 occupation crosswalks in `data/interim/derived/`) and now skip with the reason when those are absent. The README gives
 the `renv::restore()` step and names the skips. Test-only change: no analysis code, output or number changed. The same
-`tests/conftest.py` is on the recession-timing study's branch (identical file). Evidence: with the renv library and the pinned
+`tests/conftest.py` is used by the recession-timing study (identical file). Evidence: with the renv library and the pinned
 data view, the four touched test files run in full, 42 passed (core 0, 1 h 43 min, the R HonestDiD cases 4 to 26
 min each on a shared core); in a clean checkout of this commit (no renv library, no data), the 16 tests the dry run
 failed all skip with the reason (12 "renv library is not restored", 4 naming the missing pulls or crosswalks). The public-repository path lists
-(`tools/public_repo/paths.txt`, branch preprint-pack) need `tests/conftest.py` added.
+need `tests/conftest.py` added.
 
 ## 2026-12-22: The paper v9.8, supplement attached and status statements updated (no result changed)
 
@@ -1964,3 +1960,18 @@ failed all skip with the reason (12 "renv library is not restored", 4 naming the
   tracker gave permission on 16 December 2026. Two reference entries were updated and one file pointer was removed.
 - **Unchanged.** Every table, figure, estimate, interval and conclusion. `make_tables.py` and `make_manifest.py` reproduce the
   committed tables and manifest.
+
+## 2026-12-23: The paper v9.9, reporting the plan asks for and a clearer hypothesis (no result changed)
+
+- **Hypothesis (abstract, introduction, Section 7.1, conclusion).** It concerns where saved hours reduce headcount. The junior
+  shortfall in computer and mathematical occupations would match about a tenth of the hours saved (0.001 to 0.17 across the
+  major-group interval), so about nine tenths aren't explained by it.
+- **Plan departures disclosed.** (1) Sizes in jobs, hires and pay, from the frozen record, are now in Section 3; percentages
+  still come first. (2) The plan's reading of the nonzero 55-64 placebo as a sign of an age-composition artifact now stands
+  beside that estimate and in the limitations. (3) The randomization p-values for employment (0.010), pay (0.044) and hiring
+  (0.877) are now in the text.
+- **Smaller additions.** The stored interval for the estimate without office and administrative support; the direction and size
+  of the simulated drift. The citation of an unpublished study is removed.
+- **This log.** Private folders, machine names, branch names, pull-request numbers and an unpublished title are replaced by
+  neutral descriptions, as the header says. The frozen plan is unchanged.
+- **Unchanged.** Every estimate, table, figure, sample and test. `make_tables.py` gains macros for the text only.

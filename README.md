@@ -2,9 +2,9 @@
 
 Data, code and paper sources for Marek Kolodziej, *Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data* (2026).
 
-**Summary.** Across 475 US occupations, employment shifted toward mid-career workers in jobs whose tasks are more exposed to language models. Comparing 2015–2019 with 2023–2024 in the American Community Survey under an internally frozen analysis plan (git tag `prereg-v1`, 8 November 2026), the ratio of employed 22–25-year-olds to employed 35–54-year-olds fell by about 3.7% per standard deviation of exposure. Part of the gap was visible in 2021–2022, and the earnings and hiring data leave open whether employers offered fewer first jobs or whether AI contributed. Version 9.8; results after the frozen run are labeled exploratory. Version 9.8 attaches the supplement to the paper's PDF and updates status statements; no result, table or figure differs from version 9.7.
+**Summary.** Across 475 US occupations, employment shifted toward mid-career workers in jobs whose tasks are more exposed to language models. Comparing 2015–2019 with 2023–2024 in the American Community Survey under an internally frozen analysis plan (git tag `prereg-v1`, 8 November 2026), the ratio of employed 22–25-year-olds to employed 35–54-year-olds fell by about 3.7% per standard deviation of exposure. Part of the gap was visible in 2021–2022, and the earnings and hiring data leave open whether employers offered fewer first jobs or whether AI contributed. Version 9.9; results after the frozen run are labeled exploratory. Version 9.9 adds reporting the plan asks for (sizes in jobs, the plan's reading of the 55–64 placebo, randomization p-values) and clarifies the hypothesis on saved hours; no estimate, table or figure differs from version 9.8.
 
-- Working-paper PDF: [`working-paper/young_workers_ai_exposed_occupations.pdf`](working-paper/young_workers_ai_exposed_occupations.pdf) (version 9.8: the paper followed by its supplement, S1–S19).
+- Working-paper PDF: [`working-paper/young_workers_ai_exposed_occupations.pdf`](working-paper/young_workers_ai_exposed_occupations.pdf) (version 9.9: the paper followed by its supplement, S1–S19).
 - Archive (Zenodo, all versions): <https://doi.org/10.5281/zenodo.25072779>
 
 ## How to cite
@@ -38,6 +38,8 @@ Data, code and paper sources for Marek Kolodziej, *Young Workers Lost Relative G
 | `docs/decisions.md` | the author's decisions for this paper, each logged before the analysis it governs (the runner checks the freeze entry) |
 | `WITHHELD.json` | the inputs not redistributed and how to obtain them |
 
+**About the frozen plan.** `preregistration/missing_juniors.md` is kept byte for byte, because its sha256 is published in the freeze tag. It refers to the author's other studies by internal number ("Paper 7", for example) and to folders of the development repository. The plan can be read without them.
+
 ## Requirements and setup
 
 - Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). `uv sync --locked --extra dev` installs the exact versions in `uv.lock`.
@@ -57,7 +59,7 @@ uv run python make_manifest.py      # writes manifest_v6.json and tables/build_i
 tectonic -X compile paper_with_supplement.tex
 ```
 
-**Full rerun:** `src/juniors/ingest/missing_juniors.py` downloads the public inputs listed in `config/sources.yaml` into `data/raw/`; IPUMS extracts need a free IPUMS account. Each post-results script states its command in its docstring and reads the frozen run's pinned raw view; `data/provenance.jsonl` gives the sha256 to check each file against.
+**Full rerun:** `src/juniors/ingest/missing_juniors.py` downloads the public inputs listed in `config/sources.yaml` into `data/raw/`; IPUMS extracts need a free IPUMS account. Each post-results script states its command in its docstring and reads the frozen run's pinned raw view; `data/provenance.jsonl` gives the sha256 to check each file against. The full rerun also needs the derived occupation crosswalks (`data/interim/derived/`), which come from the pipeline of the author's displaced-worker study and are not in this repository; `config/prereg.yaml` pins their sha256.
 
 ## Data
 

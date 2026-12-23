@@ -1,6 +1,6 @@
 # Dry run: design note (build and timing; full run 2026-10-31/11-01, results in RESULTS.md)
 
-**Author decisions 2026-10-29 on PR #98 (before the freeze and before any dry-run replication):**
+**Author decisions 2026-10-29 (before the freeze and before any dry-run replication):**
 (1) the QWI event-study reference is the four quarters of 2019; (2) the Rambachan–Roth bound
 treats the excluded years as unobserved periods, so it scales with elapsed time; (3) the H1 AKM
 SE uses the 22 major occupation groups as shocks, with 1/HHI beside it; (4) the pass bands stay
@@ -266,7 +266,7 @@ tmux; logs in `<repo>/logs/`.
 
 ## 8. Author decisions 2026-11-01 on the dry run: re-check design (fixed before any re-check run)
 
-The author decided the five open items of the dry run on 2026-11-01 (PR #124, last comment).
+The author decided the five open items of the dry run on 2026-11-01.
 This section fixes how each is implemented and re-checked, and every pass/fail rule, **before any
 re-check is run**. Simulated data only; the paper is not frozen. The criteria are the original plan's
 (section 3 above, decision 4's 2-MCSE rule, the strict reading beside) or the author's; none is
@@ -445,7 +445,7 @@ cores is not started.
 
 ## 9. Author decisions 2026-11-02 (second round): re-check design (fixed before any re-check run)
 
-The author decided the four items of the first round's report on 2026-11-02 (PR #124 comment),
+The author decided the four items of the first round's report on 2026-11-02 (logged in docs/decisions.md),
 all as recommended. As in section 8: simulated data only, the first run's draws (stored files or
 replayed streams, verified against stored numbers), new random numbers from streams keyed by
 replication with the suffix 20261101, criteria from the plan with decision 4's 2-MCSE rule (the

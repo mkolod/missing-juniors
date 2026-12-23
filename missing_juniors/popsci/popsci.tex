@@ -15,7 +15,7 @@
 % whose numbers come from ../analysis/findings.yaml; nothing here is a new analysis. Percent is
 % 100(e^b - 1) of the stored log-scale estimates and interval ends, rounded.
 % Render (from this directory):
-%   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
+%   B=<scratch build dir>; tectonic -X compile popsci.tex --outdir $B
 % then copy $B/popsci.pdf out of the repository. PDFs are never committed.
 % Figures: the paper's own figures (../figures/decomposition.pdf, timing_emp.pdf, inference.pdf).
 % The earlier popsci figures (../analysis/figures/make_popsci_figures.R) are no longer used.
@@ -193,14 +193,15 @@ One idea may explain why the shift landed on the youngest workers. It was formed
 study doesn't test it. AI is already good at the doing part of many jobs: writing code to a specification, drafting
 a memo, making a first pass at an analysis. It is much weaker at the deciding part: what to build and why, what could
 go wrong, which rules apply, what the person across the table really wants, which question is worth asking at all.
-In most offices, beginners do much of the doing and senior people do the deciding. So when AI saves hours, whoever
-saves them, the easiest adjustment for an employer may be to hire fewer beginners.
+In most offices, beginners do much of the doing and senior people do the deciding. So where saved hours lead an employer to cut
+headcount, whoever saved them, the easiest adjustment may be to hire fewer beginners.
 
 A rough calculation gives a sense of scale. In a national survey, computer and math workers said AI saved about
 3.6\% of all their working hours in August 2026. Young adults aged 22 to 25 are about one in twelve of these
 workers. The paper's estimate implies about 22,000 fewer young workers in these jobs in 2023 than if the occupations
 had moved like an average one, or 4.5\% of the age group. Put together, about a tenth of the saved hours would have
-turned into fewer junior jobs. That figure leans on several assumptions and is not a measured effect of AI.
+turned into fewer junior jobs (from 0.1\% to 17\% across the paper's preferred range). The other nine tenths aren't
+explained by the drop in junior jobs. The figure leans on several assumptions and is not a measured effect of AI.
 
 The idea predicts that occupations where AI saves more hours should show larger junior shortfalls, though not in
 lockstep. The study can't check that. Its occupation-by-occupation shortfalls all come from one pooled estimate, so
@@ -210,7 +211,7 @@ from payrolls or job postings.
 
 \vfill
 {\labelfont\footnotesize\color{muted}\textbf{Source} Marek Kolodziej, \emph{Young workers lost relative ground in
-AI-exposed occupations}, v9.8, 22 December 2026, which includes its supplement
+AI-exposed occupations}, v9.9, 23 December 2026, which includes its supplement
 (\href{https://github.com/mkolod/missing-juniors}{github.com/mkolod/missing-juniors}).
 Employment and pay come from the ACS, hiring from the Quarterly Workforce Indicators, and the independent household
 comparison from the CPS. The main analyses follow a plan internally frozen in the project's code repository before

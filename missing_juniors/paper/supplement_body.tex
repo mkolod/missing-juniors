@@ -235,6 +235,10 @@ unweighted shares by age band, exposure quintile and year for both windows. Wind
 %==================================================================================================
 \section{The frozen estimates in full}\label{sec:hypfull}
 
+Table~\ref{tab:hypfull} gives the tests of record. The planned randomization check (999 permutations of exposure across
+occupations or industries) gives $p=\HtwoRI$ for employment, \HthreeRI{} for pay (\HthreeP{} in the test of record) and
+\HoneRI{} for hiring.
+
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{The estimates of the internally frozen plan with every column of the frozen classification
@@ -373,7 +377,8 @@ measure and routine task intensity have $q<0.10$, with opposite signs.
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{Junior hiring robustness (CR1 unless stated). The rate-control rows are descriptive; their
-standard errors are from 199 pairs-bootstrap draws, a procedure that failed its simulation check.}\label{tab:h1rob}
+standard errors are from 199 pairs-bootstrap draws, a procedure that failed its simulation check. The randomization $p$-value of the main hiring estimate is
+\HoneRI.}\label{tab:h1rob}
 \begin{tabular}{@{}lrrllr@{}}
 \toprule
 Specification & $\beta$ & se & 90\% CI & 95\% CI & $p$ \\
@@ -1130,7 +1135,7 @@ The internal freeze (\texttt{prereg-v1}) dates to 8 November 2026 and the first 
 the execution-vs-judgment arithmetic of 2 December (Section~\ref{sec:v97}). This PDF was built \BuildDate{} from commit \texttt{\BuildCommit} (working tree
 \BuildClean) of the public repository, \url{https://github.com/mkolod/missing-juniors}. Its releases are archived at
 Zenodo, \url{https://doi.org/10.5281/zenodo.25072779} (all versions). The JSON manifest
-retains its v6 filename and is regenerated for each draft. For v9.7 and v9.8 it covers outputs through that arithmetic (\path{exploratory_v97/absorption.json}), including the
+retains its v6 filename and is regenerated for each draft. For v9.7 to v9.9 it covers outputs through that arithmetic (\path{exploratory_v97/absorption.json}), including the
 20 November rerun with May 2019 exposure weights (\path{exploratory_v94/m4_weights2019.json}). It includes the raw
 OEWS May 2019 and May 2021 hashes and exposure-score hashes from \path{data/provenance.jsonl}. Its sha256 is \texttt{\ManifestDigest}. The frozen record and its hashes are
 unchanged. The ACS, QWI and CPS microdata and the exposure scores with redistribution limits (Webb) must be
@@ -1161,6 +1166,11 @@ The audit script (\path{analysis/audit_employment_rate.py}) reproduces the froze
 changes 80.9\% to 73.1\% in 2015, 84.0\% to 76.8\% in 2019, and 83.6\% to 77.0\% in 2024. These figures count
 current employment and include the armed forces. The regression estimates are unaffected. Annual values for
 2010--2024 and variants for civilians and group quarters are in \path{analysis/audit_employment_rate.json}.
+
+\paragraph{Reporting departures.} Section 17 of the plan has results lead with sizes in jobs, hires and pay; section 8
+reads a nonzero 55--64 placebo as a sign of an age-composition artifact; section 7 attaches the randomization $p$-value to
+every hiring result. Versions before 9.9 did not follow these three points in the text. Main Sections~\ref{M-sec:h2},
+\ref{M-sec:h3} and~\ref{M-sec:h1} now do, except that percentages still come first. No estimate changed.
 
 \paragraph{Not in the record.} Listed in main Section~\ref{M-sec:disclose}; none has been rebuilt from the frozen run.
 
@@ -1204,6 +1214,9 @@ Major-group 95\% interval of $\hat\beta$ & \AbAmgLo{} to \AbAmgHi \\
 \end{tabular}
 \end{table}
 
+\paragraph{What $a$ leaves out.} At $a\approx\AbA$, about nine tenths of the hours saved are not matched by the junior
+shortfall. The hypothesis doesn't say how many saved hours reduce headcount, and $a$ doesn't test it.
+
 \paragraph{Why no cross-occupation check.} The hypothesis predicts a positive, imperfect relation across occupations
 between $h$ and the junior shortfall. The study's major-group shortfalls equal $\hat\beta$ times each group's
 exposure, so a comparison with $h$ by group would set two exposure measures against each other. The leave-one-group-out
@@ -1226,5 +1239,6 @@ years, so a ratio above one says only that the occupation contains more members 
 at 22--25; it is not a retention probability or an entry rate. (ii) Benchmark-equivalent jobs and pay,
 $\sum_{o:\,e_o>0}(1-e^{\beta e_o})N_{o,J,2019}$, against a benchmark in which occupations above mean exposure moved like
 the mean. (iii) A lifetime-earnings scenario for an initial loss fading over ten years. None is a measured, AI-caused
-or earnings loss. The numbers are kept only in the archival record (\path{findings.yaml}, key \texttt{magnitudes};
-\path{paper/tables/supp_m1.tex}), where they cannot be quoted without these assumptions.
+or earnings loss. The total sizes for
+employment, pay and hiring are in main Section~\ref{M-sec:h2}. The rest
+stay in the archive (\path{findings.yaml}, key \texttt{magnitudes}; \path{paper/tables/supp_m1.tex}).

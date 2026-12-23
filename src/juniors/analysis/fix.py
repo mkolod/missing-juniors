@@ -1,4 +1,4 @@
-"""Dry run: re-checks for the author's decisions of 2026-11-01 on PR #124 (simulated data
+"""Dry run: re-checks for the author's decisions of 2026-11-01 on the open items (simulated data
 only; design and pass criteria fixed in missing_juniors/analysis/dryrun/design.md
 section 8 before any re-check was run).
 

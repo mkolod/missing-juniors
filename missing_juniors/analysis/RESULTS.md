@@ -1,7 +1,7 @@
 # Results of the frozen real run
 
 **Run.** `python -m juniors.analysis.run` from the `results` worktree at commit 09bd861: the
-tag `prereg-v1` (commit 2a0f027, the author's merge of PR #151) plus the logged post-freeze
+tag `prereg-v1` (commit 2a0f027, the author's merge) plus the logged post-freeze
 deviation 1 (below). The runner's guard passed: tag present, the sha256 of the diff of the frozen
 paths from the tag (b19cb4ac…5203) logged in docs/decisions.md, config sha256 bcc27c09…e45c equal to
 the tagged config, preregistration sha256 1b5a70ae…07f1 logged, every raw input equal to its

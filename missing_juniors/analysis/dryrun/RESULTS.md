@@ -75,7 +75,7 @@ understated CR SE, with its RI test also over-sized (0.098).
 
 ## Re-checks after the author's decisions of 2026-11-01 (simulated data only)
 
-The author decided the five open items on 2026-11-01 (PR #124). How each is implemented and every
+The author decided the five open items on 2026-11-01 (logged in docs/decisions.md). How each is implemented and every
 pass/fail rule were fixed in design.md section 8 and committed (86527a0, 2026-11-01 21:25) before
 any re-check ran; check 4's third candidate F3 was defined under that section's protocol and
 committed (0b324f5, 2026-11-02 01:25) before its own screening run. All re-checks reuse the first
@@ -193,7 +193,7 @@ Accepted and disclosed (preregistration section 7): CR is the test of record; th
 
 ## Second round: the author's decisions of 2026-11-02 (simulated data only)
 
-The author decided the four items above as recommended (PR #124 comment, 2026-11-02). Criteria
+The author decided the four items above as recommended (2026-11-02). Criteria
 and fallbacks were committed in design.md section 9 (8b4288e, 2026-11-02 06:13) before any
 re-check ran. Same draws as before (stored files or replayed streams; every replay reproduced its
 stored check value, largest difference 3e-12). Run 2026-11-02 06:24–07:03 on cores 5–9, 0 and 1

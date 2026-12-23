@@ -1,4 +1,4 @@
-"""The paper estimators added for the author's decisions of 2026-11-01 on the dry run (PR #124),
+"""The paper estimators added for the author's decisions of 2026-11-01 on the dry run,
 on simulated data with known parameters:
 
 - item 1: Rambachan-Roth with the excluded years as (a) inserted periods without variance

@@ -4,16 +4,16 @@ exposed to language models. Comparing 2015--2019 with 2023--2024 in the American
 internally frozen analysis plan, the ratio of employed 22--25-year-olds to employed 35--54-year-olds fell by
 \HtwoPctPos\% per standard deviation (sd) of exposure. The 95\% interval spans declines of \HtwoPctNinetyFivePos\%
 under the planned occupation-level test. Allowing related occupations to share shocks gives a range of
-\MgBPctNinetyFivePos\%, our preferred measure of uncertainty. The choice of age group also matters. Young adults
-lost \VsJRPcPos\% per sd against workers aged 26--34 (95\% interval, \VsJRNinetyFivePcPos\%) and \VsJOPcPos\% against
+\MgBPctNinetyFivePos\%, our preferred measure of uncertainty. Without office and administrative support, the
+decline is \LogoMaxPcPos\%. Young adults lost \VsJRPcPos\% per sd against workers aged 26--34 (95\% interval, \VsJRNinetyFivePcPos\%) and \VsJOPcPos\% against
 those aged 55--64 (95\% interval, \VsJONinetyFivePcText). Part of the gap was visible in 2021--2022. A separate
 comparison shows a further \TmCPos\% decline per sd from 2022 to 2024 (major-group 95\% interval, \TmCMgPosLo\% to
 \TmCMgPosHi\%), which could include a continuing trend. Young employment grew in the four more exposed fifths of
 occupations. Mid-career employment grew faster in three of them. The available earnings and hiring data leave
-open whether employers offered fewer first jobs or whether AI contributed to the shift. After seeing these results,
-we propose, without testing it, that AI does more of the execution in a job than of the judgment, so the hours it saves
-show up mainly as fewer junior jobs. In computer and mathematical occupations the junior shortfall would correspond to
-about a tenth of the hours saved.
+open whether employers offered fewer first jobs or whether AI contributed. After seeing these results,
+we propose, without testing it, that where hours saved by AI reduce headcount, they reduce mainly junior jobs. In
+computer and mathematical occupations, the junior shortfall would match about a tenth of the hours saved
+(range \AbAmgLo{} to \AbAmgHi{} under our preferred measure). It doesn't explain the other nine tenths.
 \end{abstract}
 
 %==================================================================================================
@@ -58,15 +58,18 @@ the industry hiring records.
 Employment and pay form the confirmatory family, with Holm adjustment across both tests. The secondary analyses
 cover hiring, software, job-to-job hires, the CPS and subgroup estimates. Each exploratory analysis was logged
 before it ran, after the frozen results were known. These analyses aren't formally classified or adjusted as a
-family. Section~\ref{sec:disclose} documents the two exceptions to the frozen plan, a pre-run loader fix and a
-subsequent correction to the employment rate for ages 22--25. \supp{sec:run} dates each run.
+family. Section~\ref{sec:disclose} documents the departures from the frozen plan: a pre-run loader fix, a
+subsequent correction to the employment rate for ages 22--25 and three differences in reporting. \supp{sec:run} dates each run.
 
 \paragraph{Contribution.} \citet{chandar2026} showed how mid-career growth can reduce the junior share. Our
 contribution is to trace the relative US age gradient over time, assess its sensitivity to shared occupational
 shocks and compare it with evidence on pay and hiring. The hiring analysis revisits \citet{tucker2026} and
 \citet{wu2026} using the same public source. Both studies informed the design, so hiring sits outside the
-confirmatory family. Section~\ref{sec:judgment} adds a hypothesis formed after the results: that AI takes over
-execution rather than judgment, so occupation-level hours saved fall mainly on junior hiring.
+confirmatory family. Section~\ref{sec:judgment} adds a hypothesis formed after the results: AI takes over
+execution rather than judgment, so where saved hours reduce headcount, the reduction falls mainly on junior jobs. It
+concerns that part of the saved hours only. In computer and mathematical occupations the junior shortfall would match
+about a tenth of the hours saved (\AbAmgLo{} to \AbAmgHi{} across the major-group interval) and leaves about nine tenths
+unexplained.
 
 %==================================================================================================
 \section{Data and design}\label{sec:design}
@@ -155,8 +158,9 @@ Hiring gradient $\beta_1$ (frozen, secondary) & QWI, state $\times$ industry, 22
 \paragraph{Tests of record.} Employment and hiring: a restricted wild score bootstrap \citep{kline2012}
 with Webb weights \citep{webb2023}, 999 draws, clustered by occupation (475) or bridged industry
 (258), with 95\% and 90\% intervals inverting the same test. Pay: CR3 standard errors
-\citep{bell2002,pustejovsky2018} by occupation with $t(473)$. We also report CR1, randomization and
-replicate-weight results. For employment we repeated the test after the freeze with 22 SOC major-group clusters
+\citep{bell2002,pustejovsky2018} by occupation with $t(473)$. We also report CR1,
+replicate-weight and randomization results. The planned randomization check, which permutes exposure across units (999
+draws), gives $p=\HtwoRI$ for employment, \HthreeRI{} for pay and \HoneRI{} for hiring. For employment we repeated the test after the freeze with 22 SOC major-group clusters
 and \MgBB{} draws.
 
 Occupation clustering asks how the gradient would vary across occupational shocks, treating occupations as draws
@@ -186,7 +190,9 @@ occupation-level test rejected a true null in \SimEMgSizePctOne\% of replication
 \SimEMgCovPctOne\%. The 22-group test rejected in \MgSNSizePctOne\% and covered in \MgSNCovPctOne\% at both $\beta=0$
 and $\beta=-\Delta$. A second design imposed a linear trend of 0.1$\Delta$ (0.0045) per year extending beyond 2019.
 The main test rejected $\beta=0$ in \SimETaSizePct\% of replications, but the pre-trend test detected the drift in
-only \SimETaPrePct\%. A trend of this size could generate a gradient comparable to the observed one.
+only \SimETaPrePct\%. The simulated drift was upward and moved the estimate by
+$+$\SimETaMean, about three quarters of the size of the observed gradient. A downward drift would lower it by the same
+arithmetic, but we didn't simulate one.
 Table~\ref{S-tab:v95infl} examines simulations with influence as concentrated as in the data
 (Section~\ref{sec:depend}).
 
@@ -251,12 +257,25 @@ exposure units and post years (2023Q1--2024Q4), it gives \CpsCwPc\% per sd (majo
 \CpsCwPcMgNinetyFive\%), compared with \HtwoPct\% in the ACS. We did not test the difference (\supp{sec:v94},
 Table~\ref{S-tab:v94cps}).
 
+\paragraph{Size in jobs, pay and hires.} The plan asks for each estimate as a number of jobs, hires and dollars, at 2019
+levels, against a benchmark in which occupations or industries above mean exposure moved like the mean. The employment
+estimate corresponds to \JobsH{} fewer jobs at ages 22--25 (95\% interval, \JobsNinetyFiveH, occupation clusters) and
+\$\BillOne{} billion a year in their pay (\$\BillNinetyFiveOne{} billion, 2021 dollars). The hiring estimate corresponds
+to \HiresExtraH{} more junior hires a year (95\% interval, from \HiresFewerNinetyFiveHi{} fewer to
+\HiresExtraNinetyFiveHi{} more). These sizes restate the gradients under that benchmark. They don't measure jobs lost, and
+young employment grew in most exposure groups (Section~\ref{sec:levels}).
+
 \paragraph{Age comparisons.} Workers aged 55--64 also lost ground against those aged 35--54. This planned placebo
-gives \PAtwo{} in the ACS (90\% interval, \PAtwoNinetyText) and \PAone{} for QWI hires. We compared the age bands
+gives \PAtwo{} in the ACS (90\% interval, \PAtwoNinetyText), almost the size of the junior estimate (\HtwoB), and \PAone{}
+for QWI hires. The plan reads a nonzero estimate here as a sign of an age-composition artifact, because the comparison
+contains no juniors. By that reading, the main estimate shows a shift toward ages 35--54 and can't be taken as a loss
+specific to young workers. The gap between ages 22--25 and 35--54 is still there, but much of it may reflect
+whatever moved employment toward the middle ages. We compared the age bands
 directly in a single PPML fit, using ages 35--54 as the reference (CR1, Table~\ref{S-tab:v9bands}). Workers aged
 22--25 lost \VsJRPcPos\% per sd against those aged 26--34 (95\% interval, \VsJRNinetyFivePcPos\%). Against those
-aged 55--64, the estimated loss was \VsJOPcPos\%, with a 95\% interval \VsJONinetyFivePcText. Both ends of the age
-distribution thus lost ground against the middle. Older workers could have faced shocks of their own. Even within
+aged 55--64, the estimated loss was \VsJOPcPos\%, with a 95\% interval \VsJONinetyFivePcText. The first contrast doesn't use the 35--54 band. The
+second gives no clear evidence that young workers did worse than the oldest group. Both ends of the age distribution thus
+lost ground against the middle. Older workers could have faced shocks of their own. Even within
 ages 35--54, the comparison varies. Using successive five-year bands from 35--39 to 50--54 gives junior slopes of
 \VsSubLoPc\% to \VsSubHiPc\% per sd. A test of equal slopes gives $p=\VsSubP$.
 
@@ -335,7 +354,7 @@ the archive.
 
 Changing the unit of clustering leaves the estimate at \HtwoPct\% but moves the upper 95\% endpoint to
 \MgBPctHiPc\%. Omitting a group can change the estimate itself. Without \LogoMaxTitle, it falls in magnitude to
-about \LogoHiPc\% per sd. Omitting any other single group leaves it between \LogoLoPc\% (without \LogoMinTitle) and
+about \LogoHiPc\% per sd (95\% interval, \LogoMaxNinetyFivePc\%, CR1 by occupation). Omitting any other single group leaves it between \LogoLoPc\% (without \LogoMinTitle) and
 \LogoSecondPc\% (\supp{sec:v94}). \InfGOneTitleCap{} accounts for \InfTopOne\% of the squared score of the 22-group
 test under the zero null. Three groups account for \InfTopThree\%, and the Kish effective number of groups is
 \InfKish. These shares describe the test statistic. About one simulation in ten reaches this degree of
@@ -370,9 +389,9 @@ timing also allows for earlier automation and subsequent AI use.
 The frozen event study gives \HtwoESa{} in 2023 and \HtwoESb{} in 2024. Its bootstrap-calibrated pre-trend test
 gives $p=\HtwoPreBoot$. The relative-magnitude interval at $\bar M=1$ spans \HtwoRMOneText{} \citep{rambachan2023}.
 Failure to reject in the pre-period cannot establish parallel trends \citep{callaway2024}, and low-power pre-tests
-are a known hazard for event studies \citep{roth2022}: in the simulations, a slow pre-existing drift of
-0.1$\Delta$ per year produced a gap of about this size while this test caught it only about \SimETaPrePct\% of the
-time. A gradual trend can be part of the descriptive change this paper measures while ruling out a causal
+are a known hazard for event studies \citep{roth2022}: in the simulations, a slow pre-existing upward drift
+of 0.1$\Delta$ per year produced a gradient about three quarters this size, with the opposite sign, while this test caught
+it only about \SimETaPrePct\% of the time. A gradual trend can be part of the descriptive change this paper measures while ruling out a causal
 reading of it.
 
 \paragraph{Where the 2024 widening sits (post-freeze composition checks).} Occupation-by-year effects
@@ -504,7 +523,8 @@ If AI takes over junior tasks and raises the value of senior judgment, juniors' 
 \citep{hosseini2025,acemoglu2011}. Wages may also be slow to change, or firms may adjust hiring instead. Among
 full-time, full-year wage and salary workers outside school, junior annual earnings rose by \HthreePct\% per sd
 relative to mid-career earnings (95\% interval, \HthreePctNinetyFive\%, Holm $p=\HthreeHolm$). The result meets the
-detection criterion and falls within the practical margin. Controlling for teleworkability $\times$ Post reduces it
+detection criterion and falls within the practical margin. The randomization check is weaker than the test of record
+($p=\HthreeRI$ against \HthreeP, both before the Holm adjustment). Controlling for teleworkability $\times$ Post reduces it
 to \TeleThreePc\% (90\% interval, \TeleThreeNinetyPcText\%). About half of employed juniors met the sample
 criteria, compared with two-thirds to four-fifths of employed mid-career workers. Junior eligibility rose in every
 quintile (\supp{sec:selection}), with little measured association between the rise and exposure (\VpSel{} per sd,
@@ -535,7 +555,8 @@ Balanced observed support (CR1) & as frozen; \BalPairs{} of \BalPairsTot{} pairs
 \end{table}
 
 Relative new hires of 22--24-year-olds versus 35--54-year-olds rose by an estimated \HonePct\% per unit of
-occupation exposure (95\% interval, \HonePctNinetyFive\%, $p=\HoneP$, BH $q=\HoneQ$). The interval is about twice as
+occupation exposure (95\% interval, \HonePctNinetyFive\%, $p=\HoneP$, BH $q=\HoneQ$). The randomization $p$-value, which the plan
+attaches to every hiring result, is \HoneRI; that test was conservative in the simulations. The interval is about twice as
 wide as planned. Industry hiring includes anyone starting with a new employer, including experienced workers. Using
 2019 alone as the baseline gives \BaseQwiPc\% (Table~\ref{tab:hirepanel}). The hiring gradient rose through
 2015--2019 and stayed below its 2019 level after 2022 (Figure~\ref{fig:esh1}). Both baseline comparisons are
@@ -593,8 +614,7 @@ otherwise have hired.
 A shortage of experienced workers would depend on when people enter these occupations, how much they learn when AI
 does some of their work, and how demand for experienced staff evolves. In some occupations, more members of the
 same birth cohorts appear at ages 31--34 than at ages 22--25 (\supp{sec:annex}). Linked career histories could
-distinguish later entry from migration or changes in coverage. A companion study on the supply of expertise
-remains at the preregistration draft stage \citep{p4b}.
+distinguish later entry from migration or changes in coverage.
 
 \subsection{Execution and judgment: a hypothesis formed after the results}\label{sec:judgment}
 
@@ -611,9 +631,10 @@ juniors solve the common problems and pass the exceptions up to those who know m
 \citep{garicano2000,garicano2006}, and recent theory places AI agents inside such hierarchies \citep{idetalamas2025}.
 Social skills that lower the cost of working with others have earned rising returns \citep{deming2017}. Whether
 automation raises or lowers the value of the remaining work depends on whether it removes the expert or the inexpert
-tasks \citep{autorthompson2025}. If AI removes mainly the inexpert, execution-heavy tasks that juniors do, then hours
-saved anywhere in an occupation, by juniors or by seniors who also do some execution, would be absorbed mainly by
-hiring fewer juniors. The hypothesis predicts a positive but imperfect relation, across occupations, between hours
+tasks \citep{autorthompson2025}. If AI removes mainly the inexpert, execution-heavy tasks that juniors do, then where hours
+saved in an occupation reduce headcount, the reduction would fall mainly on juniors, whether juniors saved the hours or
+seniors who also do some execution. The hypothesis is about which jobs go when saved hours cut headcount. It doesn't say
+that most saved hours cut headcount. It predicts a positive but imperfect relation, across occupations, between hours
 saved and the junior hiring shortfall. It is imperfect because demand for an occupation's output can grow, firms
 reorganize work differently, and saved hours need not change headcount.
 
@@ -630,10 +651,13 @@ where $s$ is the observed junior shortfall as a share of junior employment. In t
 to the \AbNocc{} computer and mathematical occupations, all above mean exposure, against a benchmark in which they
 moved like an occupation of mean exposure (the counterfactual of the archival accounting, \supp{sec:annex}), gives a
 2023 shortfall of about \AbSN{} workers aged 22--25, or \AbS\% of the \AbJNtwentythree{} employed that year. Then
-$a\approx\AbA$: about a tenth of the saved hours would correspond to forgone junior employment. The 2024 shortfall
+$a\approx\AbA$: about a tenth of the saved hours would correspond to forgone junior employment. The junior shortfall
+doesn't explain the other nine tenths. Those hours may have gone into more output, other tasks or fewer jobs at other
+ages, and our data can't say which. For the same reason $a$ is not a test of the hypothesis, which would also need the
+headcount reductions at other ages. The 2024 shortfall
 (\AbSfour\%) gives \AbAfour, and a junior share measured in usual weekly hours (\AbJhours\%) gives \AbAhours. Across the
-frozen 95\% interval, $a$ runs from \AbArecLo{} to \AbArecHi; across the major-group interval, from \AbAmgLo{} to
-\AbAmgHi. Hours saved were smaller when the shortfall opened. The earliest tracker reading, \AbHearly\% in November
+frozen 95\% interval, $a$ runs from \AbArecLo{} to \AbArecHi; across the major-group
+interval, our preferred measure of uncertainty, from \AbAmgLo{} to \AbAmgHi. Hours saved were smaller when the shortfall opened. The earliest tracker reading, \AbHearly\% in November
 2024, gives $a\approx\AbAearly$. The payroll gaps of \citet{canaries2025} imply larger ratios, \AbAcanThirteen{} for
 their firm-adjusted 13\% and \AbAcanNineteen{} for their 19\% descriptive shortfall, although those gaps compare the most
 exposed quintiles with the least exposed, not computer occupations with the mean. Every figure here is rough.
@@ -698,7 +722,12 @@ with other data. Results are sensitive to the exposure measure \citep{yin2026}.
 
 \paragraph{Departures from the frozen plan.} One pre-run code fix (a loader type conversion for the
 2014 ACS file; it affects one robustness row) and one post-run correction (the employment-rate
-denominator, above). Details and the run record are in \supp{sec:run}.
+denominator, above). Three further departures concern reporting. (i) The plan says results lead with sizes in jobs, hires
+and pay. We lead with percentages and give the sizes in Section~\ref{sec:h2}, because they depend on the benchmark. (ii)
+The plan reads a nonzero 55--64 placebo as a sign of an age-composition artifact. Versions before 9.9 gave the estimate
+without that reading. (iii) They also left the randomization $p$-values for hiring (\HoneRI) and pay (\HthreeRI) to the
+archived results, although the plan reports them beside the tests of record. Details and the run record are in
+\supp{sec:run}.
 
 \paragraph{Planned but not computed.} The US timing test after \citet{lodefalk2026}, jobs and pay by
 group, level series for pay and a total band for the next-stage calculation. \emph{Computed but not retained:}
@@ -714,8 +743,10 @@ not combine survey, occupation and major-group uncertainty, vary the shared-shoc
 dependence or a concentration of influence fixed at the observed level. Only the emphasized 22-group interval
 received a wide-grid check. CPS effective sample sizes and rotation-group sensitivities were not computed.
 
-\paragraph{Limits of interpretation.} Exposure scores describe tasks, age approximates career stage, and earnings
-cover selected workers. The ACS has two post years. The hiring estimate achieved about half the precision expected
+\paragraph{Limits of interpretation.} The 55--64 placebo is nonzero (\PAtwo, against \HtwoB{} for juniors), which the plan
+treats as a sign of an age-composition artifact. The main finding is therefore a shift toward mid-career workers, not
+evidence of a loss specific to the young or of an effect of AI on entry-level jobs. Exposure scores describe tasks, age
+approximates career stage, and earnings cover selected workers. The ACS has two post years. The hiring estimate achieved about half the precision expected
 at the planning stage. The pre-trend tests have little power against slow drift. Fresh-seed calibration covers the
 specified simulations and stress designs. For the 22 major groups, validation used the observed group layout and
 one shared-shock size. The event-study intervals in the figures weren't validated separately. Interest rates, the
@@ -730,8 +761,10 @@ rose in the four more exposed of the five exposure groups. Part of the gap was v
 into wide use. Office and administrative support carries considerable weight in the estimate, and shared
 occupational shocks affect its precision. The follow-ups can show whether this age pattern persists. To learn
 whether AI changed access to first jobs would require linking employers' adoption dates to their hiring records
-and comparing those records with hiring at similar firms that had yet to adopt. Whether hours saved by AI fall mainly
-on junior hiring, as the hypothesis of Section~\ref{sec:judgment} suggests, needs junior hiring measured by occupation.
+and comparing those records with hiring at similar firms that had yet to adopt. The hypothesis of Section~\ref{sec:judgment} is
+that where hours saved by AI reduce headcount, they reduce mainly junior jobs. In computer and mathematical occupations
+the junior shortfall would match about a tenth of the hours saved (\AbAmgLo{} to \AbAmgHi{} across the major-group
+interval), so about nine tenths aren't explained by it. A test needs junior hiring measured by occupation.
 
 \paragraph{Planned follow-ups.} Each hypothesis has two further tests using newly available post years and the same
 2015--2019 baseline. For employment and pay, the first test includes the 2025 and 2026 ACS outcomes, expected
