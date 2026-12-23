@@ -17,7 +17,7 @@
   {
    "source": "stlfed_rps_genai",
    "what": "St. Louis Fed Real-Time Population Survey GenAI tracker (v9.7 discussion arithmetic only)",
-   "terms": "redistribution permission not granted; four quoted values kept in missing_juniors/analysis/exploratory_v97/absorption.json",
+   "terms": "used with the authors' permission (2026-12-16); not redistributed; four quoted values kept in missing_juniors/analysis/exploratory_v97/absorption.json",
    "obtain": "the tracker's public release (config/sources.yaml)"
   }
  ]

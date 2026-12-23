@@ -5,10 +5,12 @@ type: software
 authors:
   - family-names: Kolodziej
     given-names: Marek
-date-released: 2026-12-08
+    orcid: "https://orcid.org/0009-0009-6987-7525"
+version: "9.8"
+date-released: 2026-12-22
 license: [MIT, CC-BY-4.0]
 repository-code: "https://github.com/mkolod/missing-juniors"
-# doi: 10.5281/zenodo.XXXXXXX   (placeholder, added after the Zenodo release)
+doi: 10.5281/zenodo.25072779   # all versions
 preferred-citation:
   type: article
   title: "Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data"
@@ -16,4 +18,5 @@ preferred-citation:
     - family-names: Kolodziej
       given-names: Marek
   year: 2026
-  notes: "Working paper; link forthcoming"
+  doi: 10.5281/zenodo.25072779
+  notes: "Working paper"

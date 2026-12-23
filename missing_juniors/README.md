@@ -5,13 +5,14 @@ Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Compos
 Tucker 2026). The calibrated overlapping-generations model of the plan goes to a later, separate
 preregistration (Q1).
 
-**Status (2026-12-03).** The preregistration is frozen: tag `prereg-v1` (2026-11-08, on 2a0f0277;
+**Status (2026-12-22).** The preregistration is frozen: tag `prereg-v1` (2026-11-08, on commit 9a33274;
 preregistration and config sha256 in the tag message). The frozen run finished on 2026-11-09 (post-freeze
 deviation 1 logged before it, on the 2014 ACS outcome types), and every preregistered result is reported in
 [analysis/RESULTS.md](analysis/RESULTS.md) whatever its sign: H2 detected (about 3.7% fewer juniors per sd
 of exposure), H3 detected (its interval also lies inside the ±0.03 margin), H1 inconclusive. Deviation 2 (employment-rate denominator) came after the run.
-Later analyses (v5 to v9.6) are post-freeze and exploratory, with no labels. The latest version is **v9.7**
-(2026-12-02): v9.6 was final with the author's prose revision (v9.6.1), and v9.7 adds a discussion subsection,
+Later analyses (v5 to v9.6) are post-freeze and exploratory, with no labels. The latest version is **v9.8**
+(2026-12-22), which attaches the supplement to the paper's PDF and updates status statements; no result, table or
+figure differs from v9.7 (2026-12-02): v9.6 was final with the author's prose revision (v9.6.1), and v9.7 adds a discussion subsection,
 "Execution and judgment", a hypothesis formed **after seeing the results** (post hoc, not preregistered),
 with one back-of-the-envelope calculation; no frozen number changed. Each step is in docs/decisions.md
 (entries of 2026-11-08 onward).

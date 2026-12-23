@@ -1951,3 +1951,16 @@ data view, the four touched test files run in full, 42 passed (core 0, 1 h 43 mi
 min each on a shared core); in a clean checkout of this commit (no renv library, no data), the 16 tests the dry run
 failed all skip with the reason (12 "renv library is not restored", 4 naming the missing pulls or crosswalks). The public-repository path lists
 (`tools/public_repo/paths.txt`, branch preprint-pack) need `tests/conftest.py` added.
+
+## 2026-12-22: The paper v9.8, supplement attached and status statements updated (no result changed)
+
+- **One PDF.** The working paper is `missing_juniors/paper/paper_with_supplement.tex`: the main text, one reference list and
+  the supplement, with the S numbering of v9.7. The text moved unchanged into `paper_body.tex` and `supplement_body.tex`,
+  which the separate builds (`paper.tex`, `supplement.tex`) also read.
+- **Status statements.** The supplement's run section (S17) names the public repository and its Zenodo archive in place of "no
+  immutable release yet", says that the freeze tag dates to 8 November 2026 (the title-page note said 9 November, the day
+  it was logged and the outcome run took place) and that commit 09bd861 isn't in the public history. Inputs that aren't
+  redistributed are listed in `WITHHELD.json` and `config/sources.yaml`. The authors of the Real-Time Population Survey
+  tracker gave permission on 16 December 2026. Two reference entries were updated and one file pointer was removed.
+- **Unchanged.** Every table, figure, estimate, interval and conclusion. `make_tables.py` and `make_manifest.py` reproduce the
+  committed tables and manifest.
