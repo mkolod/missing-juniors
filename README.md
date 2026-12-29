@@ -2,9 +2,9 @@
 
 Data, code and paper sources for Marek Kolodziej, *Young Workers Lost Relative Ground in AI-Exposed Occupations: Timing, Age Composition and Uncertainty in US Public Data* (2026).
 
-**Summary.** Across 475 US occupations, employment shifted toward mid-career workers in jobs whose tasks are more exposed to language models. Comparing 2015–2019 with 2023–2024 in the American Community Survey under an internally frozen analysis plan (git tag `prereg-v1`, 8 November 2026), the ratio of employed 22–25-year-olds to employed 35–54-year-olds fell by about 3.7% per standard deviation of exposure. Part of the gap was visible in 2021–2022, and the earnings and hiring data leave open whether employers offered fewer first jobs or whether AI contributed. Version 9.9; results after the frozen run are labeled exploratory. Version 9.9 adds reporting the plan asks for (sizes in jobs, the plan's reading of the 55–64 placebo, randomization p-values) and clarifies the hypothesis on saved hours; no estimate, table or figure differs from version 9.8.
+**Summary.** Across 475 US occupations, employment shifted toward mid-career workers in jobs whose tasks are more exposed to language models. Comparing 2015–2019 with 2023–2024 in the American Community Survey under an internally frozen analysis plan (git tag `prereg-v1`, 8 November 2026), the ratio of employed 22–25-year-olds to employed 35–54-year-olds fell by about 3.7% per standard deviation of exposure. Part of the gap was visible in 2021–2022, and the earnings and hiring data leave open whether employers offered fewer first jobs or whether AI contributed. Version 9.10; results after the frozen run are labeled exploratory. Version 9.10 adds a related study (Verschuere and Cameron, 2026); no estimate, table of results or figure differs from version 9.9.
 
-- Working-paper PDF: [`working-paper/young_workers_ai_exposed_occupations.pdf`](working-paper/young_workers_ai_exposed_occupations.pdf) (version 9.9: the paper followed by its supplement, S1–S19).
+- Working-paper PDF: [`working-paper/young_workers_ai_exposed_occupations.pdf`](working-paper/young_workers_ai_exposed_occupations.pdf) (version 9.10: the paper followed by its supplement, S1–S19).
 - Archive (Zenodo, all versions): <https://doi.org/10.5281/zenodo.25072779>
 
 ## How to cite

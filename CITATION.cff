@@ -6,8 +6,8 @@ authors:
   - family-names: Kolodziej
     given-names: Marek
     orcid: "https://orcid.org/0009-0009-6987-7525"
-version: "9.9"
-date-released: 2026-12-23
+version: "9.10"
+date-released: 2026-12-29
 license: [MIT, CC-BY-4.0]
 repository-code: "https://github.com/mkolod/missing-juniors"
 doi: 10.5281/zenodo.25072779   # all versions

@@ -1975,3 +1975,11 @@ need `tests/conftest.py` added.
 - **This log.** Private folders, machine names, branch names, pull-request numbers and an unpublished title are replaced by
   neutral descriptions, as the header says. The frozen plan is unchanged.
 - **Unchanged.** Every estimate, table, figure, sample and test. `make_tables.py` gains macros for the text only.
+
+## 2026-12-29: The paper v9.10, a related study added (no result changed)
+
+- **Added.** Verschuere and Cameron, "AI and (Not Only) the Young: Amdahl at Work" (SSRN 7613578, draft of 14 October 2026),
+  proposed and tested a mechanism related to the hypothesis of Section 7.1 before this paper stated it. It is now cited in the
+  introduction, described in Section 7.1 with its results and their uncertainty, and listed in the supplement's comparison of
+  studies (S10), with their companion paper (SSRN 7195359).
+- **Unchanged.** Every estimate, table of results, figure, sample and test.

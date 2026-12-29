@@ -24,7 +24,9 @@ may later draw on as experts. If employers hand this work to language models and
 consequences could reach experienced jobs in the 2030s \citep{garicano2025,afrouzi2026}. US payroll records show
 that after 2022, employment of 22--25-year-olds in the most exposed occupations fell relative to older workers
 \citep{canaries2025}. Census records also show weaker early-career employment and hiring in the most exposed
-industries \citep{tucker2026}.
+industries \citep{tucker2026}. In the Current Population Survey, \citet{verschuere2026amdahl} find that, in industries they
+class as AI-adopting, employment grew less in clerical occupations with more substitutable tasks at ages 22--25 and
+35--49 alike, while in higher-skilled occupations the young fared worse than prime-age workers.
 
 \paragraph{What the surveys measure.} We compare changes in the junior-to-mid-career gap across occupations with
 different exposure scores. The comparison removes changes common to both age groups in an occupation and changes
@@ -637,6 +639,21 @@ seniors who also do some execution. The hypothesis is about which jobs go when s
 that most saved hours cut headcount. It predicts a positive but imperfect relation, across occupations, between hours
 saved and the junior hiring shortfall. It is imperfect because demand for an occupation's output can grow, firms
 reorganize work differently, and saved hours need not change headcount.
+
+\paragraph{A related mechanism, proposed and tested earlier.} In a draft dated 14 October 2026,
+\citet{verschuere2026amdahl} proposed and tested a related mechanism before us: AI speeds up the substitutable part of a
+job, the rest becomes the bottleneck, and firms keep the workers whose experience equips them for it. In the
+industries they class as AI-adopting, they regress each occupation's log employment growth in the CPS, from
+November 2021--October 2022 to July 2024 onward, on the substitutable share of its tasks. In clerical jobs the slope is
+negative for young ($-0.37$, ages 22--25) and prime-age workers ($-0.30$, ages 35--49) alike, while in higher-skilled
+jobs it is $-0.24$ for the young, imprecisely estimated, and $+0.26$ for prime-age workers, a gap of 0.50 ($p=0.016$).
+They report how uncertain this is: across their wider family of 17 tests the adjusted $p$-value of that gap is about
+0.09, and in professional jobs with much complementary work, where the mechanism should be strongest, a gap of 1.10 has
+$p=0.002$ with heteroskedasticity-robust errors but 0.148 with a wild cluster bootstrap, so they rely on the pattern
+across job tiers instead. Their data hold task content and employment, not hours saved, so their study doesn't test
+our hypothesis, which says that AI takes over execution rather than judgment and that where saved hours reduce
+headcount, mainly junior jobs go. It does bear on the age pattern: the gap in higher-skilled jobs agrees with the
+hypothesis, while the clerical result, negative for prime-age workers too, fits it less well.
 
 \paragraph{Units.} Survey measures of hours saved are averages over all workers in an occupation. In the Real-Time
 Population Survey, \AbUse\% of computer and mathematical workers used generative AI for work in August 2026 and users
